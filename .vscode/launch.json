@@ -1,0 +1,11 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "AS Foundation (phone, live reload)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "9635442279002K5"
+    }
+  ]
+}

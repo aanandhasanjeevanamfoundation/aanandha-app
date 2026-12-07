@@ -1,0 +1,1001 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart' hide Text;
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import '../widgets/app_text.dart';
+
+import '../services/audio_service.dart';
+import '../services/meditation_alarm_service.dart';
+import '../services/rewards_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/sound_card.dart';
+import '../widgets/ui.dart';
+
+class MeditationSoundScreen extends StatelessWidget {
+  const MeditationSoundScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      // No app bar: the page starts with its own header (back button,
+      // greeting and today's numbers).
+      body: AnnotatedRegion<SystemUiOverlayStyle>(
+        value: SystemUiOverlayStyle.dark,
+        child: SafeArea(
+          child: ListenableBuilder(
+            listenable: appAudio,
+            builder: (context, _) => ListView(
+              padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
+              children: [
+                const _Header(),
+                const SizedBox(height: 16),
+                // The alarm is part of the meditation card, joined at its bottom.
+                const _SessionCard(),
+                const SizedBox(height: 14),
+                for (final track in soundTracks) ...[
+                  SoundCard(track: track),
+                  const SizedBox(height: 10),
+                ],
+                const SizedBox(height: 6),
+                SoftCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Volume',
+                        style: TextStyle(
+                          fontFamily: AppFonts.heading,
+                          color: AppColors.green,
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          const Icon(
+                            LucideIcons.volume1,
+                            color: AppColors.muted,
+                          ),
+                          Expanded(
+                            child: Slider(
+                              value: appAudio.volume,
+                              activeColor: AppColors.greenDark,
+                              onChanged: appAudio.setVolume,
+                            ),
+                          ),
+                          const Icon(
+                            LucideIcons.volume2,
+                            color: AppColors.muted,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                if (appAudio.current != null) ...[
+                  const SizedBox(height: 14),
+                  OutlinedButton.icon(
+                    onPressed: appAudio.stop,
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(50),
+                      foregroundColor: AppColors.greenDark,
+                    ),
+                    icon: const Icon(LucideIcons.square),
+                    label: const Text('Stop'),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The top of the page: a round back button, the greeting, a big line, and
+/// today's numbers (coins and streak) as two small tiles.
+class _Header extends StatelessWidget {
+  const _Header();
+
+  String get _greeting {
+    final h = DateTime.now().hour;
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: appRewards,
+      builder: (context, _) {
+        final done = appRewards.isDone('meditate');
+
+        Widget tile(IconData icon, String value, String label) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.mint,
+                  ),
+                  child: Icon(icon, size: 18, color: AppColors.greenDark),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          value,
+                          style: const TextStyle(
+                            fontFamily: AppFonts.heading,
+                            fontSize: 19,
+                            height: 1.1,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.greenDark,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Material(
+                  color: Colors.white,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () => Navigator.of(context).maybePop(),
+                    child: const SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        LucideIcons.arrowLeft,
+                        size: 20,
+                        color: AppColors.greenDark,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Text(
+                  _greeting.toUpperCase(),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.6,
+                    color: AppColors.green,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Text(
+              done ? 'Well done today' : 'Take a quiet\nmoment',
+              style: const TextStyle(
+                fontFamily: AppFonts.heading,
+                fontSize: 32,
+                height: 1.15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.greenDark,
+              ),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                tile(LucideIcons.coins, '${appRewards.coins}', 'coins'),
+                const SizedBox(width: 10),
+                tile(
+                  LucideIcons.flame,
+                  '${appRewards.currentStreak}',
+                  'day streak',
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Daily meditation alarm: the time, a switch, the sound, a test and a tip.
+/// It sits at the bottom of the meditation card.
+class _AlarmCard extends StatelessWidget {
+  const _AlarmCard();
+
+  Future<void> _pickTime(BuildContext context) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: appAlarm.time,
+      helpText: 'Alarm time',
+    );
+    if (picked == null || !context.mounted) return;
+    final ok = await appAlarm.enable(picked);
+    final exact = ok && await appAlarm.exactAllowed();
+    if (!context.mounted) return;
+    showSnack(
+      context,
+      !ok
+          ? 'Allow notifications'
+          : exact
+          ? 'Alarm set for ${appAlarm.timeLabel}'
+          : 'Alarm set, but turn ON "Alarms & reminders" for this app in '
+                'phone settings, or it can ring late',
+    );
+  }
+
+  Future<void> _toggle(BuildContext context, bool on) async {
+    if (!on) {
+      await appAlarm.disable();
+      if (context.mounted) showSnack(context, 'Alarm off');
+      return;
+    }
+    await _pickTime(context);
+  }
+
+  Future<void> _test(BuildContext context) async {
+    final ok = await appAlarm.testAlarm();
+    if (!context.mounted) return;
+    showSnack(context, ok ? 'Rings in 10 seconds' : 'Allow notifications');
+  }
+
+  /// The phone-settings tip, kept out of the card until it is asked for.
+  void _tip(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        icon: const Icon(LucideIcons.info, color: AppColors.green),
+        content: const Text(
+          'No ring when the app is closed? Open phone Settings, find this '
+          'app, turn on Auto-start and set Battery to No restrictions.',
+          textAlign: TextAlign.center,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Choose the alarm sound: app sounds, the phone sound, or any song.
+  Future<void> _chooseSound(BuildContext context) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => ListenableBuilder(
+        listenable: appAlarm,
+        builder: (_, _) {
+          Widget option(bool selected, String title, VoidCallback onTap) =>
+              ListTile(
+                leading: Icon(
+                  selected ? LucideIcons.circleDot : LucideIcons.circle,
+                  color: AppColors.green,
+                ),
+                title: Text(title),
+                onTap: onTap,
+              );
+          return SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final e in MeditationAlarm.appSounds.entries)
+                  option(
+                    appAlarm.soundKind == 'app' &&
+                        appAlarm.soundValue == e.value,
+                    e.key,
+                    () => appAlarm.setSound('app', e.value, e.key),
+                  ),
+                option(
+                  appAlarm.soundKind == 'phone',
+                  'Phone default',
+                  () => appAlarm.setSound('phone', 'phone', 'Phone default'),
+                ),
+                option(
+                  appAlarm.soundKind == 'file',
+                  appAlarm.soundKind == 'file' ? appAlarm.soundName : 'My song',
+                  () async {
+                    final ok = await appAlarm.pickSongFromPhone();
+                    if (!sheet.mounted) return;
+                    if (!ok) showSnack(sheet, 'No song chosen');
+                  },
+                ),
+                const SizedBox(height: 8),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: appAlarm,
+      builder: (context, _) {
+        final on = appAlarm.enabled;
+
+        Widget roundTool(IconData icon, String tip, VoidCallback onTap) =>
+            Material(
+              color: Colors.white,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: onTap,
+                child: Tooltip(
+                  message: tip,
+                  child: SizedBox(
+                    width: 44,
+                    height: 44,
+                    child: Icon(icon, size: 20, color: AppColors.greenDark),
+                  ),
+                ),
+              ),
+            );
+
+        // A strip joined to the bottom of the meditation card.
+        return Container(
+          color: AppColors.mint,
+          padding: const EdgeInsets.fromLTRB(20, 14, 14, 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => _pickTime(context),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Row(
+                              children: [
+                                Icon(
+                                  LucideIcons.alarmClock,
+                                  size: 14,
+                                  color: AppColors.green,
+                                ),
+                                SizedBox(width: 6),
+                                Text(
+                                  'DAILY ALARM',
+                                  style: TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                    letterSpacing: 1.4,
+                                    color: AppColors.green,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 2),
+                            FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                on ? appAlarm.timeLabel : 'Tap to set time',
+                                style: TextStyle(
+                                  fontFamily: AppFonts.heading,
+                                  fontSize: on ? 30 : 20,
+                                  height: 1.15,
+                                  color: on
+                                      ? AppColors.greenDark
+                                      : AppColors.muted,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Switch(value: on, onChanged: (v) => _toggle(context, v)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(22),
+                        onTap: () => _chooseSound(context),
+                        child: Container(
+                          height: 44,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(22),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                LucideIcons.music,
+                                size: 17,
+                                color: AppColors.greenDark,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  appAlarm.soundName,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.text,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                LucideIcons.chevronDown,
+                                size: 16,
+                                color: AppColors.muted,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    roundTool(
+                      LucideIcons.bellRing,
+                      'Test',
+                      () => _test(context),
+                    ),
+                    const SizedBox(width: 8),
+                    roundTool(LucideIcons.info, 'Help', () => _tip(context)),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A real meditation session: pick the minutes, start, and keep going until
+/// the timer ends. The coins are earned only when the session is completed.
+class _SessionCard extends StatefulWidget {
+  const _SessionCard();
+
+  @override
+  State<_SessionCard> createState() => _SessionCardState();
+}
+
+class _SessionCardState extends State<_SessionCard>
+    with SingleTickerProviderStateMixin {
+  int _minutes = 10;
+
+  /// Drives the breathing glow: 4 seconds in, 4 seconds out.
+  late final AnimationController _breath = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 4),
+  );
+  Timer? _timer;
+  Duration _left = Duration.zero;
+
+  /// The full length of the running session (the ring fills up against it).
+  Duration _total = Duration.zero;
+
+  /// When the session ends. The time left is worked out from this, so the
+  /// clock stays right even if the phone is locked for a while.
+  DateTime? _endsAt;
+  bool _startedSound = false;
+
+  /// Play the member's own song for the session instead of the calm sound.
+  bool _useSong = false;
+
+  bool get _running => _timer != null;
+
+  @override
+  void initState() {
+    super.initState();
+    appAudio.loadSessionSong().then((_) {
+      if (mounted && appAudio.sessionSongPath != null) {
+        setState(() => _useSong = true);
+      }
+    });
+  }
+
+  /// Opens the phone's file chooser and uses the chosen song.
+  Future<void> _chooseSong() async {
+    final ok = await appAudio.pickSessionSong();
+    if (!mounted) return;
+    if (ok) {
+      setState(() => _useSong = true);
+      showSnack(context, 'Song chosen: ${appAudio.sessionSongName}');
+    } else if (appAudio.sessionSongPath == null) {
+      showSnack(context, 'No song was chosen');
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _breath.dispose();
+    // Leaving the page must not leave the session sound playing.
+    if (_startedSound) appAudio.stop();
+    super.dispose();
+  }
+
+  Future<void> _start() async {
+    HapticFeedback.mediumImpact();
+    _total = Duration(minutes: _minutes);
+    _endsAt = DateTime.now().add(_total);
+    setState(() => _left = _total);
+    _breath.repeat(reverse: true);
+    _timer = Timer.periodic(const Duration(milliseconds: 500), (_) {
+      final next = _endsAt!.difference(DateTime.now());
+      if (next <= Duration.zero) {
+        _finish(completed: true);
+      } else if (next.inSeconds != _left.inSeconds) {
+        setState(() => _left = next);
+      }
+    });
+    // A loud start bell through the speaker, then the soft sound for the
+    // session (unless something is already playing).
+    await appAudio.playStartBell();
+    if (!mounted || !_running) return; // ended while the bell was ringing
+    if (!appAudio.playing) {
+      _startedSound = true;
+      if (_useSong && appAudio.sessionSongPath != null) {
+        await appAudio.playSessionSong();
+      } else {
+        await appAudio.play(soundTracks.first);
+      }
+    }
+  }
+
+  void _finish({required bool completed}) {
+    _timer?.cancel();
+    _timer = null;
+    _endsAt = null;
+    _breath.stop();
+    if (_startedSound) appAudio.stop();
+    _startedSound = false;
+    if (!mounted) return;
+    setState(() => _left = Duration.zero);
+    if (!completed) {
+      showSnack(context, 'Session ended early. No coins this time.');
+      return;
+    }
+    final earned = appRewards.complete('meditate');
+    showCoinSnack(context, 'Meditation complete', earned);
+  }
+
+  String _clock(Duration d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    // Round up so the clock never shows 00:00 while time is still left.
+    final secs = (d.inMilliseconds / 1000).ceil();
+    return '${two(secs ~/ 60)}:${two(secs % 60)}';
+  }
+
+  /// The sessions to pick from: minutes, name and a short line.
+  static const _plans = [
+    (5, 'Quick reset', 'A short pause'),
+    (10, 'Calm mind', 'The daily habit'),
+    (15, 'Steady focus', 'Settle in deeper'),
+    (20, 'Deep focus', 'A full practice'),
+    (30, 'Long sit', 'Go further'),
+    (60, 'One hour', 'Complete stillness'),
+  ];
+
+  /// A row in the session list. The chosen row is highlighted.
+  Widget _planRow(int minutes, String name, String line) {
+    final selected = _minutes == minutes;
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () {
+        HapticFeedback.selectionClick();
+        setState(() => _minutes = minutes);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          // No outline: the chosen row is mint, the others a soft grey-green.
+          color: selected ? AppColors.mint : AppColors.cream,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: selected ? AppColors.greenDark : AppColors.mint,
+              ),
+              child: Center(
+                child: Text(
+                  '$minutes',
+                  style: TextStyle(
+                    fontFamily: AppFonts.heading,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? Colors.white : AppColors.greenDark,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.text,
+                    ),
+                  ),
+                  Text(
+                    line,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              'min',
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: selected ? AppColors.greenDark : AppColors.muted,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Icon(
+              selected ? LucideIcons.circleCheck : LucideIcons.circle,
+              size: 22,
+              color: selected ? AppColors.greenDark : AppColors.border,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// One half of the two-part sound switch.
+  Widget _half(String label, IconData icon, bool selected, VoidCallback onTap) {
+    final color = selected ? Colors.white : AppColors.greenDark;
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          height: 46,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: selected ? AppColors.greenDark : Colors.transparent,
+            borderRadius: BorderRadius.circular(23),
+          ),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 18, color: color),
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                      color: color,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final done = appRewards.isDone('meditate');
+    final reward = rewardTasks.firstWhere((t) => t.id == 'meditate').points;
+    final total = _total.inMilliseconds == 0 ? 1 : _total.inMilliseconds;
+    final progress = _running
+        ? (1 - _left.inMilliseconds / total).clamp(0.0, 1.0)
+        : 0.0;
+
+    // ---- Top row: the title and the coin pill ------------------------------
+    final top = Row(
+      children: [
+        const Expanded(
+          child: Text(
+            'Daily Meditation',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppFonts.heading,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
+              color: AppColors.greenDark,
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: done ? AppColors.greenDark : AppColors.mint,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                done ? LucideIcons.check : LucideIcons.coins,
+                size: 14,
+                color: done ? Colors.white : AppColors.greenDark,
+              ),
+              const SizedBox(width: 6),
+              Text(
+                done ? 'Done' : '+$reward',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: done ? Colors.white : AppColors.greenDark,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    // ---- Running: breathing circles with the time inside -------------------
+    final running = LayoutBuilder(
+      builder: (context, c) {
+        final box = c.maxWidth.clamp(0.0, 250.0);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SizedBox(height: 8),
+            Center(
+              child: SizedBox(
+                width: box,
+                height: box,
+                child: AnimatedBuilder(
+                  animation: _breath,
+                  builder: (context, _) {
+                    final t = Curves.easeInOut.transform(_breath.value);
+                    Widget ring(double f, double a) => Container(
+                      width: box * f,
+                      height: box * f,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.green.withValues(alpha: a),
+                      ),
+                    );
+                    return Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        ring(0.80 + 0.20 * t, 0.07),
+                        ring(0.68 + 0.14 * t, 0.12),
+                        Container(
+                          width: box * 0.56,
+                          height: box * 0.56,
+                          decoration: const BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.greenDark,
+                          ),
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Padding(
+                                padding: const EdgeInsets.all(8),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      _clock(_left),
+                                      style: const TextStyle(
+                                        fontFamily: AppFonts.heading,
+                                        fontSize: 34,
+                                        height: 1.1,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                                    Text(
+                                      t < 0.5 ? 'Breathe in' : 'Breathe out',
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: Colors.white70,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(height: 18),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 6,
+                backgroundColor: AppColors.mint,
+                color: AppColors.greenDark,
+              ),
+            ),
+            const SizedBox(height: 20),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                backgroundColor: AppColors.mint,
+                foregroundColor: AppColors.green,
+                shape: const StadiumBorder(),
+              ),
+              onPressed: () => _finish(completed: false),
+              icon: const Icon(LucideIcons.square, size: 18),
+              label: const Text('End session'),
+            ),
+          ],
+        );
+      },
+    );
+
+    // ---- Setup: the list of sessions, the sound switch, start --------------
+    final setup = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final p in _plans) ...[
+          _planRow(p.$1, p.$2, p.$3),
+          const SizedBox(height: 8),
+        ],
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(
+            color: AppColors.mint,
+            borderRadius: BorderRadius.circular(27),
+          ),
+          child: Row(
+            children: [
+              _half(
+                'Calm sound',
+                LucideIcons.waves,
+                !_useSong,
+                () => setState(() => _useSong = false),
+              ),
+              _half('My song', LucideIcons.music, _useSong, () {
+                if (appAudio.sessionSongPath == null) {
+                  _chooseSong();
+                } else {
+                  setState(() => _useSong = true);
+                }
+              }),
+            ],
+          ),
+        ),
+        if (_useSong && appAudio.sessionSongPath != null)
+          Align(
+            alignment: Alignment.center,
+            child: TextButton.icon(
+              onPressed: _chooseSong,
+              icon: const Icon(LucideIcons.repeat, size: 16),
+              label: Text(
+                appAudio.sessionSongName,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ),
+        const SizedBox(height: 16),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: AppColors.greenDark,
+            foregroundColor: Colors.white,
+            minimumSize: const Size.fromHeight(58),
+            shape: const StadiumBorder(),
+            textStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          onPressed: _start,
+          icon: const Icon(LucideIcons.play, size: 20),
+          label: Text(done ? 'Meditate again' : 'Start $_minutes min'),
+        ),
+      ],
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                top,
+                const SizedBox(height: 14),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: KeyedSubtree(
+                    key: ValueKey(_running),
+                    child: _running ? running : setup,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // The daily alarm, joined to the card (hidden while meditating).
+          if (!_running) const _AlarmCard(),
+        ],
+      ),
+    );
+  }
+}

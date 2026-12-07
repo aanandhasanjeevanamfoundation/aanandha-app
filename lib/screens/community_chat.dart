@@ -1,0 +1,18 @@
+import 'package:flutter/material.dart';
+
+import '../services/community_service.dart';
+import 'community_info_screen.dart';
+import 'group_chat_screen.dart';
+
+/// The chat of a community, with a button that opens its members.
+Widget communityChat(CommunityInfo c) => Builder(
+  builder: (context) => GroupChatScreen(
+    title: c.name,
+    subtitle: '${c.members} members',
+    icon: Icons.groups_outlined,
+    readOnly: !c.isOwner,
+    path: '/communities/${c.id}/messages',
+    onInfo: () => Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => CommunityInfoScreen(id: c.id))),
+  ),
+);

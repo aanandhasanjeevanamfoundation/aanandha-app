@@ -1,0 +1,176 @@
+/* The app's look (see lib/theme/app_theme.dart) on Zoom's web meeting page.
+   The font "AsfPoppins" is added by web_meeting_screen.dart. Zoom's terms and
+   privacy notices stay, in small quiet text: joining means agreeing to them.
+   If Zoom renames its parts, those parts simply show in Zoom's own look again. */
+
+.preview-root, .preview-root *:not(svg):not(path),
+.ReactModal__Content, .ReactModal__Content *:not(svg):not(path) {
+  font-family: AsfPoppins, sans-serif !important;
+}
+
+/* ---- Join page ---------------------------------------------------------- */
+
+.preview-root { background: #F1F7F2 !important; }
+.preview-root .preview-new-flow {
+  justify-content: flex-start !important;
+  overflow-x: hidden !important;
+  padding-top: 12px !important;
+}
+.preview-root .preview-new-flow-content {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+
+/* Parts the app does not need */
+.preview-root .btn-back-pwa,
+.preview-meeting-info__title,
+.preview-meeting-info__field-title,
+.preview-meeting-info__remember-checkbox,
+#preview-av-video .right-icon,
+#preview-av-video .preview-video__bg-button,
+.preview-root .page-footer button {
+  display: none !important;
+}
+
+/* The picture of yourself, as one of the app's rounded cards */
+#preview-av-video {
+  box-sizing: border-box !important;
+  width: calc(100% - 32px) !important;
+  max-width: 408px !important;
+  margin: 0 auto 20px !important;
+  background: #03420A !important;
+  border-radius: 22px !important;
+  box-shadow: 0 8px 20px rgba(5, 96, 15, 0.12) !important;
+  overflow: hidden !important;
+}
+#preview-av-video svg rect { fill: rgba(255, 255, 255, 0.12) !important; }
+#preview-av-video .preview-video__control,
+#preview-av-video .preview-video__control-button-container,
+#preview-av-video .preview-video__control-button {
+  background: #05600F !important;
+}
+#preview-av-video .preview-video__control {
+  border-radius: 28px !important;
+  margin-bottom: 8px !important;
+  overflow: hidden !important;
+}
+
+/* Name and Join */
+.preview-root .preview-meeting-info {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 440px !important;
+  height: auto !important;
+  margin: 0 auto !important;
+  padding: 0 16px !important;
+}
+.preview-meeting-info__field,
+.preview-meeting-info__field-input,
+.preview-meeting-info__field-input input,
+.preview-meeting-info button.preview-join-button,
+.preview-agreement,
+.preview-root .recaptcha_tos {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+#input-for-name {
+  height: 52px !important;
+  padding: 0 20px !important;
+  background: #FFFFFF !important;
+  border: 1.5px solid #DDE6DC !important;
+  border-radius: 26px !important;
+  box-shadow: none !important;
+  color: #1E3A2F !important;
+  font-size: 16px !important;
+  text-align: center !important;
+}
+#input-for-name:focus { border-color: #05600F !important; }
+
+.preview-meeting-info button.preview-join-button {
+  height: 54px !important;
+  margin-top: 14px !important;
+  background: #05600F !important;
+  border: 0 !important;
+  border-radius: 27px !important;
+  color: #FFFFFF !important;
+  font-size: 17px !important;
+  font-weight: 600 !important;
+}
+.preview-meeting-info button.preview-join-button.disabled,
+.preview-meeting-info button.preview-join-button.zm-btn--disabled {
+  background: #E1EEE2 !important;
+  color: #4F6358 !important;
+}
+
+/* The notices */
+.preview-agreement,
+.preview-root .recaptcha_tos,
+.preview-root .page-footer {
+  margin-top: 14px !important;
+  color: #4F6358 !important;
+  font-size: 10px !important;
+  line-height: 15px !important;
+  text-align: center !important;
+}
+.preview-agreement *,
+.preview-root .recaptcha_tos *,
+.preview-root .page-footer * {
+  font-size: 10px !important;
+  line-height: 15px !important;
+}
+.preview-root .page-footer {
+  height: auto !important;
+  background: transparent !important;
+  opacity: 0.75;
+}
+.preview-root a, .preview-root .wc-link2 { color: #05600F !important; }
+
+/* ---- Questions Zoom asks in a box --------------------------------------- */
+
+.ReactModal__Content {
+  box-sizing: border-box !important;
+  top: 50% !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  transform: translateY(-50%) !important;
+  display: flex !important;
+  justify-content: center !important;
+}
+.ReactModal__Content .zm-modal {
+  box-sizing: border-box !important;
+  width: calc(100% - 32px) !important;
+  max-width: 408px !important;
+  border-radius: 22px !important;
+  transform: none !important;
+}
+.pepc-permission-dialog,
+.pepc-permission-dialog__title,
+.pepc-permission-dialog__desc,
+.ReactModal__Content .zm-modal-body,
+.ReactModal__Content .zm-modal-body-content {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: auto !important;
+  white-space: normal !important;
+  text-align: center !important;
+}
+.pepc-permission-dialog__placeholder-image { display: none !important; }
+.pepc-permission-dialog__title { color: #03420A !important; }
+.pepc-permission-dialog__footer-button { color: #05600F !important; }
+.pepc-permission-dialog__permission-button,
+.zm-modal .zm-btn--primary,
+.zm-btn--primary {
+  background-color: #05600F !important;
+  border-color: #05600F !important;
+  border-radius: 22px !important;
+  color: #FFFFFF !important;
+}
