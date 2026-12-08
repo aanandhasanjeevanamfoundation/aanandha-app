@@ -28,7 +28,7 @@ class ApiService {
     'API_URL',
     // The live server. For local testing use --dart-define (see above),
     // do not edit this line, or the release app will not reach the backend.
-    defaultValue: 'https://aara-api.aanandhasanjeevanam.com/api',
+    defaultValue: 'https://aanandha-sanjeevanam.onrender.com/api',
   );
 
   /// A server address the member typed in the app (saved on the phone). It
@@ -88,7 +88,8 @@ class ApiService {
   /// (from the old server dialog) is ignored so no phone gets stuck on it.
   static String get baseUrl => _phoneOverride;
 
-  static const _timeout = Duration(seconds: 8);
+  // A server that was asleep takes close to a minute to answer the first call.
+  static const _timeout = Duration(seconds: 60);
 
   /// Called when the server no longer accepts the login token that was sent.
   static void Function(String token)? onUnauthorized;
