@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app_text.dart';
 
+import '../services/language_service.dart';
 import '../screens/notifications_screen.dart';
 import '../services/notification_service.dart';
 
@@ -20,7 +21,7 @@ class NotificationBell extends StatelessWidget {
           alignment: Alignment.topRight,
           children: [
             IconButton(
-              tooltip: 'Notifications',
+              tooltip: tr('Notifications'),
               icon: const Icon(LucideIcons.bell, size: 26),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const NotificationsScreen()),

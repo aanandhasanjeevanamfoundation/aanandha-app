@@ -1,7 +1,20 @@
+import 'package:flutter/painting.dart';
+
 /// The pictures that slide behind "Continue Your Journey" on the Home page,
-/// used in turn across the banner's slides. They are files of the app, so they
-/// always show, even with no internet. Each one can also be a web link. To use
-/// your own photo, put it in assets/images/hero/ and write its path here.
+/// used in turn across the banner's slides. The second value is the part of the
+/// picture to keep in view when the banner crops it. To use your own photo, put
+/// it in assets/images/hero/ and write its path here.
+const topBannerImages = <(String, Alignment)>[
+  // Group meditation at sunrise.
+  ('assets/images/hero/sunrise_group.jpg', Alignment(0.4, 0)),
+  // Family meditating in a garden.
+  ('assets/images/hero/family_garden.jpg', Alignment(0, 0.55)),
+  ('assets/images/hero/meditation_1.webp', Alignment(0, -0.5)),
+  ('assets/images/hero/meditation_2.webp', Alignment(0, -0.5)),
+];
+
+/// The pictures on the program cards. They are files of the app, so they always
+/// show, even with no internet.
 const heroImages = <String>[
   // Buddha statue with lotus flowers and a candle.
   'assets/images/hero/meditation_1.webp',

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../services/language_service.dart';
 import '../widgets/app_text.dart';
 
 import 'program_detail_screen.dart';
@@ -47,7 +48,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
           'Programs',
           actions: [
             IconButton(
-              tooltip: 'Upcoming events',
+              tooltip: tr('Upcoming events'),
               icon: const Icon(LucideIcons.calendarCheck),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute(builder: (_) => const MyProgramsScreen()),
@@ -63,8 +64,8 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
                 child: TextField(
                   onChanged: (v) => setState(() => _query = v),
-                  decoration: const InputDecoration(
-                    hintText: 'Search programs...',
+                  decoration: InputDecoration(
+                    hintText: tr('Search programs...'),
                     prefixIcon: Icon(
                       LucideIcons.search,
                       color: AppColors.muted,

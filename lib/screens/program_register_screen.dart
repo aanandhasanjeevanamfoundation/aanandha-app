@@ -297,8 +297,8 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
             validator: (v) => RegExp(r'^\d{10}$').hasMatch(v ?? '')
                 ? null
                 : 'Enter a 10 digit number',
-            decoration: const InputDecoration(
-              labelText: 'Phone Number *',
+            decoration: InputDecoration(
+              labelText: tr('Phone Number *'),
               counterText: '',
             ),
           ),

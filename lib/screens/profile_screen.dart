@@ -1,8 +1,8 @@
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter/material.dart' hide Text;
 
 import '../widgets/app_text.dart';
 
-import 'package:flutter/services.dart';
 
 import '../data/app_info.dart';
 import '../services/notification_service.dart';
@@ -29,17 +29,17 @@ class ProfileScreen extends StatelessWidget {
   void _open(BuildContext context, Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
 
+  /// Opens the phone's share sheet (WhatsApp and others) with the link of the
+  /// app's download page.
   Future<void> _invite(BuildContext context) async {
-    await Clipboard.setData(
-      const ClipboardData(
+    await SharePlus.instance.share(
+      ShareParams(
         text:
             'Join me on the Aanandha Sanjeevanam app for meditation, '
-            'yoga and wellness programs.',
+            'yoga and wellness programs.\n\n'
+            'Download the app: https://aara-api.aanandhasanjeevanam.com/',
       ),
     );
-    if (context.mounted) {
-      showSnack(context, 'Invite message copied. Paste it to share.');
-    }
   }
 
   @override

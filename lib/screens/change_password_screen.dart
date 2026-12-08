@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import '../services/language_service.dart';
 import '../widgets/app_text.dart';
 
 import '../services/profile_service.dart';
@@ -39,7 +40,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   }
 
   InputDecoration _decoration(String label) => InputDecoration(
-    labelText: label,
+    labelText: tr(label),
     suffixIcon: IconButton(
       icon: Icon(_hide ? Icons.visibility_off : Icons.visibility),
       onPressed: () => setState(() => _hide = !_hide),

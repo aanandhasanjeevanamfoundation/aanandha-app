@@ -400,8 +400,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ? ''
                     : '+91 ${appProfile.phone}',
                 enabled: false,
-                decoration: const InputDecoration(
-                  labelText: 'Phone Number',
+                decoration: InputDecoration(
+                  labelText: tr('Phone Number'),
                   helperText: 'Verified with OTP. It cannot be edited here.',
                 ),
               ),
@@ -426,7 +426,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
                 initialValue: _gender.isEmpty ? null : _gender,
-                decoration: const InputDecoration(labelText: 'Gender'),
+                decoration: InputDecoration(labelText: tr('Gender')),
                 items: [
                   for (final g in _genders)
                     DropdownMenuItem(value: g, child: Text(g)),

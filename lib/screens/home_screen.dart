@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../config/hero_images.dart';
 import '../data/live_schedule.dart';
 import '../data/mock_data.dart';
+import '../data/wisdom_quotes.dart';
 import '../services/profile_service.dart';
 import '../services/remote_data.dart';
 import '../services/rewards_service.dart';
@@ -2005,18 +2006,27 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             fit: StackFit.expand,
                             children: [
                               Image.asset(
-                                i.isEven
-                                    ? 'assets/images/login_bg.webp'
-                                    : heroImages.first,
+                                slot.photo ??
+                                    (i.isEven
+                                        ? 'assets/images/login_bg.webp'
+                                        : heroImages.first),
                                 fit: BoxFit.cover,
-                                alignment: Alignment(0, i.isEven ? 0.35 : -0.2),
+                                // A session's own photo keeps the faces in view.
+                                alignment: Alignment(
+                                  0,
+                                  slot.photo != null
+                                      ? -0.7
+                                      : (i.isEven ? 0.35 : -0.2),
+                                ),
                                 cacheWidth: 900,
                                 errorBuilder: (_, _, _) => const ColoredBox(
                                   color: AppColors.greenLight,
                                 ),
                               ),
                               Positioned(
-                                left: 10,
+                                // A session's own photo has its heading on the left.
+                                left: slot.photo == null ? 10 : null,
+                                right: slot.photo == null ? null : 10,
                                 top: 10,
                                 child: Row(
                                   children: [
@@ -2130,17 +2140,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   // ---- Wisdom -----------------------------------------------------------
 
-  static const _wisdom = <(String, String)>[
-    ('Peace comes from within. Do not seek it without.', 'Buddha'),
-    (
-      'Yoga is the journey of the self, through the self, to the self.',
-      'Bhagavad Gita',
-    ),
-    ('Health is the greatest gift, contentment the greatest wealth.', 'Buddha'),
-    ('The mind is everything. What you think, you become.', 'Buddha'),
-    ('Truth is one; the wise call it by many names.', 'Rig Veda'),
-  ];
-
   /// Wisdom quotes in soft green cards, swiped sideways. The first card
   /// changes with the day.
   Widget _wisdomCard() {
@@ -2150,14 +2149,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: PageView.builder(
         controller: PageController(
           viewportFraction: 0.93,
-          initialPage: today % _wisdom.length,
+          initialPage: today % wisdomQuotes.length,
         ),
         padEnds: false,
-        itemCount: _wisdom.length,
+        itemCount: wisdomQuotes.length,
         itemBuilder: (_, i) {
-          final (text, by) = _wisdom[i];
+          final (text, by) = wisdomQuotes[i];
           return Padding(
-            padding: EdgeInsets.only(right: i == _wisdom.length - 1 ? 0 : 10),
+            padding: EdgeInsets.only(
+              right: i == wisdomQuotes.length - 1 ? 0 : 10,
+            ),
             child: Container(
               padding: const EdgeInsets.all(18),
               decoration: BoxDecoration(
@@ -2455,32 +2456,17 @@ class _PhotoBannerState extends State<_PhotoBanner> {
                 onPageChanged: (i) => setState(() => _page = i),
                 children: [
                   // One page for each slide; the pictures take turns.
-                  for (final url in [
+                  for (final (path, focus) in [
                     for (var i = 0; i < _slides.length; i++)
-                      heroImages[i % heroImages.length],
+                      topBannerImages[i % topBannerImages.length],
                   ])
-                    url.startsWith('http')
-                        ? Image.network(
-                            url,
-                            cacheWidth: 1080,
-                            fit: BoxFit.cover,
-                            alignment: const Alignment(0, -0.3),
-                            // Soft green (never black) while a photo loads, or
-                            // if there is no internet.
-                            loadingBuilder: (_, child, progress) =>
-                                progress == null
-                                ? child
-                                : const ColoredBox(color: AppColors.greenLight),
-                            errorBuilder: (_, _, _) =>
-                                const ColoredBox(color: AppColors.greenLight),
-                          )
-                        : Image.asset(
-                            url,
-                            cacheWidth: 1080,
-                            fit: BoxFit.cover,
-                            alignment: const Alignment(0, -0.5),
-                            errorBuilder: (_, _, _) => const SizedBox.shrink(),
-                          ),
+                    Image.asset(
+                      path,
+                      cacheWidth: 1080,
+                      fit: BoxFit.cover,
+                      alignment: focus,
+                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                    ),
                 ],
               ),
               // Soft dark fade at the bottom, so the white title and the

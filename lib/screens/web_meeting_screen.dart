@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:webview_flutter_android/webview_flutter_android.dart';
 
+import '../services/language_service.dart';
 import '../services/link_service.dart';
 import '../services/profile_service.dart';
 import '../services/zoom_service.dart';
@@ -248,7 +249,7 @@ class _WebMeetingScreenState extends State<WebMeetingScreen> {
         children: [
           IconButton(
             onPressed: () => Navigator.of(context).pop(),
-            tooltip: 'Leave the class',
+            tooltip: tr('Leave the class'),
             padding: EdgeInsets.zero,
             color: AppColors.greenDark,
             icon: const Icon(Icons.arrow_back),
@@ -266,14 +267,14 @@ class _WebMeetingScreenState extends State<WebMeetingScreen> {
           ),
           IconButton(
             onPressed: _rotate,
-            tooltip: 'Turn the screen',
+            tooltip: tr('Turn the screen'),
             padding: EdgeInsets.zero,
             color: AppColors.greenDark,
             icon: const Icon(Icons.screen_rotation),
           ),
           IconButton(
             onPressed: _openZoomApp,
-            tooltip: 'Open in Zoom app',
+            tooltip: tr('Open in Zoom app'),
             padding: EdgeInsets.zero,
             color: AppColors.greenDark,
             icon: const Icon(Icons.open_in_new),

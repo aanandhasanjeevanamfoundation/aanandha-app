@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../services/language_service.dart';
 import '../widgets/app_text.dart';
 
 import '../data/live_schedule.dart';
@@ -102,6 +103,7 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
                   for (final (slot, start) in upcoming) ...[
                     _card(
                       icon: slot.icon,
+                      photo: slot.photo,
                       title: slot.title,
                       when:
                           '${LiveSlot.dayText(start)}   |   ${slot.timeRange(start)}',
@@ -178,6 +180,7 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
     required String when,
     bool live = false,
     VoidCallback? onJoin,
+    String? photo,
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -191,15 +194,18 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
           Container(
             width: 64,
             height: 64,
+            clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               gradient: AppColors.heroGradient,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Icon(
-              LucideIcons.video,
-              size: 28,
-              color: AppColors.green,
-            ),
+            child: photo != null
+                ? Image.asset(photo, fit: BoxFit.cover, cacheWidth: 400)
+                : const Icon(
+                    LucideIcons.video,
+                    size: 28,
+                    color: AppColors.green,
+                  ),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -366,7 +372,7 @@ class _AddSessionSheetState extends State<_AddSessionSheet> {
             TextField(
               controller: _title,
               textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(labelText: 'Title'),
+              decoration: InputDecoration(labelText: tr('Title')),
             ),
             const SizedBox(height: 12),
             Row(
@@ -396,7 +402,7 @@ class _AddSessionSheetState extends State<_AddSessionSheet> {
             TextField(
               controller: _minutes,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'Minutes'),
+              decoration: InputDecoration(labelText: tr('Minutes')),
             ),
             const SizedBox(height: 12),
             const Row(

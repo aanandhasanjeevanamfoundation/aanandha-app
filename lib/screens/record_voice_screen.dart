@@ -240,7 +240,7 @@ class _RecordVoiceScreenState extends State<RecordVoiceScreen> {
                   children: [
                     if (_recording)
                       IconButton.outlined(
-                        tooltip: _paused ? 'Resume' : 'Pause',
+                        tooltip: tr(_paused ? 'Resume' : 'Pause'),
                         onPressed: _togglePause,
                         icon: Icon(_paused ? Icons.mic : Icons.pause),
                       ),
@@ -308,7 +308,7 @@ class _RecordVoiceScreenState extends State<RecordVoiceScreen> {
                       style: IconButton.styleFrom(
                         backgroundColor: AppColors.green,
                       ),
-                      tooltip: _playingPath == file.path ? 'Stop' : 'Play',
+                      tooltip: tr(_playingPath == file.path ? 'Stop' : 'Play'),
                       icon: Icon(
                         _playingPath == file.path
                             ? Icons.stop

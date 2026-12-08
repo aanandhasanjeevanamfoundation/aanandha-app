@@ -46,6 +46,16 @@ class MeditationAlarm extends ChangeNotifier {
   /// Set by the app: opens the meditation page when the alarm is tapped.
   VoidCallback? onOpenMeditation;
 
+  static const _classPayload = 'live';
+
+  /// Set by the app: opens the live class page when its reminder is tapped.
+  VoidCallback? onOpenLive;
+
+  void _open(String? payload) {
+    if (payload == _payload) onOpenMeditation?.call();
+    if (payload == _classPayload) onOpenLive?.call();
+  }
+
   final _plugin = FlutterLocalNotificationsPlugin();
   SharedPreferences? _prefs;
   bool _ready = false;
@@ -78,6 +88,11 @@ class MeditationAlarm extends ChangeNotifier {
       soundValue = prefs.getString('alarmSoundValue') ?? soundValue;
       soundName = prefs.getString('alarmSoundName') ?? soundName;
       await _init();
+      // A tap on a reminder while the app was closed is what started the app.
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) {
+        _open(launch?.notificationResponse?.payload);
+      }
       if (enabled) await _scheduleMeditation();
       _loadReminders();
       await _restoreReminders();
@@ -125,8 +140,8 @@ class MeditationAlarm extends ChangeNotifier {
       await _scheduleDaily(
         id: _classId + day,
         at: _classTime,
-        title: 'Daily class starts in 10 minutes',
-        body: 'Relax & Reconnect begins at 5:00 AM. Open the app and join.',
+        title: 'Zoom class starts in 10 minutes',
+        body: 'Relax & Reconnect begins at 5:00 AM. Tap to join.',
         channelId: 'daily_class',
         channelName: 'Daily class reminder',
         exact: exact,
@@ -467,10 +482,8 @@ class MeditationAlarm extends ChangeNotifier {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
-      // Tapping the meditation alarm opens the meditation page.
-      onDidReceiveNotificationResponse: (r) {
-        if (r.payload == _payload) onOpenMeditation?.call();
-      },
+      // Tapping a reminder opens its page.
+      onDidReceiveNotificationResponse: (r) => _open(r.payload),
     );
     _ready = true;
   }
@@ -679,7 +692,11 @@ class MeditationAlarm extends ChangeNotifier {
       id: id,
       title: title,
       body: body,
-      payload: channelId == _channelId ? _payload : null,
+      payload: channelId == _channelId
+          ? _payload
+          : channelId == 'daily_class'
+          ? _classPayload
+          : null,
       scheduledDate: when,
       notificationDetails: _details(
         channelId,

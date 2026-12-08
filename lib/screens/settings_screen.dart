@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../widgets/app_text.dart';
+import '../widgets/language_sheet.dart';
 
 import '../data/app_info.dart';
 import '../services/auth_service.dart';
@@ -85,35 +86,6 @@ class SettingsScreen extends StatelessWidget {
                 onTap: () {
                   appSettings.setTextSize(size);
                   Navigator.of(sheet).pop();
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _pickLanguage(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.cream,
-      builder: (sheet) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _SheetTitle(tr('Language')),
-            for (final lang in AppLanguage.values)
-              ListTile(
-                title: Text(lang.nativeName),
-                subtitle: lang == AppLanguage.english
-                    ? null
-                    : Text(lang.englishName),
-                trailing: lang == appLanguage.language
-                    ? const Icon(Icons.check, color: AppColors.green)
-                    : null,
-                onTap: () {
-                  Navigator.of(sheet).pop();
-                  appLanguage.set(lang);
                 },
               ),
           ],
@@ -313,7 +285,7 @@ class SettingsScreen extends StatelessWidget {
                   icon: Icons.language,
                   title: 'Language',
                   subtitle: appLanguage.language.nativeName,
-                  onTap: () => _pickLanguage(context),
+                  onTap: () => pickLanguage(context),
                 ),
               ],
             ),

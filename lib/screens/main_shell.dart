@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'calendar_screen.dart';
 import 'community_screen.dart';
+import 'daily_quote_screen.dart';
 import 'home_screen.dart';
 import 'profile_screen.dart';
 import 'health_screen.dart';
@@ -18,7 +19,7 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _index = 0;
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -26,6 +27,23 @@ class _MainShellState extends State<MainShell> {
   void initState() {
     super.initState();
     appData.refresh();
+    WidgetsBinding.instance.addObserver(this);
+    // Today's quote, after the first screen is drawn.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) showDailyQuoteIfNew(context);
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // A phone may keep the app open overnight, so check again on return.
+    if (state == AppLifecycleState.resumed) showDailyQuoteIfNew(context);
   }
 
   void _go(int index) {

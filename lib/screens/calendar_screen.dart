@@ -892,7 +892,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }) {
     final on = appAlarm.hasReminder(key);
     return IconButton(
-      tooltip: on ? 'Remove reminder' : 'Remind me',
+      tooltip: tr(on ? 'Remove reminder' : 'Remind me'),
       icon: Icon(
         on ? Icons.notifications_active : Icons.notifications_none,
         color: AppColors.greenDark,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
+import '../services/language_service.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
 import '../theme/app_theme.dart';
@@ -114,7 +115,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   InputDecoration _passwordDecoration(String label) => InputDecoration(
-    labelText: label,
+    labelText: tr(label),
     prefixIcon: const Icon(Icons.lock_outline),
     suffixIcon: IconButton(
       icon: Icon(_hide ? Icons.visibility_off : Icons.visibility),
@@ -175,8 +176,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(10),
                 ],
-                decoration: const InputDecoration(
-                  labelText: 'Phone number',
+                decoration: InputDecoration(
+                  labelText: tr('Phone number'),
                   prefixIcon: Icon(Icons.phone_outlined),
                 ),
               ),
@@ -189,8 +190,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(4),
                 ],
-                decoration: const InputDecoration(
-                  labelText: 'OTP',
+                decoration: InputDecoration(
+                  labelText: tr('OTP'),
                   prefixIcon: Icon(Icons.pin_outlined),
                 ),
               ),

@@ -2,12 +2,15 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
 
 import 'firebase_web_options.dart';
+import 'screens/daily_quote_screen.dart';
 import 'screens/intro_video_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/meditation_sound_screen.dart';
+import 'screens/live_sessions_screen.dart';
 import 'services/api_service.dart';
 import 'services/language_service.dart';
 import 'services/auth_service.dart';
@@ -27,8 +30,9 @@ Future<void> main() async {
   runApp(const _Boot());
 }
 
-/// Shows a plain logo screen straight away while the app loads, then opens
-/// the app. This removes the long blank wait when the app starts.
+const _sky = AssetImage('assets/images/universe.jpg');
+
+/// Shows the night sky straight away while the app loads, then opens the app.
 class _Boot extends StatefulWidget {
   const _Boot();
 
@@ -38,6 +42,9 @@ class _Boot extends StatefulWidget {
 
 class _BootState extends State<_Boot> with WidgetsBindingObserver {
   late final Future<bool> _ready = _load();
+
+  /// Today's quote is not shown yet, so the app opens on it.
+  bool _quoteDue = false;
 
   @override
   void initState() {
@@ -58,6 +65,13 @@ class _BootState extends State<_Boot> with WidgetsBindingObserver {
     if (state == AppLifecycleState.paused) appRewards.appHidden();
     // Back on screen: make sure the alarms are set with the latest permission.
     if (state == AppLifecycleState.resumed) appAlarm.refresh();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Ready in memory, so the quote screen does not blink when it opens.
+    precacheImage(_sky, context);
   }
 
   /// Loads what the first screen needs. Returns true when the intro video
@@ -89,9 +103,38 @@ class _BootState extends State<_Boot> with WidgetsBindingObserver {
     appAlarm.onOpenMeditation = () => _navKey.currentState?.push(
       MaterialPageRoute<void>(builder: (_) => const MeditationSoundScreen()),
     );
+    // Tapping the morning class reminder opens the live class page.
+    appAlarm.onOpenLive = () {
+      if (!appAuth.isLoggedIn) return;
+      _navKey.currentState?.push(
+        MaterialPageRoute<void>(builder: (_) => const LiveSessionsScreen()),
+      );
+    };
+    // The saved login stopped working: go to the Login page and say why.
+    appAuth.onSessionExpired = () {
+      final navigator = _navKey.currentState;
+      if (navigator == null) return;
+      ScaffoldMessenger.of(navigator.context).showSnackBar(
+        SnackBar(
+          content: Text(tr('Your login has expired. Please login again.')),
+        ),
+      );
+      navigator.pushAndRemoveUntil(
+        MaterialPageRoute<void>(builder: (_) => const LoginScreen()),
+        (_) => false,
+      );
+    };
+    final showIntro = results.last != true;
+    // The quote is for signed-in members and leads straight to Home. A new
+    // member gets the intro video and Register first, and sees the quote on
+    // reaching Home. A test build opens on the quote every time, so it can be
+    // checked; the released app shows it once a day.
+    if (!showIntro && appAuth.isLoggedIn) {
+      _quoteDue = await takeDailyQuote() || !kReleaseMode;
+    }
     // Not needed for the first screen: start them after it is up.
     unawaited(_loadLater());
-    return results.last != true;
+    return showIntro;
   }
 
   Future<void> _loadLater() async {
@@ -115,21 +158,15 @@ class _BootState extends State<_Boot> with WidgetsBindingObserver {
       future: _ready,
       builder: (context, snap) {
         if (!snap.hasData) {
-          return const Directionality(
-            textDirection: TextDirection.ltr,
-            // Same green as the phone's start screen, so it looks like one.
-            child: ColoredBox(
-              color: Color(0xFF2D4326),
-              child: Center(
-                child: Image(
-                  image: AssetImage('assets/images/logo.webp'),
-                  width: 160,
-                ),
-              ),
+          // The same sky as the quote screen, so the quote just appears on it.
+          return const ColoredBox(
+            color: Color(0xFF03150D),
+            child: SizedBox.expand(
+              child: Image(image: _sky, fit: BoxFit.cover),
             ),
           );
         }
-        return MyApp(showIntro: snap.data!);
+        return MyApp(showIntro: snap.data!, quoteDue: _quoteDue);
       },
     );
   }
@@ -138,10 +175,13 @@ class _BootState extends State<_Boot> with WidgetsBindingObserver {
 final _navKey = GlobalKey<NavigatorState>();
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key, required this.showIntro});
+  const MyApp({super.key, required this.showIntro, this.quoteDue = false});
 
   /// The intro video plays only the first time the app is opened.
   final bool showIntro;
+
+  /// Open on today's quote.
+  final bool quoteDue;
 
   @override
   Widget build(BuildContext context) {
@@ -176,7 +216,14 @@ class MyApp extends StatelessWidget {
           return MediaQuery(data: mq, child: child!);
         },
       ),
-      home: showIntro ? const IntroVideoScreen() : IntroVideoScreen.nextPage(),
+      home: showIntro
+          ? const IntroVideoScreen()
+          : quoteDue
+          ? DailyQuoteScreen(
+              date: DateTime.now(),
+              nextPage: (_) => IntroVideoScreen.nextPage(),
+            )
+          : IntroVideoScreen.nextPage(),
     );
   }
 }

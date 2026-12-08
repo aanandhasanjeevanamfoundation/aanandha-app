@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,9 +26,9 @@ class ApiService {
   ///   flutter run --dart-define=API_URL=http://192.168.1.5:3000/api
   static const _phoneOverride = String.fromEnvironment(
     'API_URL',
-    // TEMP local testing. Switch back to the Render URL before release:
-    // 'https://aanandha-sanjeevanam.onrender.com/api'
-    defaultValue: 'http://192.168.31.6:3000/api',
+    // The live server. For local testing use --dart-define (see above),
+    // do not edit this line, or the release app will not reach the backend.
+    defaultValue: 'https://aara-api.aanandhasanjeevanam.com/api',
   );
 
   /// A server address the member typed in the app (saved on the phone). It
@@ -35,6 +36,9 @@ class ApiService {
   static String? _custom;
 
   static Future<void> loadServer() async {
+    // Members always use the internet server, so the app works on any network.
+    // A PC address saved while testing counts only in a debug build.
+    if (!kDebugMode) return;
     try {
       final p = await SharedPreferences.getInstance();
       final s = p.getString('serverUrl');
@@ -86,6 +90,15 @@ class ApiService {
 
   static const _timeout = Duration(seconds: 8);
 
+  /// Called when the server no longer accepts the login token that was sent.
+  static void Function(String token)? onUnauthorized;
+
+  static void _checkLogin(int status, Object? error, String? token) {
+    if (status == 401 && error == 'unauthorized' && token != null) {
+      onUnauthorized?.call(token);
+    }
+  }
+
   static Future<List<dynamic>> getList(String path, {String? token}) async {
     final res = await http
         .get(
@@ -102,6 +115,7 @@ class ApiService {
         code = body['error'] as String? ?? code;
       } catch (_) {}
       appErrorLog.add('Backend', 'GET $path: ${res.statusCode} $message');
+      _checkLogin(res.statusCode, code, token);
       throw ApiException(message, code: code);
     }
     return jsonDecode(res.body) as List<dynamic>;
@@ -193,6 +207,7 @@ class ApiService {
             '$method $path: ${res.statusCode} $message',
           );
         }
+        _checkLogin(res.statusCode, data['error'], token);
         throw ApiException(message, code: data['error'] as String? ?? 'error');
       }
       return data;

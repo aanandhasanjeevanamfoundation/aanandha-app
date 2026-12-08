@@ -21,7 +21,22 @@ class AuthService extends ChangeNotifier {
   /// The login token sent with requests that need a signed-in member.
   String? get token => _token;
 
+  /// Opens the Login page after the saved login stopped working.
+  VoidCallback? onSessionExpired;
+
+  /// The server refused [token]: forget it, so the member can login again.
+  Future<void> _expire(String token) async {
+    // Several calls can fail together, or an old one can answer after a new
+    // login. Only the first failure of the current token counts.
+    if (token != _token) return;
+    _token = null;
+    notifyListeners();
+    onSessionExpired?.call();
+    await _prefs?.remove(_tokenKey);
+  }
+
   Future<void> load() async {
+    ApiService.onUnauthorized = _expire;
     try {
       final prefs = _prefs = await SharedPreferences.getInstance();
       _token = prefs.getString(_tokenKey);

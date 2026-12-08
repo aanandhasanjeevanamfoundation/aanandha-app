@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
+import '../services/language_service.dart';
 import '../widgets/app_text.dart';
 
 import '../config/hero_images.dart';
@@ -323,14 +325,16 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 icon: const Icon(Icons.refresh),
                 label: const Text('Try again'),
               ),
-              TextButton.icon(
-                onPressed: () async {
-                  final changed = await showServerDialog(context);
-                  if (changed && mounted) _load();
-                },
-                icon: const Icon(Icons.dns_outlined),
-                label: const Text('Server address'),
-              ),
+              // For testing with a PC server: members never see it.
+              if (kDebugMode)
+                TextButton.icon(
+                  onPressed: () async {
+                    final changed = await showServerDialog(context);
+                    if (changed && mounted) _load();
+                  },
+                  icon: const Icon(Icons.dns_outlined),
+                  label: const Text('Server address'),
+                ),
             ],
           ),
         ),
@@ -349,7 +353,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
             controller: _search,
             onChanged: (_) => setState(() {}),
             decoration: InputDecoration(
-              hintText: 'Search communities',
+              hintText: tr('Search communities'),
               prefixIcon: const Icon(Icons.search),
               isDense: true,
               border: OutlineInputBorder(

@@ -5,15 +5,14 @@ import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/translations.dart';
+import '../data/translations_ui.dart';
 import 'api_service.dart';
 
 enum AppLanguage {
   english('en', 'English', 'English'),
   tamil('ta', 'தமிழ்', 'Tamil'),
-  malayalam('ml', 'മലയാളം', 'Malayalam'),
-  telugu('te', 'తెలుగు', 'Telugu'),
   kannada('kn', 'ಕನ್ನಡ', 'Kannada'),
-  hindi('hi', 'हिन्दी', 'Hindi');
+  malayalam('ml', 'മലയാളം', 'Malayalam');
 
   const AppLanguage(this.code, this.nativeName, this.englishName);
 
@@ -170,5 +169,7 @@ String trWith(String english, [String a = '', String b = '', String c = '']) {
 String tr(String english) {
   final lang = appLanguage.language;
   if (lang == AppLanguage.english) return english;
-  return translations[lang.code]?[english] ?? appLanguage.lookup(english);
+  return translations[lang.code]?[english] ??
+      uiWord(lang.code, english) ??
+      appLanguage.lookup(english);
 }

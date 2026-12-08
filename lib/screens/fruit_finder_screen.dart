@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../services/language_service.dart';
 import '../data/fruits.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_text.dart';
@@ -121,7 +122,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
         cursorColor: AppColors.green,
         style: const TextStyle(fontSize: 15),
         decoration: InputDecoration(
-          hintText: 'Search a fruit or a goal...',
+          hintText: tr('Search a fruit or a goal...'),
           hintStyle: const TextStyle(fontSize: 14, color: AppColors.muted),
           filled: true,
           fillColor: Colors.white,

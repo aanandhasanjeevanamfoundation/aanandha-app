@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import '../services/language_service.dart';
 import '../widgets/app_text.dart';
 
 import '../services/api_service.dart';
@@ -84,8 +85,8 @@ class _CreateCommunityScreenState extends State<CreateCommunityScreen> {
             controller: _name,
             maxLength: 60,
             textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Community name',
+            decoration: InputDecoration(
+              labelText: tr('Community name'),
               prefixIcon: Icon(Icons.edit_outlined),
               counterText: '',
             ),
@@ -95,8 +96,8 @@ class _CreateCommunityScreenState extends State<CreateCommunityScreen> {
             controller: _about,
             maxLength: 200,
             maxLines: 3,
-            decoration: const InputDecoration(
-              labelText: 'What is it about? (optional)',
+            decoration: InputDecoration(
+              labelText: tr('What is it about? (optional)'),
               alignLabelWithHint: true,
             ),
           ),

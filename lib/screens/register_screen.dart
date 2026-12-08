@@ -123,7 +123,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 validator: _required,
                 decoration: InputDecoration(
                   labelText: tr('First Name *'),
-                  hintText: 'Enter your first name',
+                  hintText: tr('Enter your first name'),
                 ),
               ),
               const SizedBox(height: 14),
@@ -132,7 +132,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 validator: _required,
                 decoration: InputDecoration(
                   labelText: tr('Last Name *'),
-                  hintText: 'Enter your last name',
+                  hintText: tr('Enter your last name'),
                 ),
               ),
               const SizedBox(height: 14),
@@ -157,9 +157,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 validator: (v) => RegExp(r'^\d{10}$').hasMatch(v ?? '')
                     ? null
                     : 'Enter a 10 digit number',
-                decoration: const InputDecoration(
-                  labelText: 'Phone Number *',
-                  hintText: '10 digit mobile number (OTP comes here)',
+                decoration: InputDecoration(
+                  labelText: tr('Phone Number *'),
+                  hintText: tr('10 digit mobile number (OTP comes here)'),
                   counterText: '',
                 ),
               ),
@@ -171,7 +171,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     (v == null || v.length < 6) ? 'Minimum 6 characters' : null,
                 decoration: InputDecoration(
                   labelText: tr('Set Password *'),
-                  hintText: 'Create a password (min 6 characters)',
+                  hintText: tr('Create a password (min 6 characters)'),
                   suffixIcon: IconButton(
                     icon: Icon(
                       _hidePassword ? Icons.visibility_off : Icons.visibility,

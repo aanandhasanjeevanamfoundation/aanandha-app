@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app_text.dart';
+import 'language_sheet.dart';
 
 import '../screens/articles_screen.dart';
 import '../screens/live_sessions_screen.dart';
@@ -9,8 +10,8 @@ import '../screens/login_screen.dart';
 import '../screens/premium_screen.dart';
 import '../screens/programs_screen.dart';
 import '../screens/settings_screen.dart';
-import '../screens/yoga_screen.dart';
 import '../services/auth_service.dart';
+import '../services/language_service.dart';
 import '../services/profile_service.dart';
 import '../theme/app_theme.dart';
 import 'profile_avatar.dart';
@@ -119,11 +120,6 @@ class _AppDrawerState extends State<AppDrawer> {
                             () => open(const ArticlesScreen()),
                           ),
                           item(
-                            LucideIcons.flower2,
-                            'Yoga',
-                            () => open(const YogaScreen()),
-                          ),
-                          item(
                             LucideIcons.video,
                             'Live Zoom Sessions',
                             () => open(const LiveSessionsScreen()),
@@ -135,6 +131,15 @@ class _AppDrawerState extends State<AppDrawer> {
                           ),
                           divider,
                           item(LucideIcons.user, 'My Profile', () => goTab(4)),
+                          item(
+                            LucideIcons.languages,
+                            'Language',
+                            () {
+                              final navigator = Navigator.of(context);
+                              navigator.pop();
+                              pickLanguage(navigator.context);
+                            },
+                          ),
                           item(
                             LucideIcons.settings,
                             'Settings',
@@ -202,7 +207,7 @@ class _AppDrawerState extends State<AppDrawer> {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Logout',
+                      tooltip: tr('Logout'),
                       icon: const Icon(
                         LucideIcons.logOut,
                         color: Colors.redAccent,

@@ -887,7 +887,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                     maxLength: 500,
                     textCapitalization: TextCapitalization.sentences,
                     decoration: InputDecoration(
-                      hintText: canType ? 'Type a message' : 'Login to chat',
+                      hintText: tr(canType ? 'Type a message' : 'Login to chat'),
                       counterText: '',
                       isDense: true,
                       contentPadding: const EdgeInsets.symmetric(

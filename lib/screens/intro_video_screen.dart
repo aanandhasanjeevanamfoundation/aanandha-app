@@ -82,7 +82,7 @@ class _IntroVideoScreenState extends State<IntroVideoScreen> {
     }
   }
 
-  /// Goes to Home (signed in) or Login, once.
+  /// Goes to Home (signed in) or Register, once.
   void _continue() {
     if (_left || !mounted) return;
     _left = true;

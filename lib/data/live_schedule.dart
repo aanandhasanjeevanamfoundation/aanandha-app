@@ -14,6 +14,7 @@ class LiveSlot {
     this.at,
     this.zoomUrl = '',
     this.id,
+    this.photo,
   });
 
   /// A one-time session the foundation scheduled on the server.
@@ -30,6 +31,9 @@ class LiveSlot {
       id: (j['id'] as num?)?.toInt(),
     );
   }
+
+  /// The session's own picture (a file of the app), if it has one.
+  final String? photo;
 
   /// The number of a session scheduled on the server (null for the fixed
   /// daily ones). An admin uses it to remove the session.
@@ -120,6 +124,7 @@ const liveSlots = <LiveSlot>[
     hour: 5,
     awardsAttendance: true,
     icon: Icons.self_improvement,
+    photo: 'assets/images/hero/relax_reconnect.jpg',
   ),
   // The weekly evening session: Thursdays only, 7:00 PM to 8:00 PM.
   LiveSlot(
@@ -127,6 +132,7 @@ const liveSlots = <LiveSlot>[
     hour: 19,
     icon: Icons.nightlight_round,
     weekdays: {DateTime.thursday},
+    photo: 'assets/images/hero/core_values.jpg',
   ),
 ];
 
