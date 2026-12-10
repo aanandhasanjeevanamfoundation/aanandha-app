@@ -9,7 +9,7 @@ import '../widgets/app_text.dart';
 import '../widgets/ui.dart';
 import 'enter_app.dart';
 
-/// Forgot password in 3 steps: phone number -> OTP (verify the number) ->
+/// Forgot password in 3 steps: WhatsApp number -> OTP (verify the number) ->
 /// new password.
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -63,7 +63,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Future<void> _sendOtp() async {
     final phone = _phone.text.trim();
     if (!RegExp(r'^\d{10}$').hasMatch(phone)) {
-      showSnack(context, 'Enter your 10 digit phone number');
+      showSnack(context, 'Enter your 10 digit WhatsApp number');
       return;
     }
     await _run(() async {
@@ -73,7 +73,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       setState(() => _step = _Step.otp);
       showSnack(
         context,
-        devOtp == null ? 'OTP sent to $phone' : 'Test OTP: $devOtp',
+        devOtp == null ? 'OTP sent to $phone on WhatsApp' : 'Test OTP: $devOtp',
       );
     });
   }
@@ -125,8 +125,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   String get _intro => switch (_step) {
     _Step.phone =>
-      'Enter the phone number you registered with. We will send you an OTP.',
-    _Step.otp => 'Enter the 4 digit OTP sent to ${_phone.text.trim()}.',
+      'Enter the WhatsApp number you registered with. We will send you an OTP on WhatsApp.',
+    _Step.otp =>
+      'Enter the 4 digit OTP sent to ${_phone.text.trim()} on WhatsApp.',
     _Step.password => 'Choose your new password.',
   };
 
@@ -177,7 +178,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   LengthLimitingTextInputFormatter(10),
                 ],
                 decoration: InputDecoration(
-                  labelText: tr('Phone number'),
+                  labelText: tr('WhatsApp number'),
                   prefixIcon: Icon(Icons.phone_outlined),
                 ),
               ),

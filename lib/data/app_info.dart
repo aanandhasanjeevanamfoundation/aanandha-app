@@ -2,7 +2,7 @@
 /// NOTE: replace with the foundation's real support email.
 const supportEmail = 'support@example.com';
 
-const appVersion = '1.0.0';
+const appVersion = '1.6.0';
 
 class Faq {
   const Faq(this.question, this.answer);

@@ -10,7 +10,7 @@ Widget communityChat(CommunityInfo c) => Builder(
     title: c.name,
     subtitle: '${c.members} members',
     icon: Icons.groups_outlined,
-    readOnly: !c.isOwner,
+    readOnly: !c.isOwner && !c.canPost,
     path: '/communities/${c.id}/messages',
     onInfo: () => Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => CommunityInfoScreen(id: c.id))),

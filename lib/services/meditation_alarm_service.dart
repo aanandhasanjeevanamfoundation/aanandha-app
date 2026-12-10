@@ -66,6 +66,9 @@ class MeditationAlarm extends ChangeNotifier {
   /// Notification 10 minutes before the 5:00 AM daily class.
   static const _classId = 1002;
   static const _classTime = TimeOfDay(hour: 4, minute: 50);
+  // The weekly evening session: Thursdays 7:00 PM, reminded 10 minutes before.
+  static const _weeklyId = 1030;
+  static const _weeklyTime = TimeOfDay(hour: 18, minute: 50);
   bool classReminder = true;
 
   String get timeLabel {
@@ -148,6 +151,16 @@ class MeditationAlarm extends ChangeNotifier {
         weekday: day,
       );
     }
+    await _scheduleDaily(
+      id: _weeklyId,
+      at: _weeklyTime,
+      title: 'Live session starts in 10 minutes',
+      body: 'Weekly Live Session begins at 7:00 PM.',
+      channelId: 'weekly_session',
+      channelName: 'Weekly live session reminder',
+      exact: exact,
+      weekday: DateTime.thursday,
+    );
   }
 
   Future<void> setClassReminder(bool on) async {
@@ -157,6 +170,7 @@ class MeditationAlarm extends ChangeNotifier {
       await _refreshClassReminder(askFirstTime: true);
     } else {
       await _plugin.cancel(id: _classId);
+      await _plugin.cancel(id: _weeklyId);
       for (final day in AppRewards.classWeekdays) {
         await _plugin.cancel(id: _classId + day);
       }

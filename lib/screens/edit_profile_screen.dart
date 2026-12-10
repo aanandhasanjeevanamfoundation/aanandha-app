@@ -150,7 +150,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    if (!_formKey.currentState!.validate()) {
+      // The empty field may be scrolled out of sight, so say it here too.
+      showSnack(context, 'Fill the required fields');
+      return;
+    }
     setState(() => _saving = true);
     await appProfile.update(
       firstName: _first.text.trim(),
@@ -332,6 +336,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
         ),
       ),
+      // Save stays on screen, above the phone's navigation buttons.
+      bottomNavigationBar: SafeArea(
+        minimum: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+        child: FilledButton(
+          onPressed: _saving ? null : _save,
+          child: const Text('Save Changes'),
+        ),
+      ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -435,11 +447,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               const SizedBox(height: 14),
               ..._placeFields(),
-              const SizedBox(height: 28),
-              FilledButton(
-                onPressed: _saving ? null : _save,
-                child: const Text('Save Changes'),
-              ),
             ],
           ),
         ),

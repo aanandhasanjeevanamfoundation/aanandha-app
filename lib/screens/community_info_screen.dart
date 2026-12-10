@@ -149,6 +149,14 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
     _load();
   }
 
+  Future<void> _setChat(CommunityMember m, bool allowed) async {
+    await _run(
+      () => CommunityService.setChat(widget.id, m.userId, allowed),
+      'Could not change the permission',
+    );
+    if (mounted) _load();
+  }
+
   Future<void> _leave() async {
     final ok = await _confirm(
       'Leave this community?',
@@ -270,15 +278,30 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
                       m.isMe ? '${m.name} (You)' : m.name,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
-                    subtitle: m.isOwner ? const Text('Owner') : null,
+                    subtitle: m.isOwner
+                        ? const Text('Owner')
+                        : d.isOwner && m.canPost != null
+                        ? Text(m.canPost! ? 'Chat allowed' : 'Read only')
+                        : null,
                     trailing: d.isOwner && !m.isOwner
-                        ? IconButton(
-                            tooltip: tr('Remove'),
-                            icon: const Icon(
-                              Icons.person_remove_outlined,
-                              color: AppColors.live,
-                            ),
-                            onPressed: () => _remove(m),
+                        ? Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // Chat permission: on = can send messages.
+                              if (m.canPost != null)
+                                Switch(
+                                  value: m.canPost!,
+                                  onChanged: (v) => _setChat(m, v),
+                                ),
+                              IconButton(
+                                tooltip: tr('Remove'),
+                                icon: const Icon(
+                                  Icons.person_remove_outlined,
+                                  color: AppColors.live,
+                                ),
+                                onPressed: () => _remove(m),
+                              ),
+                            ],
                           )
                         : null,
                   ),

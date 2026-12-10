@@ -380,9 +380,13 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       children: [
                         const IconBadge(icon: Icons.groups, size: 54),
                         const SizedBox(height: 10),
-                        const Text(
-                          'You are not in a community yet.\nCreate one and '
-                          'add the members you want.',
+                        Text(
+                          // Only an admin can create one, so others are not told to.
+                          _isAdmin
+                              ? 'You are not in a community yet.\nCreate one and '
+                                    'add the members you want.'
+                              : 'You will be added to a community by the team. '
+                                    'Please check back soon.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: AppColors.muted),
                         ),

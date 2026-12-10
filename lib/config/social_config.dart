@@ -6,4 +6,4 @@ const googleServerClientId = '';
 /// Facebook login is set in android/app/src/main/res/values/strings.xml
 /// (App ID and Client Token), and FACEBOOK_APP_ID / FACEBOOK_APP_SECRET in
 /// as_backend/.env. Set this to true once those are filled.
-const facebookConfigured = false;
+const facebookConfigured = true;

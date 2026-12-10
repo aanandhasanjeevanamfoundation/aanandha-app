@@ -9,6 +9,7 @@ class CommunityInfo {
     required this.description,
     required this.isOwner,
     required this.members,
+    this.canPost = false,
     this.lastSender,
     this.lastText,
     this.lastAt,
@@ -20,6 +21,7 @@ class CommunityInfo {
     description: j['description'] as String? ?? '',
     isOwner: j['isOwner'] == true,
     members: (j['members'] as num?)?.toInt() ?? 1,
+    canPost: j['canPost'] == true,
     lastSender: j['lastSender'] as String?,
     lastText: j['lastText'] as String?,
     lastAt: DateTime.tryParse(j['lastAt'] as String? ?? '')?.toLocal(),
@@ -28,6 +30,9 @@ class CommunityInfo {
   final int id, members;
   final String name, description;
   final bool isOwner;
+
+  /// The admin allowed this member to chat.
+  final bool canPost;
   final String? lastSender, lastText;
   final DateTime? lastAt;
 }
@@ -38,6 +43,7 @@ class CommunityMember {
     required this.name,
     required this.isOwner,
     required this.isMe,
+    this.canPost,
   });
 
   factory CommunityMember.fromJson(Map<String, dynamic> j) => CommunityMember(
@@ -45,11 +51,15 @@ class CommunityMember {
     name: j['name'] as String? ?? 'Member',
     isOwner: j['isOwner'] == true,
     isMe: j['isMe'] == true,
+    canPost: j['canPost'] as bool?,
   );
 
   final int userId;
   final String name;
   final bool isOwner, isMe;
+
+  /// Chat permission; null when the server does not have this feature yet.
+  final bool? canPost;
 }
 
 class CommunityDetails {
@@ -149,6 +159,13 @@ class CommunityService {
   static Future<void> addMembers(int id, List<int> userIds) async {
     await ApiService.postJson('/communities/$id/members', {
       'userIds': userIds,
+    }, token: _token);
+  }
+
+  /// Admin only: lets a member chat, or stops it.
+  static Future<void> setChat(int id, int userId, bool allowed) async {
+    await ApiService.postJson('/communities/$id/members/$userId/chat', {
+      'allowed': allowed,
     }, token: _token);
   }
 

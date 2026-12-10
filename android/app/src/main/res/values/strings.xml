@@ -2,7 +2,7 @@
 <resources>
     <!-- Facebook login. Replace the three values below with the ones from
          developers.facebook.com (App ID, Client Token, and "fb" + App ID). -->
-    <string name="facebook_app_id">000000000000000</string>
+    <string name="facebook_app_id">915083348321085</string>
     <string name="facebook_client_token">000000000000000000000000000000</string>
-    <string name="fb_login_protocol_scheme">fb000000000000000</string>
+    <string name="fb_login_protocol_scheme">fb915083348321085</string>
 </resources>

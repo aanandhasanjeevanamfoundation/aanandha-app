@@ -177,23 +177,21 @@ class _SessionCountdownScreenState extends State<SessionCountdownScreen> {
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.mint,
                   foregroundColor: AppColors.greenDark,
+                  // Still readable on the dark card before the class opens.
+                  disabledBackgroundColor: Colors.white24,
+                  disabledForegroundColor: Colors.white,
                 ),
                 icon: const Icon(Icons.videocam),
-                label: Text(
-                  _canJoin
-                      ? 'Join Meeting'
-                      : (_ended ? 'Class ended' : 'Opens 10 min before'),
+                label: Text(_ended ? 'Class ended' : 'Join Meeting'),
+              ),
+              if (!widget.awardsAttendance) ...[
+                const SizedBox(height: 16),
+                Text(
+                  'Please be ready and keep your\ninternet connection stable.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.white54, fontSize: 15),
                 ),
-              ),
-              const SizedBox(height: 16),
-              Text(
-                widget.awardsAttendance
-                    ? 'Join within 10 minutes of the start and stay till the '
-                          'end. Coins are added after the class.'
-                    : 'Please be ready and keep your\ninternet connection stable.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white54, fontSize: 15),
-              ),
+              ],
             ],
           ),
         ),

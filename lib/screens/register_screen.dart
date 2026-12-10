@@ -156,10 +156,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 maxLength: 10,
                 validator: (v) => RegExp(r'^\d{10}$').hasMatch(v ?? '')
                     ? null
-                    : 'Enter a 10 digit number',
+                    : 'Enter a 10 digit WhatsApp number',
                 decoration: InputDecoration(
-                  labelText: tr('Phone Number *'),
-                  hintText: tr('10 digit mobile number (OTP comes here)'),
+                  labelText: tr('WhatsApp Number *'),
+                  hintText: tr('10 digit WhatsApp number (OTP comes here)'),
                   counterText: '',
                 ),
               ),

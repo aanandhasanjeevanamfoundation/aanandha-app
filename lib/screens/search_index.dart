@@ -13,10 +13,10 @@ import 'my_programs_screen.dart';
 import 'notifications_screen.dart';
 import 'payment_history_screen.dart';
 import 'premium_sessions_screen.dart';
+import 'program_detail_screen.dart';
 import 'programs_screen.dart';
 import 'saved_articles_screen.dart';
 import 'settings_screen.dart';
-import 'yoga_screen.dart';
 
 /// One thing the home search can find, and where it takes the member.
 class SearchEntry {
@@ -80,7 +80,7 @@ List<SearchEntry> buildSearchIndex({
       'Live Sessions',
       Icons.videocam_outlined,
       () => open(const LiveSessionsScreen()),
-      'live class daily join',
+      'live class daily join ${liveSessions.map((s) => s.title).join(' ')}',
     ),
     page(
       'Premium Sessions',
@@ -105,12 +105,6 @@ List<SearchEntry> buildSearchIndex({
       Icons.self_improvement,
       () => open(const MeditationSoundScreen()),
       'sound music calm record voice',
-    ),
-    page(
-      'Yoga',
-      Icons.accessibility_new,
-      () => open(const YogaScreen()),
-      'asana exercise',
     ),
     page(
       'Articles',
@@ -189,15 +183,7 @@ List<SearchEntry> buildSearchIndex({
         type: 'Program',
         subtitle: '${p.weeks} weeks  •  ${p.level}  •  ${p.about}',
         icon: p.icon,
-        onOpen: () => open(const ProgramsScreen()),
-      ),
-    for (final s in liveSessions)
-      SearchEntry(
-        title: s.title,
-        type: 'Live Session',
-        subtitle: '${s.date}  •  ${s.time}',
-        icon: s.icon,
-        onOpen: () => open(const LiveSessionsScreen()),
+        onOpen: () => open(ProgramDetailScreen(program: p)),
       ),
     for (final s in shorts)
       SearchEntry(

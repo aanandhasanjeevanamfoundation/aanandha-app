@@ -77,37 +77,17 @@ class NotificationStore extends ChangeNotifier {
         _items
           ..clear()
           ..addAll(
-            list.map(
-              (e) => AppNotification.fromJson(e as Map<String, dynamic>),
-            ),
+            list
+                .map((e) => AppNotification.fromJson(e as Map<String, dynamic>))
+                // The two sample messages older versions added are dropped.
+                .where((n) => !n.id.startsWith('welcome-')),
           );
-      } else {
-        _seedWelcome();
+        _save();
       }
       notifyListeners();
     } catch (_) {
       // Start with an empty list if storage is unavailable.
     }
-  }
-
-  void _seedWelcome() {
-    final now = DateTime.now();
-    _items.addAll([
-      AppNotification(
-        id: 'welcome-2',
-        title: 'Live Zoom Session',
-        body: 'Weekly Live Session is every Thursday, 7:00 PM to 8:00 PM.',
-        time: now.subtract(const Duration(hours: 1)),
-        kind: NotificationKind.session,
-      ),
-      AppNotification(
-        id: 'welcome-1',
-        title: 'Welcome to Aanandha Sanjeevanam',
-        body: 'Meditate, heal and grow with us every day.',
-        time: now.subtract(const Duration(hours: 2)),
-      ),
-    ]);
-    _save();
   }
 
   /// Adds a notification at the top. Dropped when the member has switched

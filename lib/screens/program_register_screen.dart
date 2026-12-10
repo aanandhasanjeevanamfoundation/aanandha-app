@@ -296,9 +296,10 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
             maxLength: 10,
             validator: (v) => RegExp(r'^\d{10}$').hasMatch(v ?? '')
                 ? null
-                : 'Enter a 10 digit number',
+                : 'Enter a 10 digit WhatsApp number',
             decoration: InputDecoration(
-              labelText: tr('Phone Number *'),
+              labelText: tr('WhatsApp Number *'),
+              prefixText: '+91 ',
               counterText: '',
             ),
           ),
@@ -364,7 +365,7 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
           child: Column(
             children: [
               _row('Name', _name.text.trim()),
-              _row('Phone', '+91 ${_phone.text.trim()}'),
+              _row('WhatsApp', '+91 ${_phone.text.trim()}'),
               _row('Email', _email.text.trim()),
               const Divider(height: 24),
               _row('Program', p.title),

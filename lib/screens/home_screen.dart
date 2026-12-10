@@ -23,7 +23,6 @@ import '../widgets/hero_slider.dart';
 import '../widgets/notification_bell.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/program_card.dart';
-import '../widgets/program_image.dart';
 import '../widgets/short_tile.dart';
 import '../widgets/ui.dart';
 import 'article_detail_screen.dart';
@@ -119,7 +118,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _searchFocus.unfocus();
     setState(() {
       _chip = 'All';
-      _type = 'All';
     });
   }
 
@@ -190,31 +188,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
     final scored = [
       for (final e in index)
-        if (e.score(q) > 0 && (_type == 'All' || e.type == _type))
+        if (e.score(q) > 0)
           (e, e.score(q)),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     return [for (final s in scored) s.$1];
   }
-
-  /// What the search looks through: everything, or one kind of result.
-  var _type = 'All';
-  static const _types = [
-    ('All', LucideIcons.layoutGrid),
-    ('Program', LucideIcons.bookOpen),
-    ('Live Session', LucideIcons.video),
-    ('Article', LucideIcons.newspaper),
-    ('Short', LucideIcons.circlePlay),
-    ('Page', LucideIcons.layoutTemplate),
-  ];
-
-  static String _typeLabel(String type) => switch (type) {
-    'All' => 'Everything',
-    'Program' => 'Programs',
-    'Live Session' => 'Live sessions',
-    'Article' => 'Articles',
-    'Short' => 'Shorts',
-    _ => 'App pages',
-  };
 
   /// The search box in the green header.
   Widget _searchBox() {
@@ -259,63 +237,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             borderRadius: BorderRadius.circular(28),
             borderSide: const BorderSide(color: AppColors.green, width: 1.6),
           ),
-        ),
-      ),
-    );
-  }
-
-  /// Lets the member narrow the search to one kind of result.
-  void _openFilter() {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: Colors.white,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text(
-              'Search in',
-              style: TextStyle(
-                fontFamily: AppFonts.heading,
-                fontSize: 20,
-                color: AppColors.text,
-              ),
-            ),
-            const SizedBox(height: 4),
-            const Text(
-              'Choose what you want to find.',
-              style: TextStyle(color: AppColors.muted, fontSize: 14),
-            ),
-            const SizedBox(height: 14),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final (name, icon) in _types)
-                  ChoiceChip(
-                    avatar: Icon(
-                      icon,
-                      size: 18,
-                      color: _type == name ? Colors.white : AppColors.green,
-                    ),
-                    label: Text(_typeLabel(name)),
-                    selected: _type == name,
-                    showCheckmark: false,
-                    labelStyle: TextStyle(
-                      color: _type == name ? Colors.white : AppColors.text,
-                    ),
-                    onSelected: (_) {
-                      setState(() => _type = name);
-                      Navigator.pop(context);
-                      _searchFocus.requestFocus();
-                    },
-                  ),
-              ],
-            ),
-          ],
         ),
       ),
     );
@@ -437,7 +358,88 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
   }
 
-  /// The search box and the filter button, inside the green header.
+  /// The "Go to" sheet: every choice opens its own page.
+  void _openGoTo() {
+    final main = <(String, IconData, Widget)>[
+      ('Programs', LucideIcons.bookOpen, const ProgramsScreen()),
+      ('Live sessions', LucideIcons.video, const LiveSessionsScreen()),
+      ('Articles', LucideIcons.newspaper, const ArticlesScreen()),
+      ('Shorts', LucideIcons.circlePlay, const AllShortsScreen()),
+    ];
+    // The other app pages (the ones above are not repeated).
+    final listed = {for (final m in main) m.$1.toLowerCase()};
+    final pages = [
+      for (final e in buildSearchIndex(
+        open: _push,
+        onTab: widget.onTab,
+        openFor: _pushFor,
+      ))
+        if (e.type == 'Page' && !listed.contains(e.title.toLowerCase())) e,
+    ];
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.white,
+      builder: (sheet) {
+        Widget chip(String label, IconData icon, VoidCallback open) =>
+            ActionChip(
+              avatar: Icon(icon, size: 18, color: AppColors.green),
+              label: Text(label),
+              labelStyle: const TextStyle(color: AppColors.text),
+              onPressed: () {
+                Navigator.pop(sheet);
+                open();
+              },
+            );
+        Widget title(String text) => Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontFamily: AppFonts.heading,
+              fontSize: 20,
+              color: AppColors.text,
+            ),
+          ),
+        );
+        // Keeps the last row above the phone's navigation buttons.
+        return SafeArea(
+          top: false,
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                title('Go to'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final (label, icon, screen) in main)
+                      chip(label, icon, () => _push(screen)),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                title('App pages'),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final e in pages) chip(e.title, e.icon, e.onOpen),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  /// The search box and the "Go to" button, inside the green header.
   Widget _searchRow() {
     return Row(
       children: [
@@ -445,19 +447,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const SizedBox(width: 12),
         InkWell(
           borderRadius: BorderRadius.circular(28),
-          onTap: _openFilter,
+          onTap: _openGoTo,
           child: Container(
             width: 54,
             height: 54,
             decoration: BoxDecoration(
-              color: _type == 'All' ? Colors.white : AppColors.green,
+              color: Colors.white,
               shape: BoxShape.circle,
               boxShadow: AppColors.softShadow,
             ),
-            child: Icon(
-              LucideIcons.slidersHorizontal,
-              color: _type == 'All' ? AppColors.text : Colors.white,
-            ),
+            child: const Icon(LucideIcons.layoutGrid, color: AppColors.text),
           ),
         ),
       ],
@@ -658,7 +657,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ];
     return switch (_chip) {
       'Live' => [...live],
-      'Programs' => [_header('Programs', null), _programs(grid: true)],
+      // The same big cards as "Popular Programs", one below the other.
+      'Programs' => [
+        _header('Programs', null),
+        for (var i = 0; i < programs.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: ProgramSeriesCard(
+              program: programs[i],
+              index: i,
+              onTap: () => _push(ProgramDetailScreen(program: programs[i])),
+            ),
+          ),
+      ],
       'Articles' => [_header('Articles', null), _latestArticles(grid: true)],
       'Shorts' => [...shortsRow],
       _ => [
@@ -781,21 +792,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final found = _matches;
     final head = Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              '${found.length} result${found.length == 1 ? '' : 's'} in '
-              '${_typeLabel(_type).toLowerCase()}',
-              style: const TextStyle(fontSize: 14, color: AppColors.muted),
-            ),
-          ),
-          if (_type != 'All')
-            TextButton(
-              onPressed: () => setState(() => _type = 'All'),
-              child: const Text('Search everything'),
-            ),
-        ],
+      child: Text(
+        '${found.length} result${found.length == 1 ? '' : 's'}',
+        style: const TextStyle(fontSize: 14, color: AppColors.muted),
       ),
     );
     if (found.isEmpty) {
@@ -805,7 +804,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           padding: EdgeInsets.symmetric(vertical: 40),
           child: Center(
             child: Text(
-              'Nothing found. Try another word or filter.',
+              'Nothing found. Try another word.',
               style: TextStyle(fontSize: 16, color: AppColors.muted),
             ),
           ),
@@ -840,7 +839,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     Text(
                       e.subtitle.isEmpty
                           ? e.type
-                          : '\${e.type}  •  \${e.subtitle}',
+                          : '${e.type}  •  ${e.subtitle}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(color: AppColors.muted),
@@ -1028,7 +1027,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget _banner() => _PhotoBanner(onTap: _bannerTap);
 
   /// The top row: profile picture (opens the menu) with a small green dot,
-  /// "NAMASTE" and the greeting with the name, the bell and the profile button.
+  /// the greeting with the name, the bell and the profile button.
   Widget _bannerTopRow(double inset) {
     final hour = DateTime.now().hour;
     final hello = hour < 12
@@ -1071,16 +1070,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    tr('NAMASTE'),
-                    maxLines: 1,
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      letterSpacing: 1.2,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.muted,
-                    ),
-                  ),
                   Text(
                     '$hello $name',
                     maxLines: 1,
@@ -1467,7 +1456,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// Every place in the app, one tap away.
   List<(IconData, String, VoidCallback)> get _quickItems => [
-    (LucideIcons.video, 'Live', _joinLive),
     (
       LucideIcons.brain,
       'Meditation',
@@ -2198,55 +2186,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ],
               ),
             ),
-          );
-        },
-      ),
-    );
-  }
-
-  // ---- Programs ---------------------------------------------------------
-
-  /// Programs as shop style cards: a row on All, a 2 column grid on its chip.
-  Widget _programs({bool grid = false}) {
-    Widget card(ProgramItem p, {double? width}) {
-      final done = appRewards.isRegistered(p.title);
-      return ItemCard(
-        width: width,
-        image: ProgramImage(program: p, radius: 0, iconSize: 40),
-        tag: p.level,
-        title: p.title,
-        text: p.about.isEmpty ? '${p.weeks} week program' : p.about,
-        footer: done ? 'Registered ✓' : '₹${p.price}  ·  ${p.weeks} wk',
-        onTap: () => _push(ProgramDetailScreen(program: p)),
-      );
-    }
-
-    if (grid) {
-      return GridView.count(
-        crossAxisCount: 2,
-        shrinkWrap: true,
-        physics: const NeverScrollableScrollPhysics(),
-        mainAxisSpacing: 12,
-        crossAxisSpacing: 12,
-        childAspectRatio: 0.66,
-        children: [for (final p in programs) card(p)],
-      );
-    }
-    return SizedBox(
-      height: 250,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        itemCount: programs.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 12),
-        itemBuilder: (_, i) {
-          final p = programs[i];
-          return ProductCard(
-            image: ProgramImage(program: p, radius: 0, iconSize: 40),
-            badge: appRewards.isRegistered(p.title) ? 'Registered ✓' : p.level,
-            title: p.title,
-            subtitle: '${p.weeks} weeks',
-            price: '₹${p.price}',
-            onTap: () => _push(ProgramDetailScreen(program: p)),
           );
         },
       ),
