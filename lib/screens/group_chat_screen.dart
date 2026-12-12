@@ -334,7 +334,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_library, color: AppColors.green),
+              leading: Icon(Icons.photo_library, color: AppColors.accent),
               title: const Text('Photo from gallery'),
               onTap: () {
                 Navigator.of(sheet).pop();
@@ -342,7 +342,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.photo_camera, color: AppColors.green),
+              leading: Icon(Icons.photo_camera, color: AppColors.accent),
               title: const Text('Take a photo'),
               onTap: () {
                 Navigator.of(sheet).pop();
@@ -384,7 +384,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.reply, color: AppColors.green),
+              leading: Icon(Icons.reply, color: AppColors.accent),
               title: const Text('Reply'),
               onTap: () {
                 Navigator.of(sheet).pop();
@@ -394,7 +394,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
             ),
             if (m.text.isNotEmpty)
               ListTile(
-                leading: const Icon(Icons.copy, color: AppColors.green),
+                leading: Icon(Icons.copy, color: AppColors.accent),
                 title: const Text('Copy'),
                 onTap: () {
                   Navigator.of(sheet).pop();
@@ -479,14 +479,14 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         appBar: AppBar(
           titleSpacing: 0,
           // No green bar: white bar with dark text.
-          backgroundColor: Colors.white,
-          foregroundColor: AppColors.greenDark,
+          backgroundColor: AppColors.card,
+          foregroundColor: AppColors.accentDark,
           shape: const RoundedRectangleBorder(),
-          systemOverlayStyle: SystemUiOverlayStyle.dark,
-          titleTextStyle: const TextStyle(
+          systemOverlayStyle: AppColors.overlay,
+          titleTextStyle: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: 20,
-            color: AppColors.greenDark,
+            color: AppColors.accentDark,
           ),
           actions: [
             if (widget.onInfo != null)
@@ -517,7 +517,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                     ),
                     Text(
                       widget.subtitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: AppColors.muted,
                       ),
@@ -529,12 +529,12 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
           ),
         ),
         // A soft green page behind the bubbles, like a chat wallpaper.
-        backgroundColor: const Color(0xFFEAF1E6),
+        backgroundColor: AppColors.fill(const Color(0xFFEAF1E6)),
         body: Column(
           children: [
             Expanded(child: _list()),
             if (widget.readOnly)
-              const SafeArea(
+              SafeArea(
                 child: Padding(
                   padding: EdgeInsets.all(14),
                   child: Text(
@@ -567,7 +567,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
               Text(
                 _error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, color: AppColors.muted),
+                style: TextStyle(fontSize: 16, color: AppColors.muted),
               ),
               if (_needLogin || appAuth.token == null) ...[
                 const SizedBox(height: 14),
@@ -582,7 +582,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
       );
     }
     if (_messages.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
@@ -615,12 +615,12 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     child: Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.85),
+        color: AppColors.card.withValues(alpha: 0.85),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12.5,
           fontWeight: FontWeight.w700,
           color: AppColors.muted,
@@ -633,7 +633,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
   Widget _ticks(GroupMessage m) {
     if (!m.mine || m.deleted) return const SizedBox.shrink();
     if (!widget.direct) {
-      return const Icon(Icons.done, size: 16, color: AppColors.muted);
+      return Icon(Icons.done, size: 16, color: AppColors.muted);
     }
     return Icon(
       Icons.done_all,
@@ -648,17 +648,17 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     decoration: BoxDecoration(
       color: Colors.black.withValues(alpha: 0.06),
       borderRadius: BorderRadius.circular(8),
-      border: const Border(left: BorderSide(color: AppColors.green, width: 4)),
+      border: Border(left: BorderSide(color: AppColors.accent, width: 4)),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           q.sender,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w800,
-            color: AppColors.green,
+            color: AppColors.accent,
           ),
         ),
         Text(
@@ -694,7 +694,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
           margin: const EdgeInsets.symmetric(vertical: 2),
           padding: const EdgeInsets.fromLTRB(10, 7, 10, 5),
           decoration: BoxDecoration(
-            color: mine ? const Color(0xFFD3EDC9) : Colors.white,
+            color: mine ? AppColors.fill(const Color(0xFFD3EDC9)) : AppColors.card,
             borderRadius: BorderRadius.only(
               topLeft: const Radius.circular(14),
               topRight: const Radius.circular(14),
@@ -711,16 +711,16 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Text(
                     m.sender,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.green,
+                      color: AppColors.accent,
                     ),
                   ),
                 ),
               if (m.replyTo != null) _quote(m.replyTo!, mine: mine),
               if (m.deleted)
-                const Text(
+                Text(
                   'This message was deleted',
                   style: TextStyle(
                     fontSize: 15,
@@ -771,7 +771,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                   children: [
                     Text(
                       _clock(m.time),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         color: AppColors.muted,
                       ),
@@ -812,15 +812,15 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
     final who = r.mine ? 'You' : (r.sender.isEmpty ? widget.title : r.sender);
     final text = r.text.isNotEmpty ? r.text : 'Photo';
     return Container(
-      color: Colors.white,
+      color: AppColors.card,
       padding: const EdgeInsets.fromLTRB(12, 8, 4, 0),
       child: Container(
         padding: const EdgeInsets.fromLTRB(10, 6, 4, 6),
         decoration: BoxDecoration(
-          color: const Color(0xFFF1F5EE),
+          color: AppColors.fill(const Color(0xFFF1F5EE)),
           borderRadius: BorderRadius.circular(10),
-          border: const Border(
-            left: BorderSide(color: AppColors.green, width: 4),
+          border: Border(
+            left: BorderSide(color: AppColors.accent, width: 4),
           ),
         ),
         child: Row(
@@ -831,17 +831,17 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                 children: [
                   Text(
                     who,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.green,
+                      color: AppColors.accent,
                     ),
                   ),
                   Text(
                     text,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: AppColors.muted),
                   ),
                 ],
               ),
@@ -865,7 +865,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
         children: [
           if (_replying != null) _replyBar(),
           Container(
-            color: Colors.white,
+            color: AppColors.card,
             padding: const EdgeInsets.fromLTRB(4, 6, 8, 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
@@ -874,7 +874,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                   onPressed: canType ? _toggleEmoji : null,
                   icon: Icon(
                     _showEmoji ? Icons.keyboard : Icons.emoji_emotions_outlined,
-                    color: AppColors.green,
+                    color: AppColors.accent,
                   ),
                 ),
                 Expanded(
@@ -902,7 +902,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                 ),
                 IconButton(
                   onPressed: canType && !_sending ? _attach : null,
-                  icon: const Icon(Icons.attach_file, color: AppColors.green),
+                  icon: Icon(Icons.attach_file, color: AppColors.accent),
                 ),
                 CircleAvatar(
                   radius: 24,
@@ -931,7 +931,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
 
   Widget _emojiPanel() => Container(
     height: 240,
-    color: Colors.white,
+    color: AppColors.card,
     child: GridView.count(
       crossAxisCount: 8,
       padding: const EdgeInsets.all(8),

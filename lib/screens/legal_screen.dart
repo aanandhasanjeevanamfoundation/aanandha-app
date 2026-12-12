@@ -19,7 +19,7 @@ class LegalScreen extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Text(
           text.trim(),
-          style: const TextStyle(
+          style: TextStyle(
             height: 1.6,
             fontSize: 15,
             color: AppColors.text,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart';
 
 import '../services/language_service.dart';
 import '../widgets/app_text.dart';
@@ -110,9 +109,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.photo_library_outlined,
-                color: AppColors.green,
+                color: AppColors.accent,
               ),
               title: const Text('Choose from Gallery'),
               onTap: () {
@@ -121,9 +120,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.photo_camera_outlined,
-                color: AppColors.green,
+                color: AppColors.accent,
               ),
               title: const Text('Take a Photo'),
               onTap: () {
@@ -322,17 +321,17 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       // No green bar: the page colour, dark green title and back arrow.
       appBar: AppBar(
         backgroundColor: AppColors.cream,
-        foregroundColor: AppColors.greenDark,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        foregroundColor: AppColors.accentDark,
+        systemOverlayStyle: AppColors.overlay,
         centerTitle: false,
         shape: const RoundedRectangleBorder(),
-        title: const Text(
+        title: Text(
           'Edit Profile',
           style: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: 24,
             fontWeight: FontWeight.w700,
-            color: AppColors.greenDark,
+            color: AppColors.accentDark,
           ),
         ),
       ),
@@ -356,13 +355,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   onTap: _photoOptions,
                   child: Stack(
                     children: [
-                      const ProfileAvatar(radius: 52),
+                      ProfileAvatar(radius: 52),
                       Positioned(
                         right: 0,
                         bottom: 0,
                         child: Container(
                           padding: const EdgeInsets.all(7),
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: AppColors.green,
                             shape: BoxShape.circle,
                           ),

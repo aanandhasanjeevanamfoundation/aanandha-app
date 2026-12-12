@@ -27,9 +27,9 @@ class CoinsChart extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.show_chart, color: AppColors.green),
+              Icon(Icons.show_chart, color: AppColors.accent),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Coins this week',
                   style: TextStyle(
@@ -41,10 +41,10 @@ class CoinsChart extends StatelessWidget {
               ),
               Text(
                 '$total',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.green,
+                  color: AppColors.accent,
                 ),
               ),
             ],
@@ -69,7 +69,7 @@ class CoinsChart extends StatelessWidget {
                           ? FontWeight.w800
                           : FontWeight.w600,
                       color: i == todayIndex
-                          ? AppColors.green
+                          ? AppColors.accent
                           : AppColors.muted,
                     ),
                   ),
@@ -157,7 +157,7 @@ class _LinePainter extends CustomPainter {
         final tp = TextPainter(
           text: TextSpan(
             text: '${values[i]}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
               color: AppColors.text,

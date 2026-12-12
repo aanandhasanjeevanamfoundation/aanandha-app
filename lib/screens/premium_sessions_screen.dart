@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import '../widgets/sound_card.dart';
 import '../widgets/ui.dart';
 import 'live_sessions_screen.dart';
+import 'recordings_screen.dart';
 
 /// Premium library for members: audio sessions play here, live sessions
 /// open in Zoom.
@@ -25,11 +26,11 @@ class PremiumSessionsScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(16),
-              gradient: const LinearGradient(
+              gradient: LinearGradient(
                 colors: [AppColors.greenDark, AppColors.greenLight],
               ),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 Icon(LucideIcons.crown, color: AppColors.gold, size: 32),
                 SizedBox(width: 12),
@@ -60,7 +61,7 @@ class PremiumSessionsScreen extends StatelessWidget {
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const LiveSessionsScreen()),
             ),
-            child: const Row(
+            child: Row(
               children: [
                 IconBadge(
                   icon: LucideIcons.video,
@@ -90,8 +91,22 @@ class PremiumSessionsScreen extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 10),
+          SoftCard(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const RecordingsScreen()),
+            ),
+            child: Row(
+              children: [
+                Icon(LucideIcons.circlePlay, color: AppColors.accent),
+                const SizedBox(width: 12),
+                const Expanded(child: Text('Class Recordings')),
+                Icon(LucideIcons.chevronRight, color: AppColors.muted),
+              ],
+            ),
+          ),
           const SizedBox(height: 18),
-          const Text(
+          Text(
             'Audio Sessions',
             style: TextStyle(
               fontFamily: AppFonts.heading,

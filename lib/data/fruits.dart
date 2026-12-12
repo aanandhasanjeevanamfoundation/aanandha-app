@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart' show Color, IconData;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -29,17 +30,17 @@ class Fruit {
 }
 
 /// The health goals shown as filter chips: (name, icon, color).
-const fruitGoals = <(String, IconData, Color)>[
-  ('Immunity', LucideIcons.shieldCheck, Color(0xFF2E8B3A)),
+final fruitGoals = <(String, IconData, Color)>[
+  ('Immunity', LucideIcons.shieldCheck, AppColors.tint(const Color(0xFF2E8B3A))),
   ('Heart', LucideIcons.heartPulse, Color(0xFFD64545)),
-  ('Digestion', LucideIcons.leaf, Color(0xFF6A9A1F)),
+  ('Digestion', LucideIcons.leaf, AppColors.tint(const Color(0xFF6A9A1F))),
   ('Weight', LucideIcons.scale, Color(0xFF1F7A7A)),
   ('Skin', LucideIcons.sparkles, Color(0xFFB7791F)),
   ('Energy', LucideIcons.zap, Color(0xFFE08A00)),
   ('Diabetes friendly', LucideIcons.droplet, Color(0xFF8A5BB0)),
 ];
 
-const fruits = <Fruit>[
+final fruits = <Fruit>[
   Fruit(
     name: 'Apple',
     image: 'assets/images/fruits/apple.webp',
@@ -153,7 +154,7 @@ const fruits = <Fruit>[
   Fruit(
     name: 'Kiwi',
     image: 'assets/images/fruits/kiwi.webp',
-    color: Color(0xFF5E9C3A),
+    color: AppColors.tint(const Color(0xFF5E9C3A)),
     kcal: 61,
     fibre: 3,
     vitC: 93,
@@ -163,7 +164,7 @@ const fruits = <Fruit>[
   Fruit(
     name: 'Pear',
     image: 'assets/images/fruits/pear.webp',
-    color: Color(0xFF8FA82A),
+    color: AppColors.tint(const Color(0xFF8FA82A)),
     kcal: 57,
     fibre: 3.1,
     vitC: 4,
@@ -173,7 +174,7 @@ const fruits = <Fruit>[
   Fruit(
     name: 'Sweet lime',
     image: 'assets/images/fruits/sweet_lime.webp',
-    color: Color(0xFF7CA800),
+    color: AppColors.tint(const Color(0xFF7CA800)),
     kcal: 43,
     fibre: 0.5,
     vitC: 50,

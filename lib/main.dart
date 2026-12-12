@@ -159,8 +159,8 @@ class _BootState extends State<_Boot> with WidgetsBindingObserver {
       builder: (context, snap) {
         if (!snap.hasData) {
           // The same sky as the quote screen, so the quote just appears on it.
-          return const ColoredBox(
-            color: Color(0xFF03150D),
+          return ColoredBox(
+            color: AppColors.tint(const Color(0xFF03150D)),
             child: SizedBox.expand(
               child: Image(image: _sky, fit: BoxFit.cover),
             ),
@@ -185,9 +185,38 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: appSettings,
+      builder: (context, _) {
+        _repaintOnThemeChange(context);
+        return _app();
+      },
+    );
+  }
+
+  static (bool, ThemeColor)? _shownTheme;
+
+  /// Many widgets read [AppColors] directly and are not rebuilt by a Theme
+  /// change, so after one every widget is built again. Open pages stay open.
+  static void _repaintOnThemeChange(BuildContext context) {
+    final now = (appSettings.darkMode, appSettings.themeColor);
+    final before = _shownTheme;
+    _shownTheme = now;
+    if (before == null || before == now) return;
+    void visit(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(visit);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (context.mounted) (context as Element).visitChildren(visit);
+    });
+  }
+
+  Widget _app() {
     return MaterialApp(
       navigatorKey: _navKey,
-      title: 'Aara',
+      title: 'Sanjeevi',
       debugShowCheckedModeBanner: false,
       theme: buildAppTheme(),
       builder: (context, child) => ListenableBuilder(
@@ -201,7 +230,7 @@ class MyApp extends StatelessWidget {
           if (mq.size.width > 600) {
             const phoneWidth = 440.0;
             return ColoredBox(
-              color: const Color(0xFFE6ECE6),
+              color: AppColors.cream,
               child: Center(
                 child: SizedBox(
                   width: phoneWidth,

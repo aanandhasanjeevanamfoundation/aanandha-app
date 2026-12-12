@@ -96,7 +96,7 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
                       : null,
                   style: FilledButton.styleFrom(
                     backgroundColor: eaten ? AppColors.mint : AppColors.green,
-                    foregroundColor: eaten ? AppColors.greenDark : Colors.white,
+                    foregroundColor: eaten ? AppColors.accentDark : Colors.white,
                     minimumSize: const Size.fromHeight(54),
                     shape: const StadiumBorder(),
                   ),
@@ -114,7 +114,7 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
                   ),
                 )
               else
-                const Text(
+                Text(
                   'You can tick only the meals of today.',
                   textAlign: TextAlign.center,
                   style: TextStyle(color: AppColors.muted),
@@ -124,7 +124,7 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
                 _eatenToday(),
               ],
               const SizedBox(height: 18),
-              const Text(
+              Text(
                 'These are general wellbeing tips, not medical advice. '
                 'Please consult a doctor for any health condition.',
                 textAlign: TextAlign.center,
@@ -158,22 +158,22 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
         children: [
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Today I ate',
                   style: TextStyle(
                     fontFamily: AppFonts.heading,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.greenDark,
+                    color: AppColors.accentDark,
                   ),
                 ),
               ),
               Text(
                 '$kcal kcal',
-                style: const TextStyle(
+                style: TextStyle(
                   fontWeight: FontWeight.w700,
-                  color: AppColors.green,
+                  color: AppColors.accent,
                 ),
               ),
             ],
@@ -185,10 +185,10 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     LucideIcons.circleCheck,
                     size: 18,
-                    color: AppColors.green,
+                    color: AppColors.accent,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
@@ -198,9 +198,9 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
                           TextSpan(
                             text:
                                 '${healthRoutine.mealTimes[i] == null ? _times[i] : _clock(healthRoutine.mealTimes[i]!)}  ',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
-                              color: AppColors.greenDark,
+                              color: AppColors.accentDark,
                             ),
                           ),
                           TextSpan(text: today[i].$1),
@@ -238,10 +238,10 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
               selected: false,
               onTap: () => setState(() => _daysShown += 7),
               top: 'More',
-              bottom: const Icon(
+              bottom: Icon(
                 LucideIcons.calendarPlus,
                 size: 22,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             );
           }
@@ -259,7 +259,7 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
                 fontSize: 22,
                 height: 1.1,
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : AppColors.greenDark,
+                color: selected ? Colors.white : AppColors.accentDark,
               ),
             ),
           );
@@ -279,10 +279,10 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
       child: Container(
         width: 60,
         decoration: BoxDecoration(
-          color: selected ? AppColors.green : Colors.white,
+          color: selected ? AppColors.green : AppColors.card,
           borderRadius: BorderRadius.circular(30),
           border: Border.all(
-            color: selected ? AppColors.green : AppColors.border,
+            color: selected ? AppColors.accent : AppColors.border,
           ),
         ),
         child: Column(
@@ -324,10 +324,10 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
           margin: EdgeInsets.only(left: i > 0 ? 8 : 0),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
           decoration: BoxDecoration(
-            color: _mealTab == i ? AppColors.mint : Colors.white,
+            color: _mealTab == i ? AppColors.mint : AppColors.card,
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: _mealTab == i ? AppColors.green : AppColors.border,
+              color: _mealTab == i ? AppColors.accent : AppColors.border,
             ),
           ),
           child: Column(
@@ -341,28 +341,28 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
               Text(
                 _times[i],
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.green,
+                  color: AppColors.accent,
                 ),
               ),
               Text(
                 _meals[i],
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11, color: AppColors.muted),
+                style: TextStyle(fontSize: 11, color: AppColors.muted),
               ),
               const SizedBox(height: 8),
               if (_day == 0 && healthRoutine.meals.contains(i))
-                const Icon(
+                Icon(
                   LucideIcons.circleCheck,
                   size: 18,
-                  color: AppColors.green,
+                  color: AppColors.accent,
                 ),
               Text(
                 meals[i].$1,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   height: 1.35,
                   color: AppColors.text,
@@ -390,7 +390,7 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
               fit: StackFit.expand,
               children: [
                 // The green stays when there is no internet for the photo.
-                const ColoredBox(color: AppColors.green),
+                ColoredBox(color: AppColors.green),
                 Image.network(
                   _foodFor(meal.$1).image,
                   fit: BoxFit.cover,
@@ -418,15 +418,15 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
                       vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.card,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       '${_meals[_mealTab]} · ${_windows[_mealTab]}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ),
                   ),
@@ -491,15 +491,15 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
           children: [
             Text(
               number,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
             Text(
               label,
-              style: const TextStyle(fontSize: 11, color: AppColors.muted),
+              style: TextStyle(fontSize: 11, color: AppColors.muted),
             ),
           ],
         ),

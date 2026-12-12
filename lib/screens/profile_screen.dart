@@ -67,14 +67,14 @@ class ProfileScreen extends StatelessWidget {
               // card with the photo, name, contact and member ID.
               Row(
                 children: [
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'My Profile',
                       style: TextStyle(
                         fontFamily: AppFonts.heading,
                         fontSize: 28,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ),
                   ),
@@ -84,13 +84,13 @@ class ProfileScreen extends StatelessWidget {
                     child: InkWell(
                       customBorder: const CircleBorder(),
                       onTap: () => _open(context, const EditProfileScreen()),
-                      child: const SizedBox(
+                      child: SizedBox(
                         width: 46,
                         height: 46,
                         child: Icon(
                           Icons.edit_outlined,
                           size: 21,
-                          color: AppColors.greenDark,
+                          color: AppColors.accentDark,
                         ),
                       ),
                     ),
@@ -109,7 +109,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      const ProfileAvatar(radius: 38),
+                      ProfileAvatar(radius: 38),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
@@ -119,12 +119,12 @@ class ProfileScreen extends StatelessWidget {
                               appProfile.displayName,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: AppFonts.heading,
                                 fontSize: 20,
                                 height: 1.2,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.greenDark,
+                                color: AppColors.accentDark,
                               ),
                             ),
                             if (appProfile.phone.isNotEmpty)
@@ -132,7 +132,7 @@ class ProfileScreen extends StatelessWidget {
                                 padding: const EdgeInsets.only(top: 4),
                                 child: Text(
                                   '+91 ${appProfile.phone}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 14,
                                     color: AppColors.muted,
                                   ),
@@ -143,7 +143,7 @@ class ProfileScreen extends StatelessWidget {
                                 appProfile.email,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14,
                                   color: AppColors.muted,
                                 ),
@@ -157,17 +157,17 @@ class ProfileScreen extends StatelessWidget {
                                   vertical: 5,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.card,
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
                                   appRewards.isMember
                                       ? 'Active Member'
                                       : 'Not a member yet',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.greenDark,
+                                    color: AppColors.accentDark,
                                   ),
                                 ),
                               ),
@@ -187,13 +187,13 @@ class ProfileScreen extends StatelessWidget {
                   onTap: () => _open(context, const MembershipScreen()),
                   child: Row(
                     children: [
-                      const IconBadge(icon: Icons.verified_user),
+                      IconBadge(icon: Icons.verified_user),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Membership Status',
                               style: TextStyle(
                                 fontSize: 15,
@@ -205,7 +205,7 @@ class ProfileScreen extends StatelessWidget {
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: appRewards.isMember
-                                    ? AppColors.green
+                                    ? AppColors.accent
                                     : AppColors.muted,
                               ),
                             ),
@@ -219,7 +219,7 @@ class ProfileScreen extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const Icon(Icons.chevron_right, color: AppColors.muted),
+                      Icon(Icons.chevron_right, color: AppColors.muted),
                     ],
                   ),
                 ),
@@ -340,10 +340,10 @@ class _Group extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppFonts.heading,
                 fontSize: 15,
-                color: AppColors.green,
+                color: AppColors.accent,
               ),
             ),
           ),
@@ -374,7 +374,7 @@ class _Option extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: AppColors.green),
+      leading: Icon(icon, color: AppColors.accent),
       title: Text(label),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -384,13 +384,13 @@ class _Option extends StatelessWidget {
               padding: const EdgeInsets.only(right: 6),
               child: Text(
                 detail!,
-                style: const TextStyle(
-                  color: AppColors.green,
+                style: TextStyle(
+                  color: AppColors.accent,
                   fontWeight: FontWeight.w700,
                 ),
               ),
             ),
-          const Icon(Icons.chevron_right, color: AppColors.muted),
+          Icon(Icons.chevron_right, color: AppColors.muted),
         ],
       ),
       onTap: onTap,

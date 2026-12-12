@@ -19,13 +19,13 @@ class JourneyStop {
 /// The whole year, from the first step to day 365.
 const journeyDays = 365;
 
-const journeyStops = [
+final journeyStops = [
   JourneyStop(
     1,
     'Start your journey',
     'Every long road begins with one step. You are on your way.',
     Icons.flag_rounded,
-    Color(0xFF3FA55B),
+    AppColors.tint(const Color(0xFF3FA55B)),
   ),
   JourneyStop(
     5,
@@ -67,7 +67,7 @@ const journeyStops = [
     'Steady habit',
     'Forty-five days: the habit is taking root in your life.',
     Icons.trending_up_rounded,
-    Color(0xFF2A9D8F),
+    AppColors.tint(const Color(0xFF2A9D8F)),
   ),
   JourneyStop(
     60,
@@ -81,7 +81,7 @@ const journeyStops = [
     'One quarter of the year',
     'Ninety days complete. A full season of practice.',
     Icons.landscape_rounded,
-    Color(0xFF4F8F6B),
+    AppColors.tint(const Color(0xFF4F8F6B)),
   ),
   JourneyStop(
     108,
@@ -135,7 +135,11 @@ class JourneyMap extends StatelessWidget {
     super.key,
     required this.progress,
     required this.todayDone,
+    this.waiting = false,
   });
+
+  /// The runner waits at the start line while this is true (race countdown).
+  final bool waiting;
 
   /// Days of daily practice completed so far.
   final int progress;
@@ -181,6 +185,9 @@ class JourneyMap extends StatelessWidget {
 
   /// Where the avatar was last shown, so it walks only the new steps.
   static double _seenK = 0;
+
+  /// Puts the runner back on the start line, for a new race.
+  static void restart() => _seenK = 0;
 
   /// Tells the avatar to walk its last stretch again ("My place").
   static final replay = ValueNotifier<int>(0);
@@ -236,7 +243,7 @@ class JourneyMap extends StatelessWidget {
   Widget _marker(double w) {
     return _WalkingAvatar(
       width: w,
-      to: _markerPoint,
+      to: waiting ? 0 : _markerPoint,
       stage: _stage,
       color: journeyStops[_stage].color,
       label: progress == 0 ? 'Start here' : 'You are here  |  Day $progress',
@@ -320,25 +327,25 @@ class JourneyMap extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: AppColors.border),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Wellness Adventure Map',
             style: TextStyle(
               fontFamily: 'DMSerifDisplay',
               fontSize: 22,
               height: 1.15,
               leadingDistribution: TextLeadingDistribution.even,
-              color: AppColors.greenDark,
+              color: AppColors.accentDark,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'A 365-day journey. A day counts only when you finish all 4 '
             'activities (class, shorts, meditate, article). Finish each day '
             'to reach the next milestone.',
@@ -360,15 +367,15 @@ class JourneyMap extends StatelessWidget {
                 ? '365 / 365 days. Adventure complete!'
                 : '$done / 365 days. Next: Day ${next.day}, ${next.title} '
                       '($left more ${left == 1 ? 'day' : 'days'}).',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
-              color: AppColors.greenDark,
+              color: AppColors.accentDark,
             ),
           ),
           if (next != null && !todayDone) ...[
             const SizedBox(height: 4),
-            const Text(
+            Text(
               "Complete all 4 activities today to finish this day.",
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
@@ -433,7 +440,7 @@ class JourneyMap extends StatelessWidget {
                     end: Alignment.bottomRight,
                     colors: open
                         ? [s.color.withValues(alpha: 0.75), s.color]
-                        : [const Color(0xFFD5DBD6), const Color(0xFFB9C2BB)],
+                        : [AppColors.fill(const Color(0xFFD5DBD6)), AppColors.tint(const Color(0xFFB9C2BB))],
                   ),
                   border: Border.all(color: Colors.white, width: 3),
                 ),
@@ -450,14 +457,14 @@ class JourneyMap extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: open ? AppColors.greenDark : AppColors.muted,
+                color: open ? AppColors.accentDark : AppColors.muted,
               ),
             ),
             Text(
               s.title,
               maxLines: 2,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 10.5,
                 height: 1.2,
                 color: AppColors.text,
@@ -474,7 +481,7 @@ class JourneyMap extends StatelessWidget {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card,
       builder: (sheet) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
         child: Column(
@@ -487,7 +494,7 @@ class JourneyMap extends StatelessWidget {
                 const SizedBox(width: 8),
                 Text(
                   'Day ${s.day}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w800,
                     color: AppColors.muted,
                   ),
@@ -497,16 +504,16 @@ class JourneyMap extends StatelessWidget {
             const SizedBox(height: 6),
             Text(
               s.title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'DMSerifDisplay',
                 fontSize: 22,
                 height: 1.15,
                 leadingDistribution: TextLeadingDistribution.even,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
             const SizedBox(height: 8),
-            Text(s.about, style: const TextStyle(color: AppColors.text)),
+            Text(s.about, style: TextStyle(color: AppColors.text)),
             const SizedBox(height: 10),
             Text(
               open
@@ -515,7 +522,7 @@ class JourneyMap extends StatelessWidget {
                         '${need == 1 ? 'day' : 'days'} to unlock.',
               style: TextStyle(
                 fontWeight: FontWeight.w700,
-                color: open ? AppColors.green : AppColors.muted,
+                color: open ? AppColors.accent : AppColors.muted,
               ),
             ),
             // The breathing milestone opens a guided breathing timer.
@@ -553,7 +560,7 @@ class JourneyMap extends StatelessWidget {
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
                   color: appRewards.breathingDone
-                      ? AppColors.green
+                      ? AppColors.accent
                       : AppColors.muted,
                 ),
               ),
@@ -605,7 +612,7 @@ class _PathPainter extends CustomPainter {
         Paint()
           ..color = isDone
               ? Color.lerp(color, Colors.white, 0.35)!
-              : const Color(0xFFE9ECE8),
+              : AppColors.fill(const Color(0xFFE9ECE8)),
       );
       if (isNow) {
         canvas.drawOval(
@@ -683,10 +690,12 @@ class _YouAreHere extends StatelessWidget {
     required this.label,
     required this.stage,
     required this.color,
+    required this.running,
   });
   final String label;
   final int stage;
   final Color color;
+  final bool running;
 
   @override
   Widget build(BuildContext context) {
@@ -698,12 +707,14 @@ class _YouAreHere extends StatelessWidget {
           height: 66,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white,
+            color: AppColors.card,
             border: Border.all(color: color, width: 3),
           ),
-          // A down arrow points to the place on the road.
+          // A runner while moving, then an arrow to the place on the road.
           child: Icon(
-            Icons.keyboard_arrow_down_rounded,
+            running
+                ? Icons.directions_run_rounded
+                : Icons.keyboard_arrow_down_rounded,
             size: 46,
             color: color,
           ),
@@ -741,7 +752,7 @@ class AvatarPainter extends CustomPainter {
   final int stage;
   final Color color;
 
-  static const _skin = Color(0xFFF2C7A0);
+  static Color get _skin => AppColors.fill(const Color(0xFFF2C7A0));
   static const _skinShade = Color(0xFFE2AE86);
   static const _hair = Color(0xFF2E2420);
   static const _gold = Color(0xFFE0B03A);
@@ -1120,6 +1131,7 @@ class _WalkingAvatarState extends State<_WalkingAvatar>
         stage: widget.stage,
         color: widget.color,
         label: widget.label,
+        running: _walking,
       ),
     );
   }

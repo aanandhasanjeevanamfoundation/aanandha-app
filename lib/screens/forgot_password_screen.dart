@@ -152,13 +152,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         title: const Text('Forgot password'),
         // No green bar: it blends with the page.
         backgroundColor: Colors.transparent,
-        foregroundColor: AppColors.greenDark,
+        foregroundColor: AppColors.accentDark,
         shape: const RoundedRectangleBorder(),
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
-        titleTextStyle: const TextStyle(
+        systemOverlayStyle: AppColors.overlay,
+        titleTextStyle: TextStyle(
           fontFamily: AppFonts.heading,
           fontSize: 20,
-          color: AppColors.greenDark,
+          color: AppColors.accentDark,
         ),
       ),
       body: SingleChildScrollView(

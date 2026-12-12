@@ -93,9 +93,9 @@ class _ShortPlayerScreenState extends State<ShortPlayerScreen> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: const Icon(
+        icon: Icon(
           Icons.monetization_on,
-          color: AppColors.green,
+          color: AppColors.accent,
           size: 44,
         ),
         title: Text(earned > 0 ? '+$earned coins added' : 'Short watched'),

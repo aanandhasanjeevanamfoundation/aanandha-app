@@ -24,13 +24,13 @@ class HealthActivityScreen extends StatelessWidget {
             children: [
               const WalkingRoutine(),
               const SizedBox(height: 22),
-              const Text(
+              Text(
                 'Today\'s activities',
                 style: TextStyle(
                   fontFamily: AppFonts.heading,
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
-                  color: AppColors.greenDark,
+                  color: AppColors.accentDark,
                 ),
               ),
               Text(
@@ -38,13 +38,13 @@ class HealthActivityScreen extends StatelessWidget {
                     ? 'Well done! Today\'s activity is complete.'
                     : '${healthRoutine.moved.length} of '
                           '${HealthRoutine.activities.length} done today',
-                style: const TextStyle(color: AppColors.muted),
+                style: TextStyle(color: AppColors.muted),
               ),
               const SizedBox(height: 14),
               for (final a in HealthRoutine.activities)
                 _tile(a, healthRoutine.moved.contains(a.id)),
               const SizedBox(height: 16),
-              const Text(
+              Text(
                 'Stop and rest if you feel pain, dizziness or breathlessness. '
                 'Ask your doctor first if you have a health condition.',
                 textAlign: TextAlign.center,
@@ -61,10 +61,10 @@ class HealthActivityScreen extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Material(
-        color: done ? AppColors.mint : Colors.white,
+        color: done ? AppColors.mint : AppColors.card,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(22),
-          side: BorderSide(color: done ? AppColors.green : AppColors.border),
+          side: BorderSide(color: done ? AppColors.accent : AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -79,24 +79,24 @@ class HealthActivityScreen extends StatelessWidget {
                     children: [
                       Text(
                         activity.time,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.green,
+                          color: AppColors.accent,
                         ),
                       ),
                       Text(
                         activity.title,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.greenDark,
+                          color: AppColors.accentDark,
                         ),
                       ),
                       const SizedBox(height: 2),
                       Text(
                         activity.text,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 1.35,
                           color: AppColors.muted,
@@ -109,7 +109,7 @@ class HealthActivityScreen extends StatelessWidget {
                 Icon(
                   done ? LucideIcons.circleCheck : LucideIcons.circle,
                   size: 28,
-                  color: done ? AppColors.green : AppColors.muted,
+                  color: done ? AppColors.accent : AppColors.muted,
                 ),
               ],
             ),

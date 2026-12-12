@@ -78,14 +78,14 @@ class SectionHeader extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
-                        color: onDark ? Colors.white : AppColors.green,
+                        color: onDark ? Colors.white : AppColors.accent,
                       ),
                     ),
                     const SizedBox(width: 3),
                     Icon(
                       Icons.arrow_forward,
                       size: 15,
-                      color: onDark ? Colors.white : AppColors.green,
+                      color: onDark ? Colors.white : AppColors.accent,
                     ),
                   ],
                 ),
@@ -122,18 +122,18 @@ class CategoryCircle extends StatelessWidget {
             Container(
               width: 62,
               height: 62,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.mint,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.greenDark, size: 28),
+              child: Icon(icon, color: AppColors.accentDark, size: 28),
             ),
             const SizedBox(height: 6),
             Text(
               label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
                 color: AppColors.text,
@@ -266,9 +266,9 @@ class HeaderButton extends StatelessWidget {
                     width: 9,
                     height: 9,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.card,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.green, width: 1.5),
+                      border: Border.all(color: AppColors.accent, width: 1.5),
                     ),
                   ),
                 ),
@@ -320,7 +320,7 @@ class FloatingNavBar extends StatelessWidget {
           child: Container(
             height: 76,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card,
               borderRadius: BorderRadius.circular(40),
             ),
             child: Row(
@@ -365,7 +365,7 @@ class FloatingNavBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
-                color: on ? AppColors.greenDark : AppColors.muted,
+                color: on ? AppColors.accentDark : AppColors.muted,
               ),
             ),
           ),
@@ -451,7 +451,7 @@ class ItemCard extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
                       color: AppColors.text,
@@ -462,7 +462,7 @@ class ItemCard extends StatelessWidget {
                     text,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 1.3,
                       color: AppColors.muted,
@@ -481,7 +481,7 @@ class ItemCard extends StatelessWidget {
                       footer,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
                         color: AppColors.text,
@@ -491,7 +491,7 @@ class ItemCard extends StatelessWidget {
                   Container(
                     width: 32,
                     height: 32,
-                    decoration: const BoxDecoration(
+                    decoration: BoxDecoration(
                       color: AppColors.green,
                       shape: BoxShape.circle,
                     ),
@@ -542,27 +542,27 @@ class PromoBanner extends StatelessWidget {
               children: [
                 Text(
                   label.toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.green,
+                    color: AppColors.accent,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppFonts.heading,
                     fontSize: 24,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.greenDark,
+                    color: AppColors.accentDark,
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   text,
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
                 const SizedBox(height: 12),
                 GestureDetector(
@@ -586,13 +586,13 @@ class PromoBanner extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 10),
-                        const CircleAvatar(
+                        CircleAvatar(
                           radius: 11,
-                          backgroundColor: Colors.white,
+                          backgroundColor: AppColors.card,
                           child: Icon(
                             Icons.arrow_forward,
                             size: 14,
-                            color: AppColors.greenDark,
+                            color: AppColors.accentDark,
                           ),
                         ),
                       ],
@@ -603,7 +603,7 @@ class PromoBanner extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          const Icon(Icons.workspace_premium, size: 74, color: AppColors.green),
+          Icon(Icons.workspace_premium, size: 74, color: AppColors.accent),
         ],
       ),
     );
@@ -655,12 +655,12 @@ class PhotoCard extends StatelessWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: AppColors.card.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     topLeft!,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w800,
                       color: AppColors.text,
@@ -683,11 +683,11 @@ class PhotoCard extends StatelessWidget {
                       children: [
                         CircleAvatar(
                           radius: 16,
-                          backgroundColor: Colors.white,
+                          backgroundColor: AppColors.card,
                           child: Icon(
                             icon,
                             size: 17,
-                            color: AppColors.greenDark,
+                            color: AppColors.accentDark,
                           ),
                         ),
                         const SizedBox(width: 8),
@@ -722,8 +722,8 @@ class PhotoCard extends StatelessWidget {
                         const SizedBox(width: 5),
                         CircleAvatar(
                           radius: 16,
-                          backgroundColor: Colors.white.withValues(alpha: 0.85),
-                          child: const Icon(
+                          backgroundColor: AppColors.card.withValues(alpha: 0.85),
+                          child: Icon(
                             Icons.arrow_outward,
                             size: 16,
                             color: AppColors.text,
@@ -863,7 +863,7 @@ class FeatureCard extends StatelessWidget {
         width: width,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(28),
           boxShadow: AppColors.softShadow,
         ),
@@ -888,15 +888,15 @@ class FeatureCard extends StatelessWidget {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.9),
+                          color: AppColors.card.withValues(alpha: 0.9),
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: Text(
                           badge!,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.greenDark,
+                            color: AppColors.accentDark,
                           ),
                         ),
                       ),
@@ -913,7 +913,7 @@ class FeatureCard extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
@@ -924,7 +924,7 @@ class FeatureCard extends StatelessWidget {
                     subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.muted,
                     ),
@@ -967,7 +967,7 @@ class ProductCard extends StatelessWidget {
         width: width,
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(22),
         ),
         child: Column(
@@ -1012,7 +1012,7 @@ class ProductCard extends StatelessWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14.5,
                 fontWeight: FontWeight.w800,
                 color: AppColors.text,
@@ -1022,7 +1022,7 @@ class ProductCard extends StatelessWidget {
               subtitle,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
             const SizedBox(height: 6),
             Row(
@@ -1032,7 +1032,7 @@ class ProductCard extends StatelessWidget {
                     price,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: AppColors.text,
@@ -1042,7 +1042,7 @@ class ProductCard extends StatelessWidget {
                 Container(
                   width: 32,
                   height: 32,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.green,
                     shape: BoxShape.circle,
                   ),

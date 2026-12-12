@@ -15,10 +15,10 @@ class PremiumScreen extends StatelessWidget {
       appBar: plainAppBar('Premium Content'),
       body: Column(
         children: [
-          const NatureArt(
+          NatureArt(
             height: 230,
             radius: 0,
-            colors: [Color(0xFFF6D9A0), Color(0xFF5E9B6E)],
+            colors: [AppColors.fill(const Color(0xFFF6D9A0)), AppColors.tint(const Color(0xFF5E9B6E))],
           ),
           Expanded(
             child: Container(
@@ -47,7 +47,7 @@ class PremiumScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(30),
                       border: Border.all(color: AppColors.gold),
                     ),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(Icons.lock, color: AppColors.gold, size: 18),
@@ -71,7 +71,7 @@ class PremiumScreen extends StatelessWidget {
                     onPressed: () => showSnack(context, 'Upgrade coming soon'),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.gold,
-                      foregroundColor: AppColors.greenDark,
+                      foregroundColor: AppColors.accentDark,
                     ),
                     child: const Text('Upgrade to Premium'),
                   ),

@@ -4,7 +4,6 @@ import '../services/language_service.dart';
 
 import 'package:flutter/material.dart' hide Text;
 
-import '../widgets/plain_app_bar.dart';
 
 import '../widgets/app_text.dart';
 
@@ -20,6 +19,7 @@ import '../theme/app_theme.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../widgets/journey_map.dart';
+import 'meditation_sound_screen.dart';
 import '../widgets/ui.dart';
 
 const _monthNames = [
@@ -148,58 +148,33 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       Text(
                         '${_monthNames[_today.month - 1]} ${_today.year}'
                             .toUpperCase(),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           letterSpacing: 1.4,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.greenDark,
+                          color: AppColors.accentDark,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      Text(
                         'Calendar',
                         style: TextStyle(
                           fontFamily: 'DMSerifDisplay',
                           height: 1.15,
                           leadingDistribution: TextLeadingDistribution.even,
                           fontSize: 26,
-                          color: AppColors.greenDark,
+                          color: AppColors.accentDark,
                         ),
                       ),
                     ],
                   ),
                 ),
-                GestureDetector(
-                  onTap: _showMilestones,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 9,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.greenDark,
-                      borderRadius: BorderRadius.circular(22),
-                      boxShadow: AppColors.softShadow,
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.star_rounded,
-                          size: 18,
-                          color: Color(0xFFFFD257),
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Milestones',
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
+                IconButton.filledTonal(
+                  tooltip: tr('Meditation alarm'),
+                  onPressed: () => showMeditationAlarm(context),
+                  icon: Icon(
+                    LucideIcons.alarmClock,
+                    color: AppColors.accentDark,
                   ),
                 ),
               ],
@@ -223,10 +198,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   Card(
                     margin: EdgeInsets.zero,
                     elevation: 0,
-                    color: Colors.white,
+                    color: AppColors.card,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(28),
-                      side: const BorderSide(color: AppColors.border),
+                      side: BorderSide(color: AppColors.border),
                     ),
                     child: Column(
                       children: [
@@ -235,7 +210,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           padding: const EdgeInsets.fromLTRB(20, 16, 10, 10),
                           child: _monthHeader(),
                         ),
-                        const Divider(height: 1, color: AppColors.border),
+                        Divider(height: 1, color: AppColors.border),
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
@@ -310,7 +285,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card,
       builder: (context) => StatefulBuilder(
         builder: (context, setSheet) => Padding(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 26),
@@ -327,12 +302,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     child: Center(
                       child: Text(
                         '$year',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'DMSerifDisplay',
                           height: 1.15,
                           leadingDistribution: TextLeadingDistribution.even,
                           fontSize: 26,
-                          color: AppColors.greenDark,
+                          color: AppColors.accentDark,
                         ),
                       ),
                     ),
@@ -378,7 +353,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             fontWeight: FontWeight.w700,
                             color: (year == _month.year && m == _month.month)
                                 ? Colors.white
-                                : AppColors.greenDark,
+                                : AppColors.accentDark,
                           ),
                         ),
                       ),
@@ -403,7 +378,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           child: Container(
             width: 38,
             height: 38,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.mint,
               shape: BoxShape.circle,
             ),
@@ -425,7 +400,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               children: [
                 Text(
                   '${_month.year}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     letterSpacing: 1.6,
                     fontWeight: FontWeight.w800,
@@ -447,14 +422,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             height: 1.15,
                             leadingDistribution: TextLeadingDistribution.even,
                             fontSize: 24,
-                            color: AppColors.greenDark,
+                            color: AppColors.accentDark,
                           ),
                         ),
                       ),
                     ),
-                    const Icon(
+                    Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ],
                 ),
@@ -478,7 +453,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: name == 'Sun' ? AppColors.muted : AppColors.greenDark,
+                  color: name == 'Sun' ? AppColors.muted : AppColors.accentDark,
                 ),
               ),
             ),
@@ -526,7 +501,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       yogaMeditationDaysOn(date).isNotEmpty ||
       serverSlots.any((s) => s.at != null && _dateOnly(s.at!) == date);
 
-  static const _meditationDot = Color(0xFF2E9B45);
+  static Color get _meditationDot => AppColors.tint(const Color(0xFF2E9B45));
   static const _eventDot = Color(0xFFF28C28);
 
   Widget _dot(Color c) => Container(
@@ -565,145 +540,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return result;
   }
 
-  static const _motivation = [
-    'Every day you practise, you become a calmer, stronger you.',
-    'You do not have to be perfect. You only have to come back tomorrow.',
-    'Small steps every day lead to a big change.',
-    'Your breath, your mind, your body: you are building them all.',
-    'The best time to start was yesterday. The next best time is today.',
-  ];
-
-  /// The journey map, on its own page: opened from the Milestones sheet.
-  void _openJourney() {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => Scaffold(
-          appBar: plainAppBar('My journey'),
-          body: ListenableBuilder(
-            listenable: appRewards,
-            builder: (context, _) => ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
-              children: [
-                JourneyMap(
-                  progress: appRewards.journeyProgress,
-                  todayDone: appRewards.practicedOn(DateTime.now()),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  /// The Milestones button: a motivation sheet with the progress, the next
-  /// destination and every stop of the journey.
-  void _showMilestones() {
-    final progress = appRewards.journeyProgress;
-    final todayDone = appRewards.practicedOn(_today);
-    JourneyStop? next;
-    for (final s in journeyStops) {
-      if (s.day > progress) {
-        next = s;
-        break;
-      }
-    }
-    final quote =
-        _motivation[_today.difference(DateTime(_today.year)).inDays %
-            _motivation.length];
-    final headline = next == null
-        ? 'Amazing! You finished the whole journey.'
-        : progress == 0
-        ? 'Start today. Your first step is waiting.'
-        : '$progress ${progress == 1 ? 'day' : 'days'} strong. Keep going!';
-    final sub = next == null
-        ? 'You have reached every milestone. Keep your practice alive.'
-        : '${next.day - progress} more ${next.day - progress == 1 ? 'day' : 'days'} '
-              'to "${next.title}" (Day ${next.day}).';
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      isScrollControlled: true,
-      backgroundColor: Colors.white,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Your milestones',
-                style: TextStyle(
-                  fontFamily: 'DMSerifDisplay',
-                  fontSize: 24,
-                  height: 1.15,
-                  leadingDistribution: TextLeadingDistribution.even,
-                  color: AppColors.greenDark,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.mint,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      headline,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.greenDark,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(sub, style: const TextStyle(color: AppColors.text)),
-                    if (!todayDone) ...[
-                      const SizedBox(height: 6),
-                      const Text(
-                        "Do today's practice to take the next step.",
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: 10),
-                    Text(
-                      '"$quote"',
-                      style: const TextStyle(
-                        fontStyle: FontStyle.italic,
-                        fontSize: 13,
-                        color: AppColors.text,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              // A proper button: close the sheet and go to the journey map.
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    _openJourney();
-                  },
-                  child: const Text('My journey map'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   /// The milestone on the selected day, in Day view.
   Widget _milestoneCard(JourneyStop s, bool reached) {
     return Padding(
@@ -733,14 +569,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   Text(
                     s.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
                     ),
                   ),
                   Text(
                     reached ? s.about : 'Do your daily practice every day to reach this on this day.',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.muted,
                     ),
@@ -782,7 +618,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ? AppColors.mint
                 : null,
             border: isSelected && !isToday
-                ? Border.all(color: AppColors.greenDark, width: 1.6)
+                ? Border.all(color: AppColors.accentDark, width: 1.6)
                 : null,
             borderRadius: BorderRadius.circular(16),
           ),
@@ -804,7 +640,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           ? Colors.white
                           : date.weekday == DateTime.sunday
                           ? AppColors.muted
-                          : AppColors.greenDark,
+                          : AppColors.accentDark,
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -895,7 +731,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       tooltip: tr(on ? 'Remove reminder' : 'Remind me'),
       icon: Icon(
         on ? Icons.notifications_active : Icons.notifications_none,
-        color: AppColors.greenDark,
+        color: AppColors.accentDark,
       ),
       onPressed: () async {
         if (on) {
@@ -969,7 +805,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 children: [
                   Text(
                     tr(weekdays[d.weekday - 1]),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                       color: AppColors.muted,
@@ -980,19 +816,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     children: [
                       Text(
                         '${d.day} ${tr(_monthNames[d.month - 1])} ${d.year}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontFamily: 'DMSerifDisplay',
                           height: 1.15,
                           leadingDistribution: TextLeadingDistribution.even,
                           fontSize: 20,
-                          color: AppColors.greenDark,
+                          color: AppColors.accentDark,
                         ),
                       ),
                       const SizedBox(width: 6),
-                      const Icon(
+                      Icon(
                         Icons.edit_calendar_outlined,
                         size: 18,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ],
                   ),
@@ -1021,7 +857,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           decoration: BoxDecoration(color: c, shape: BoxShape.circle),
         ),
         const SizedBox(width: 5),
-        Text(t, style: const TextStyle(fontSize: 11, color: AppColors.muted)),
+        Text(t, style: TextStyle(fontSize: 11, color: AppColors.muted)),
       ],
     );
     return Padding(
@@ -1033,7 +869,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           if (_showMeditation) swatch(_meditationDot, 'Meditation'),
           if (_showEvents) swatch(_eventDot, 'Event'),
           if (_showMeditation)
-            const Row(
+            Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(Icons.star_rounded, size: 13, color: Color(0xFFD9A81E)),
@@ -1062,7 +898,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             child: SoftCard(
               child: Row(
                 children: [
-                  const IconBadge(
+                  IconBadge(
                     icon: Icons.self_improvement_rounded,
                     color: AppColors.greenDark,
                   ),
@@ -1071,18 +907,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'MEDITATION DAY',
                           style: TextStyle(
                             fontSize: 10,
                             letterSpacing: 1,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.green,
+                            color: AppColors.accent,
                           ),
                         ),
                         Text(
                           m.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: AppColors.text,
                           ),
@@ -1090,7 +926,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         if (m.about.isNotEmpty)
                           Text(
                             m.about,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               color: AppColors.muted,
                             ),
@@ -1155,10 +991,10 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Text(
                   value,
                   textScaler: TextScaler.noScaling,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.greenDark,
+                    color: AppColors.accentDark,
                   ),
                 ),
                 const Spacer(),
@@ -1172,7 +1008,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: Text(
                 label,
                 maxLines: 1,
-                style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+                style: TextStyle(fontSize: 11.5, color: AppColors.muted),
               ),
             ),
           ],
@@ -1184,7 +1020,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         border: Border.all(color: AppColors.border),
         borderRadius: BorderRadius.circular(24),
       ),
@@ -1201,12 +1037,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     Text(
                       '${d.day}',
                       textScaler: TextScaler.noScaling,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: 'DMSerifDisplay',
                         leadingDistribution: TextLeadingDistribution.even,
                         fontSize: 58,
                         height: 1,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ),
                     const SizedBox(width: 14),
@@ -1218,11 +1054,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             tr(weekdays[d.weekday - 1]).toUpperCase(),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 12,
                               letterSpacing: 1.6,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.green,
+                              color: AppColors.accent,
                             ),
                           ),
                           const SizedBox(height: 2),
@@ -1232,13 +1068,13 @@ class _CalendarScreenState extends State<CalendarScreen> {
                             child: Text(
                               '${tr(_monthNames[d.month - 1])} ${d.year}',
                               maxLines: 1,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontFamily: 'DMSerifDisplay',
                                 height: 1.15,
                                 leadingDistribution:
                                     TextLeadingDistribution.even,
                                 fontSize: 20,
-                                color: AppColors.greenDark,
+                                color: AppColors.accentDark,
                               ),
                             ),
                           ),
@@ -1309,7 +1145,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(26),
         boxShadow: AppColors.softShadow,
       ),
@@ -1362,12 +1198,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
       padding: const EdgeInsets.fromLTRB(4, 0, 0, 10),
       child: Text(
         text,
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: 'DMSerifDisplay',
           height: 1.15,
           leadingDistribution: TextLeadingDistribution.even,
           fontSize: 18,
-          color: AppColors.greenDark,
+          color: AppColors.accentDark,
         ),
       ),
     );
@@ -1410,7 +1246,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       child: SoftCard(
         child: Row(
           children: [
-            const IconBadge(
+            IconBadge(
               icon: Icons.self_improvement_rounded,
               color: AppColors.greenDark,
             ),
@@ -1419,18 +1255,18 @@ class _CalendarScreenState extends State<CalendarScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'YOGA / MEDITATION SPECIAL DAY',
                     style: TextStyle(
                       fontSize: 10,
                       letterSpacing: 1,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.green,
+                      color: AppColors.accent,
                     ),
                   ),
                   Text(
                     y.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
                     ),
@@ -1438,7 +1274,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   if (y.about.isNotEmpty)
                     Text(
                       y.about,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.muted,
                       ),
@@ -1492,19 +1328,19 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       children: [
                         Text(
                           '${r.$1.day}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'DMSerifDisplay',
                             fontSize: 20,
                             height: 1.15,
                             leadingDistribution: TextLeadingDistribution.even,
-                            color: AppColors.greenDark,
+                            color: AppColors.accentDark,
                           ),
                         ),
                         Text(
                           tr(_monthNames[r.$1.month - 1]).substring(0, 3),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.greenDark,
+                            color: AppColors.accentDark,
                           ),
                         ),
                       ],
@@ -1517,14 +1353,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       children: [
                         Text(
                           r.$2,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: AppColors.text,
                           ),
                         ),
                         Text(
                           r.$3,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.muted,
                           ),
@@ -1547,7 +1383,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         onTap: () => setState(() => _selected = e.date),
         child: Row(
           children: [
-            const IconBadge(
+            IconBadge(
               icon: LucideIcons.calendarDays,
               color: Color(0xFFF28C28),
             ),
@@ -1567,14 +1403,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   Text(
                     e.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
                     ),
                   ),
                   Text(
                     e.subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.muted,
                     ),

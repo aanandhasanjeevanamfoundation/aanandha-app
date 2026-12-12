@@ -68,7 +68,7 @@ class DailyQuoteScreen extends StatelessWidget {
     final box = context.findRenderObject() as RenderBox?;
     await SharePlus.instance.share(
       ShareParams(
-        text: '"${tr(quoteFor(date))}"\n\n— Aara',
+        text: '"${tr(quoteFor(date))}"\n\n— Sanjeevi',
         sharePositionOrigin: box == null
             ? null
             : box.localToGlobal(Offset.zero) & box.size,

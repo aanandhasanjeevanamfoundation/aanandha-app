@@ -112,7 +112,7 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
             children: [
               Text(
                 _speaking ? 'Listening...' : 'Listen to this article',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
                   color: AppColors.text,
@@ -211,7 +211,7 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
           const SizedBox(height: 16),
           Text(
             a.title,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppFonts.heading,
               fontSize: 24,
               fontWeight: FontWeight.w700,
@@ -221,7 +221,7 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
           const SizedBox(height: 8),
           Text(
             '${a.date}   •   ${a.readMin} min read',
-            style: const TextStyle(color: AppColors.muted, fontSize: 15),
+            style: TextStyle(color: AppColors.muted, fontSize: 15),
           ),
           const SizedBox(height: 14),
           _listenCard(),
@@ -239,7 +239,7 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
           const SizedBox(height: 16),
           Text(
             a.body,
-            style: const TextStyle(
+            style: TextStyle(
               height: 1.6,
               fontSize: 15,
               color: AppColors.text,
@@ -253,7 +253,7 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
                   onPressed: _toggleListen,
                   style: OutlinedButton.styleFrom(
                     minimumSize: const Size.fromHeight(48),
-                    foregroundColor: AppColors.green,
+                    foregroundColor: AppColors.accent,
                   ),
                   icon: Icon(_speaking ? Icons.stop : Icons.headphones),
                   label: Text(_speaking ? 'Stop' : 'Listen'),

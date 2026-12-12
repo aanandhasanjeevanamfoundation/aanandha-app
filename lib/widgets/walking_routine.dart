@@ -137,7 +137,7 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
             onPressed: () => stepService.start(ask: true),
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.mint,
-              foregroundColor: AppColors.greenDark,
+              foregroundColor: AppColors.accentDark,
               minimumSize: const Size.fromHeight(52),
               shape: const StadiumBorder(),
             ),
@@ -165,7 +165,7 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
           Icon(
             moving ? LucideIcons.footprints : LucideIcons.pause,
             size: 18,
-            color: moving ? AppColors.greenDark : Colors.white,
+            color: moving ? AppColors.accentDark : Colors.white,
           ),
           const SizedBox(width: 8),
           Text(
@@ -176,7 +176,7 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
                 : 'Not moving. Start walking',
             style: TextStyle(
               fontWeight: FontWeight.w700,
-              color: moving ? AppColors.greenDark : Colors.white,
+              color: moving ? AppColors.accentDark : Colors.white,
             ),
           ),
         ],
@@ -190,13 +190,13 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'This week',
           style: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: AppColors.greenDark,
+            color: AppColors.accentDark,
           ),
         ),
         const SizedBox(height: 10),
@@ -222,10 +222,10 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
       margin: const EdgeInsets.symmetric(horizontal: 2),
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        color: done ? AppColors.green : Colors.white,
+        color: done ? AppColors.green : AppColors.card,
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
-          color: today || done ? AppColors.green : AppColors.border,
+          color: today || done ? AppColors.accent : AppColors.border,
           width: today ? 2 : 1,
         ),
       ),
@@ -243,11 +243,11 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
               ? const Icon(LucideIcons.check, size: 20, color: Colors.white)
               : Text(
                   '${HealthRoutine.walkPlan[i]}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15,
                     height: 1.3,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.greenDark,
+                    color: AppColors.accentDark,
                   ),
                 ),
           Text(

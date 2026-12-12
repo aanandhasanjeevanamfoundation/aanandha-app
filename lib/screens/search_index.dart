@@ -13,6 +13,7 @@ import 'my_programs_screen.dart';
 import 'notifications_screen.dart';
 import 'payment_history_screen.dart';
 import 'premium_sessions_screen.dart';
+import 'recordings_screen.dart';
 import 'program_detail_screen.dart';
 import 'programs_screen.dart';
 import 'saved_articles_screen.dart';
@@ -87,6 +88,12 @@ List<SearchEntry> buildSearchIndex({
       Icons.workspace_premium_outlined,
       () => open(const PremiumSessionsScreen()),
       'premium paid',
+    ),
+    page(
+      'Class Recordings',
+      Icons.video_library_outlined,
+      () => open(const RecordingsScreen()),
+      'zoom recording video daily class past',
     ),
     page(
       'Programs',

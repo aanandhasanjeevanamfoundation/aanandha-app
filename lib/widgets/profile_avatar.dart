@@ -10,15 +10,16 @@ import '../theme/app_theme.dart';
 /// Round profile picture. Shows the saved photo, otherwise the member's
 /// initials, otherwise a person icon.
 class ProfileAvatar extends StatelessWidget {
-  const ProfileAvatar({
+  ProfileAvatar({
     super.key,
     this.radius = 44,
-    this.background = AppColors.green,
+    Color? background,
     this.foreground = Colors.white,
-  });
+  }) : _background = background;
 
   final double radius;
-  final Color background;
+  Color get background => _background ?? AppColors.green;
+  final Color? _background;
   final Color foreground;
 
   static String initialsOf(UserProfile p) {

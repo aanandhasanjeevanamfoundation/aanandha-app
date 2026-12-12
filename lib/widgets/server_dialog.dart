@@ -68,7 +68,7 @@ class _ServerDialogState extends State<_ServerDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'The PC address on your Wi-Fi, for example 192.168.31.6',
             style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
@@ -99,7 +99,7 @@ class _ServerDialogState extends State<_ServerDialog> {
                 Icon(
                   _ok! ? Icons.check_circle : Icons.error,
                   size: 18,
-                  color: _ok! ? AppColors.green : AppColors.live,
+                  color: _ok! ? AppColors.accent : AppColors.live,
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -108,7 +108,7 @@ class _ServerDialogState extends State<_ServerDialog> {
                         ? 'Connected'
                         : 'Cannot connect. Same Wi-Fi as the PC?',
                     style: TextStyle(
-                      color: _ok! ? AppColors.green : AppColors.live,
+                      color: _ok! ? AppColors.accent : AppColors.live,
                     ),
                   ),
                 ),

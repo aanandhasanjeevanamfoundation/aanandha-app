@@ -79,7 +79,7 @@ class _CreateCommunityScreenState extends State<CreateCommunityScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Center(child: IconBadge(icon: Icons.groups, size: 72)),
+          Center(child: IconBadge(icon: Icons.groups, size: 72)),
           const SizedBox(height: 18),
           TextField(
             controller: _name,
@@ -104,7 +104,7 @@ class _CreateCommunityScreenState extends State<CreateCommunityScreen> {
           const SizedBox(height: 18),
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Members',
                   style: TextStyle(
@@ -122,7 +122,7 @@ class _CreateCommunityScreenState extends State<CreateCommunityScreen> {
             ],
           ),
           if (_members.isEmpty)
-            const Text(
+            Text(
               'You can add members now or later. You are the owner.',
               style: TextStyle(color: AppColors.muted, fontSize: 13),
             )

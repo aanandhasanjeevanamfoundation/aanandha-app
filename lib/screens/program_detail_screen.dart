@@ -78,18 +78,18 @@ class ProgramDetailScreen extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card,
           shape: BoxShape.circle,
           boxShadow: AppColors.softShadow,
         ),
-        child: Icon(icon, size: 20, color: AppColors.green),
+        child: Icon(icon, size: 20, color: AppColors.accent),
       ),
     );
     // Soft gradient header with a big round picture and round buttons, like
     // the detail page of the reference design.
     return Container(
       width: double.infinity,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(44)),
       ),
@@ -145,7 +145,7 @@ class ProgramDetailScreen extends StatelessWidget {
         children: [
           Text(
             p.title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 24,
               height: 1.25,
               fontWeight: FontWeight.w700,
@@ -155,15 +155,15 @@ class ProgramDetailScreen extends StatelessWidget {
           const SizedBox(height: 6),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.spa_outlined,
                 size: 16,
-                color: AppColors.greenLight,
+                color: AppColors.accentLight,
               ),
               const SizedBox(width: 6),
               Text(
                 '${p.level} level',
-                style: const TextStyle(fontSize: 13.5, color: AppColors.muted),
+                style: TextStyle(fontSize: 13.5, color: AppColors.muted),
               ),
             ],
           ),
@@ -171,7 +171,7 @@ class ProgramDetailScreen extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 14),
             child: Divider(height: 1),
           ),
-          const Text(
+          Text(
             'Program details',
             style: TextStyle(
               fontSize: 15,
@@ -213,7 +213,7 @@ class ProgramDetailScreen extends StatelessWidget {
         margin: const EdgeInsets.symmetric(horizontal: 4),
         padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(22),
           boxShadow: AppColors.softShadow,
         ),
@@ -222,11 +222,11 @@ class ProgramDetailScreen extends StatelessWidget {
             Container(
               width: 42,
               height: 42,
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: AppColors.mint,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 20, color: AppColors.green),
+              child: Icon(icon, size: 20, color: AppColors.accent),
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -235,7 +235,7 @@ class ProgramDetailScreen extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.muted,
                     ),
@@ -244,7 +244,7 @@ class ProgramDetailScreen extends StatelessWidget {
                     value,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
@@ -263,7 +263,7 @@ class ProgramDetailScreen extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
       children: [
-        const Text(
+        Text(
           'Description',
           style: TextStyle(
             fontFamily: AppFonts.heading,
@@ -276,7 +276,7 @@ class ProgramDetailScreen extends StatelessWidget {
           program.about.isEmpty
               ? 'Details for this program will be added soon.'
               : program.about,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             height: 1.5,
             color: AppColors.muted,
@@ -331,7 +331,7 @@ class ProgramDetailScreen extends StatelessWidget {
                     children: [
                       Text(
                         steps[i].$2,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w800,
                           color: AppColors.text,
@@ -340,7 +340,7 @@ class ProgramDetailScreen extends StatelessWidget {
                       const SizedBox(height: 2),
                       Text(
                         steps[i].$3,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           color: AppColors.muted,
                         ),
@@ -359,7 +359,7 @@ class ProgramDetailScreen extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.fromLTRB(14, 0, 14, 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(34),
         boxShadow: [
           BoxShadow(
@@ -382,13 +382,13 @@ class ProgramDetailScreen extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Total price',
                         style: TextStyle(fontSize: 12, color: AppColors.muted),
                       ),
                       Text(
                         '₹${program.price}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w800,
                           color: AppColors.ink,
@@ -447,13 +447,13 @@ class ProgramDetailScreen extends StatelessWidget {
         padding: const EdgeInsets.only(top: 10),
         child: Row(
           children: [
-            const Icon(Icons.monetization_on, size: 18, color: AppColors.green),
+            Icon(Icons.monetization_on, size: 18, color: AppColors.accent),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
                 'Earn $need coins to join free  ·  you have $coins '
                 '(${(coins * 100 / need).round()}%)',
-                style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                style: TextStyle(fontSize: 12.5, color: AppColors.muted),
               ),
             ),
           ],
@@ -526,12 +526,12 @@ class _Tabs extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return const ColoredBox(
+    return ColoredBox(
       color: AppColors.cream,
       child: TabBar(
-        labelColor: AppColors.green,
+        labelColor: AppColors.accent,
         unselectedLabelColor: AppColors.muted,
-        indicatorColor: AppColors.green,
+        indicatorColor: AppColors.accent,
         dividerColor: AppColors.border,
         labelStyle: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
         tabs: [

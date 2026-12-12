@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart';
 
 import '../widgets/app_text.dart';
 
@@ -42,17 +41,17 @@ class MembershipScreen extends StatelessWidget {
       // No green bar: the page colour with a dark green title.
       appBar: AppBar(
         backgroundColor: AppColors.cream,
-        foregroundColor: AppColors.greenDark,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        foregroundColor: AppColors.accentDark,
+        systemOverlayStyle: AppColors.overlay,
         centerTitle: false,
         shape: const RoundedRectangleBorder(),
-        title: const Text(
+        title: Text(
           'Membership',
           style: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: 24,
             fontWeight: FontWeight.w700,
-            color: AppColors.greenDark,
+            color: AppColors.accentDark,
           ),
         ),
       ),
@@ -63,7 +62,7 @@ class MembershipScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.card_membership,
                       size: 56,
                       color: AppColors.muted,
@@ -99,7 +98,7 @@ class MembershipScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Row(
+                      Row(
                         children: [
                           Icon(Icons.workspace_premium, color: AppColors.gold),
                           SizedBox(width: 8),
@@ -138,7 +137,7 @@ class MembershipScreen extends StatelessWidget {
                           dense: true,
                           title: Text(
                             label,
-                            style: const TextStyle(color: AppColors.muted),
+                            style: TextStyle(color: AppColors.muted),
                           ),
                           trailing: Text(
                             value,

@@ -38,7 +38,7 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       backgroundColor: AppColors.cream,
       body: SafeArea(
         child: Center(
@@ -51,7 +51,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 SizedBox(height: 24),
                 Text(
                   'Health  •  Mind  •  Happiness',
-                  style: TextStyle(color: AppColors.green, fontSize: 15),
+                  style: TextStyle(color: AppColors.accent, fontSize: 15),
                 ),
               ],
             ),

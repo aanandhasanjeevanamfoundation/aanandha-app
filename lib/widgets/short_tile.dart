@@ -34,7 +34,7 @@ class ShortTile extends StatelessWidget {
     final gradient = LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: colors ?? const [AppColors.greenLight, AppColors.greenDark],
+      colors: colors ?? [AppColors.greenLight, AppColors.greenDark],
     );
     return GestureDetector(
       onTap: onTap,

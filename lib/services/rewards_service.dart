@@ -59,18 +59,18 @@ class PaymentEntry {
   );
 }
 
-/// The four daily activities: 4 + 2 + 2 + 2 = 10 coins a day. Whatever the
+/// The four daily activities give 1 coin each, 4 coins a day. Whatever the
 /// member does, at most [dailyCoinLimit] coins are added in one day, so
-/// 60 days of following the routine give 600 coins.
+/// 150 days of following the routine give 600 coins.
 const rewardTasks = <RewardTask>[
-  RewardTask('attend', 'Attend\nClass', 4),
-  RewardTask('shorts', 'Watch\nShorts', 2),
-  RewardTask('meditate', 'Meditate\n& Record', 2),
-  RewardTask('article', 'Read\nArticle', 2),
+  RewardTask('attend', 'Attend\nClass', 1),
+  RewardTask('shorts', 'Watch\nShorts', 1),
+  RewardTask('meditate', 'Meditate\n& Record', 1),
+  RewardTask('article', 'Read\nArticle', 1),
 ];
 
 /// The most coins the daily activities can give in one day.
-const dailyCoinLimit = 10;
+const dailyCoinLimit = 4;
 
 /// Coins, daily streak, today's activities and registered programs, saved on
 /// the device. Tasks reset every day; the streak grows when the member earns
@@ -103,6 +103,25 @@ class AppRewards extends ChangeNotifier {
   final Map<String, Set<String>> _practiceDays = {};
 
   Timer? _syncTimer;
+
+  /// Race Club gifts (received minus sent) that are already part of [coins].
+  int _clubNet = 0;
+
+  /// The member's coins without the Race Club gifts.
+  int get ownCoins => coins - _clubNet;
+
+  /// Takes over the gifts total that the Race Club server holds.
+  void applyClubNet(int net) {
+    final own = ownCoins;
+    final total = own + net < 0 ? 0 : own + net;
+    final change = total - coins;
+    if (change == 0) return;
+    coins = total;
+    _clubNet = total - own;
+    _log(change, change > 0 ? 'Gift received' : 'Gift sent');
+    _save();
+    scheduleMicrotask(notifyListeners);
+  }
 
   /// Every coin added or spent, newest first (the last [_maxHistory]).
   final List<CoinEntry> history = [];
@@ -247,6 +266,7 @@ class AppRewards extends ChangeNotifier {
     try {
       final p = _prefs = await SharedPreferences.getInstance();
       coins = p.getInt('coins') ?? 0;
+      _clubNet = p.getInt('clubNet') ?? 0;
       streak = p.getInt('streak') ?? 0;
       classesAttended = p.getInt('classes') ?? 0;
       _lastActive = p.getString('lastActive') ?? '';
@@ -620,6 +640,7 @@ class AppRewards extends ChangeNotifier {
     _scheduleSync();
     _tasksDay = _today;
     p.setInt('coins', coins);
+    p.setInt('clubNet', _clubNet);
     p.setInt('streak', streak);
     p.setInt('classes', classesAttended);
     p.setString('lastActive', _lastActive);

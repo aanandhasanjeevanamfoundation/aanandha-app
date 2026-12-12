@@ -124,7 +124,7 @@ class _IntroVideoScreenState extends State<IntroVideoScreen> {
               ),
             )
           else
-            const Center(
+            Center(
               child: CircularProgressIndicator(color: AppColors.greenLight),
             ),
           if (_ready)
@@ -136,7 +136,7 @@ class _IntroVideoScreenState extends State<IntroVideoScreen> {
                 _controller,
                 allowScrubbing: false,
                 padding: EdgeInsets.zero,
-                colors: const VideoProgressColors(
+                colors: VideoProgressColors(
                   playedColor: AppColors.greenLight,
                   bufferedColor: Colors.white24,
                   backgroundColor: Colors.white12,

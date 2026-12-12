@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Painted landscape: sky, glowing sun, layered mountains, pines and a
@@ -11,7 +12,7 @@ class NatureScenePainter extends CustomPainter {
   /// Draws the sun and the meditating figure; text-heavy banners turn it off.
   final bool showSun;
 
-  static const _ink = Color(0xFF1E3A2F);
+  static Color get _ink => AppColors.tint(const Color(0xFF1E3A2F));
 
   @override
   void paint(Canvas canvas, Size size) {

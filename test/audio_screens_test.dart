@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:as_foundation_app/screens/free_sessions_screen.dart';
 import 'package:as_foundation_app/screens/meditation_sound_screen.dart';
@@ -25,21 +26,18 @@ void main() {
       for (final track in soundTracks) {
         expect(find.text(track.title), findsOneWidget);
       }
-      expect(find.byIcon(Icons.play_arrow), findsNWidgets(soundTracks.length));
+      expect(find.byIcon(LucideIcons.play), findsNWidgets(soundTracks.length));
     }
   });
 
-  testWidgets('Sleep timer can be set and switched off', (tester) async {
+  testWidgets('A meditation length can be chosen', (tester) async {
     await _tall(tester);
     await tester.pumpWidget(const MaterialApp(home: MeditationSoundScreen()));
+    expect(find.text('Start 10 min'), findsOneWidget);
 
-    await tester.tap(find.text('5 min'));
+    await tester.tap(find.text('Steady focus'));
     await tester.pump();
-    expect(find.text('Stops in 05:00'), findsOneWidget);
-
-    await tester.tap(find.text('Off'));
-    await tester.pump();
-    expect(find.textContaining('Stops in'), findsNothing);
+    expect(find.text('Start 15 min'), findsOneWidget);
   });
 
   test('formatDuration shows minutes and seconds', () {
@@ -55,7 +53,7 @@ void main() {
   ) async {
     await appProfile.update(firstName: 'Asha', lastName: 'Devi');
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: ProfileAvatar())),
+      MaterialApp(home: Scaffold(body: ProfileAvatar())),
     );
     expect(find.text('AD'), findsOneWidget);
   });

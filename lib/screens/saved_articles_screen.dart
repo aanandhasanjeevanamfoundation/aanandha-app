@@ -25,7 +25,7 @@ class SavedArticlesScreen extends StatelessWidget {
               .where((a) => savedArticles.isSaved(a.title))
               .toList();
           if (saved.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(32),
                 child: Column(
@@ -76,7 +76,7 @@ class SavedArticlesScreen extends StatelessWidget {
                         children: [
                           Text(
                             a.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: AppColors.text,
                             ),
@@ -84,7 +84,7 @@ class SavedArticlesScreen extends StatelessWidget {
                           const SizedBox(height: 4),
                           Text(
                             '${a.date}  •  ${a.readMin} min read',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 14,
                               color: AppColors.muted,
                             ),
@@ -94,7 +94,7 @@ class SavedArticlesScreen extends StatelessWidget {
                     ),
                     IconButton(
                       tooltip: tr('Remove'),
-                      icon: const Icon(Icons.bookmark, color: AppColors.green),
+                      icon: Icon(Icons.bookmark, color: AppColors.accent),
                       onPressed: () => savedArticles.toggle(a.title),
                     ),
                   ],

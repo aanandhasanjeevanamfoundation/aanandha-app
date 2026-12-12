@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../services/language_service.dart';
 import '../widgets/app_text.dart';
@@ -85,19 +84,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card,
       // Plain white top bar (the app-wide green bar is not used on Register).
       appBar: AppBar(
         title: const Text('Register'),
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.card,
         foregroundColor: AppColors.text,
-        titleTextStyle: const TextStyle(
+        titleTextStyle: TextStyle(
           fontFamily: AppFonts.heading,
           fontSize: 20,
           color: AppColors.text,
         ),
         shape: const Border(),
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        systemOverlayStyle: AppColors.overlay,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
@@ -108,7 +107,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             children: [
               const _Steps(),
               const SizedBox(height: 24),
-              const Text(
+              Text(
                 'Personal Details',
                 style: TextStyle(
                   color: AppColors.text,
@@ -192,14 +191,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const LoginScreen()),
                   ),
-                  child: const Text.rich(
+                  child: Text.rich(
                     TextSpan(
                       text: 'Already have an account? ',
                       children: [
                         TextSpan(
                           text: 'Login',
                           style: TextStyle(
-                            color: AppColors.green,
+                            color: AppColors.accent,
                             fontWeight: FontWeight.w700,
                           ),
                         ),

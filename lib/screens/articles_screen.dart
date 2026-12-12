@@ -93,7 +93,7 @@ class _ArticleTile extends StatelessWidget {
               children: [
                 Text(
                   article.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.w700,
                     color: AppColors.text,
                   ),
@@ -103,17 +103,17 @@ class _ArticleTile extends StatelessWidget {
                   article.summary,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 15, color: AppColors.muted),
+                  style: TextStyle(fontSize: 15, color: AppColors.muted),
                 ),
                 const SizedBox(height: 6),
                 Text(
                   '${article.date}   •   ${article.readMin} min read',
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                  style: TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.chevron_right, color: AppColors.muted),
+          Icon(Icons.chevron_right, color: AppColors.muted),
         ],
       ),
     );

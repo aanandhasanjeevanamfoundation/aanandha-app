@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../widgets/app_text.dart';
 import '../widgets/language_sheet.dart';
@@ -43,7 +42,7 @@ class SettingsScreen extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        icon: const Icon(Icons.battery_charging_full, color: AppColors.green),
+        icon: Icon(Icons.battery_charging_full, color: AppColors.accent),
         title: const Text('Keep notifications working'),
         content: const Text(
           'To get messages when the app is closed:\n\n'
@@ -81,7 +80,7 @@ class SettingsScreen extends StatelessWidget {
               ListTile(
                 title: Text(tr(size.label)),
                 trailing: size == appSettings.textSize
-                    ? const Icon(Icons.check, color: AppColors.green)
+                    ? Icon(Icons.check, color: AppColors.accent)
                     : null,
                 onTap: () {
                   appSettings.setTextSize(size);
@@ -399,14 +398,14 @@ void _showAbout(BuildContext context) {
                   scaffoldBackgroundColor: AppColors.cream,
                   appBarTheme: Theme.of(context).appBarTheme.copyWith(
                     backgroundColor: AppColors.cream,
-                    foregroundColor: AppColors.greenDark,
-                    systemOverlayStyle: SystemUiOverlayStyle.dark,
+                    foregroundColor: AppColors.accentDark,
+                    systemOverlayStyle: AppColors.overlay,
                     shape: const RoundedRectangleBorder(),
-                    titleTextStyle: const TextStyle(
+                    titleTextStyle: TextStyle(
                       fontFamily: AppFonts.heading,
                       fontSize: 22,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ),
                 ),
@@ -440,7 +439,7 @@ class _SheetTitle extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       child: Text(
         tr(text),
-        style: const TextStyle(
+        style: TextStyle(
           fontFamily: AppFonts.heading,
           fontSize: 18,
           color: AppColors.text,
@@ -467,10 +466,10 @@ class _Section extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
             child: Text(
               tr(title),
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppFonts.heading,
                 fontSize: 15,
-                color: AppColors.green,
+                color: AppColors.accent,
               ),
             ),
           ),
@@ -485,18 +484,19 @@ class _Section extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({
+  _Tile({
     required this.icon,
     required this.title,
     required this.onTap,
     this.subtitle,
-    this.color = AppColors.green,
-  });
+    Color? color,
+  }) : _color = color;
 
   final IconData icon;
   final String title;
   final String? subtitle;
-  final Color color;
+  Color get color => _color ?? AppColors.accent;
+  final Color? _color;
   final VoidCallback onTap;
 
   @override
@@ -505,10 +505,10 @@ class _Tile extends StatelessWidget {
       leading: Icon(icon, color: color),
       title: Text(
         tr(title),
-        style: TextStyle(color: color == AppColors.green ? null : color),
+        style: TextStyle(color: color == AppColors.accent ? null : color),
       ),
       subtitle: subtitle == null ? null : Text(subtitle!),
-      trailing: const Icon(Icons.chevron_right, color: AppColors.muted),
+      trailing: Icon(Icons.chevron_right, color: AppColors.muted),
       onTap: onTap,
     );
   }
@@ -595,7 +595,7 @@ class _SwitchTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SwitchListTile(
-      secondary: Icon(icon, color: AppColors.green),
+      secondary: Icon(icon, color: AppColors.accent),
       title: Text(title),
       value: value,
       onChanged: onChanged,

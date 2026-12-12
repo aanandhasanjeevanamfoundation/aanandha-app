@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../services/language_service.dart';
@@ -151,14 +150,14 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
         title: const Text('Register for Program'),
         // No green bar on this screen: it blends with the page background.
         backgroundColor: Colors.transparent,
-        foregroundColor: AppColors.greenDark,
-        titleTextStyle: const TextStyle(
+        foregroundColor: AppColors.accentDark,
+        titleTextStyle: TextStyle(
           fontFamily: AppFonts.heading,
           fontSize: 20,
-          color: AppColors.greenDark,
+          color: AppColors.accentDark,
         ),
         shape: const RoundedRectangleBorder(),
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        systemOverlayStyle: AppColors.overlay,
       ),
       body: ListView(
         padding: const EdgeInsets.all(16),
@@ -204,7 +203,7 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
             style: TextStyle(
               fontSize: 13,
               fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-              color: active ? AppColors.green : AppColors.muted,
+              color: active ? AppColors.accent : AppColors.muted,
             ),
           ),
         ],
@@ -241,7 +240,7 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
               children: [
                 Text(
                   p.title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppFonts.heading,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
@@ -251,17 +250,17 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
                 const SizedBox(height: 2),
                 Text(
                   '${p.weeks} Weeks  |  ${p.level}',
-                  style: const TextStyle(color: AppColors.muted),
+                  style: TextStyle(color: AppColors.muted),
                 ),
               ],
             ),
           ),
           Text(
             '₹${p.price}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w800,
-              color: AppColors.green,
+              color: AppColors.accent,
             ),
           ),
         ],
@@ -275,7 +274,7 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Your Details',
             style: TextStyle(
               fontFamily: AppFonts.heading,
@@ -340,7 +339,7 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
           style: TextStyle(
             fontSize: bold ? 20 : 15,
             fontWeight: FontWeight.w800,
-            color: bold ? AppColors.green : AppColors.text,
+            color: bold ? AppColors.accent : AppColors.text,
           ),
         ),
       ],
@@ -352,7 +351,7 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Review & Pay',
           style: TextStyle(
             fontFamily: AppFonts.heading,
@@ -377,7 +376,7 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
           ),
         ),
         const SizedBox(height: 10),
-        const Row(
+        Row(
           children: [
             Icon(LucideIcons.lock, size: 18, color: AppColors.muted),
             SizedBox(width: 6),
@@ -408,13 +407,13 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
     return Column(
       children: [
         const SizedBox(height: 8),
-        const CircleAvatar(
+        CircleAvatar(
           radius: 38,
           backgroundColor: AppColors.green,
           child: Icon(LucideIcons.check, color: Colors.white, size: 44),
         ),
         const SizedBox(height: 14),
-        const Text(
+        Text(
           'Registration Successful',
           style: TextStyle(
             fontFamily: AppFonts.heading,
@@ -426,7 +425,7 @@ class _ProgramRegisterScreenState extends State<ProgramRegisterScreen> {
         Text(
           'You are registered for ${widget.program.title}.',
           textAlign: TextAlign.center,
-          style: const TextStyle(color: AppColors.muted, fontSize: 15),
+          style: TextStyle(color: AppColors.muted, fontSize: 15),
         ),
         const SizedBox(height: 16),
         SoftCard(

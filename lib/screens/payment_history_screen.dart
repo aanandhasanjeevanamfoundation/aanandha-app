@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart';
 
 import '../widgets/app_text.dart';
 
@@ -74,17 +73,17 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
       // No green bar: the page colour with a dark green title.
       appBar: AppBar(
         backgroundColor: AppColors.cream,
-        foregroundColor: AppColors.greenDark,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        foregroundColor: AppColors.accentDark,
+        systemOverlayStyle: AppColors.overlay,
         centerTitle: false,
         shape: const RoundedRectangleBorder(),
-        title: const Text(
+        title: Text(
           'Payment History',
           style: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: 24,
             fontWeight: FontWeight.w700,
-            color: AppColors.greenDark,
+            color: AppColors.accentDark,
           ),
         ),
       ),
@@ -101,7 +100,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
     physics: const AlwaysScrollableScrollPhysics(),
     children: [
       const SizedBox(height: 120),
-      const Icon(Icons.receipt_long_outlined, size: 56, color: AppColors.muted),
+      Icon(Icons.receipt_long_outlined, size: 56, color: AppColors.muted),
       const SizedBox(height: 12),
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 32),
@@ -122,7 +121,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
     separatorBuilder: (_, _) => const SizedBox(height: 10),
     itemBuilder: (context, i) {
       if (_offline && i == 0) {
-        return const Text(
+        return Text(
           'Offline: showing payments saved on this phone.',
           style: TextStyle(fontSize: 13, color: AppColors.muted),
         );
@@ -132,7 +131,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
       return SoftCard(
         child: Row(
           children: [
-            const Icon(Icons.receipt_long, color: AppColors.green),
+            Icon(Icons.receipt_long, color: AppColors.accent),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -144,7 +143,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                   ),
                   Text(
                     '${d.day} ${_months[d.month - 1]} ${d.year}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       color: AppColors.muted,
                     ),
@@ -152,7 +151,7 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
                   if (e.paymentId.isNotEmpty)
                     Text(
                       'ID: ${e.paymentId}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.muted,
                       ),
@@ -162,9 +161,9 @@ class _PaymentHistoryScreenState extends State<PaymentHistoryScreen> {
             ),
             Text(
               '₹${e.amount}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w800,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
           ],

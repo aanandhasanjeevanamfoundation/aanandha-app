@@ -27,7 +27,7 @@ class _YogaPainter extends CustomPainter {
 
   final bool backdrop;
 
-  static const _skin = Color(0xFFE9B99A);
+  static Color get _skin => AppColors.fill(const Color(0xFFE9B99A));
   static const _hair = Color(0xFF4A2C2A);
 
   @override

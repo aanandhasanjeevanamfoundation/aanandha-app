@@ -11,6 +11,14 @@ void main() {
     expect(uiWord('ta', 'Good morning Priya'), 'காலை வணக்கம் Priya');
   });
 
+  test('Hindi covers plain texts, numbers, dates and parts', () {
+    expect(uiWord('hi', 'Home'), 'होम');
+    expect(uiWord('hi', '12 members'), '12 सदस्य');
+    expect(uiWord('hi', 'Monday, 7 December'), 'सोमवार, 7 दिसंबर');
+    expect(uiWord('hi', '4 weeks  ·  Beginner'), '4 सप्ताह  ·  शुरुआती');
+    expect(uiWord('hi', 'About 500 ml of 2000 ml'), 'लगभग 500 ml / 2000 ml');
+  });
+
   test('English and unknown texts are left alone', () {
     expect(uiWord('en', 'Home'), isNull);
     expect(uiWord('ta', 'see you at the park'), isNull);

@@ -47,7 +47,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
         backgroundColor: AppColors.cream,
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: const Text(
+        title: Text(
           'Find a Fruit',
           style: TextStyle(
             fontFamily: AppFonts.heading,
@@ -69,7 +69,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
               Expanded(
                 child: Text(
                   _goal == 'All' ? 'All fruits' : 'Good for $_goal',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppFonts.heading,
                     fontSize: 18,
                     fontWeight: FontWeight.w700,
@@ -79,13 +79,13 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
               ),
               Text(
                 '${found.length} found',
-                style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                style: TextStyle(fontSize: 13, color: AppColors.muted),
               ),
             ],
           ),
           const SizedBox(height: 12),
           if (found.isEmpty)
-            const Padding(
+            Padding(
               padding: EdgeInsets.symmetric(vertical: 40),
               child: Center(
                 child: Text(
@@ -100,7 +100,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
               const SizedBox(height: 10),
             ],
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Values are per 100 g and general. Not medical advice.',
             style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
@@ -119,15 +119,15 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
         controller: _search,
         onChanged: (_) => setState(() {}),
         textInputAction: TextInputAction.search,
-        cursorColor: AppColors.green,
+        cursorColor: AppColors.accent,
         style: const TextStyle(fontSize: 15),
         decoration: InputDecoration(
           hintText: tr('Search a fruit or a goal...'),
-          hintStyle: const TextStyle(fontSize: 14, color: AppColors.muted),
+          hintStyle: TextStyle(fontSize: 14, color: AppColors.muted),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: AppColors.card,
           isDense: true,
-          prefixIcon: const Icon(LucideIcons.search, color: AppColors.muted),
+          prefixIcon: Icon(LucideIcons.search, color: AppColors.muted),
           suffixIcon: _search.text.isEmpty
               ? null
               : IconButton(
@@ -142,7 +142,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(28),
-            borderSide: const BorderSide(color: AppColors.green, width: 1.6),
+            borderSide: BorderSide(color: AppColors.accent, width: 1.6),
           ),
         ),
       ),
@@ -164,7 +164,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
         separatorBuilder: (_, _) => const SizedBox(width: 8),
         itemBuilder: (_, i) {
           final (name, icon, _) = goals[i];
-          const tint = AppColors.green;
+          final tint = AppColors.green;
           final on = _goal == name;
           return GestureDetector(
             onTap: () => setState(() => _goal = name),
@@ -173,7 +173,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
               padding: const EdgeInsets.fromLTRB(8, 0, 16, 0),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: on ? tint : Colors.white,
+                color: on ? tint : AppColors.card,
                 borderRadius: BorderRadius.circular(22),
                 boxShadow: AppColors.softShadow,
               ),
@@ -184,7 +184,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: on ? Colors.white : tint.withValues(alpha: 0.14),
+                      color: on ? AppColors.card : tint.withValues(alpha: 0.14),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(icon, size: 15, color: tint),
@@ -211,7 +211,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(color: AppColors.border),
         boxShadow: AppColors.softShadow,
@@ -233,7 +233,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
                 child: Icon(
                   LucideIcons.apple,
                   size: 30,
-                  color: AppColors.green,
+                  color: AppColors.accent,
                 ),
               ),
             ),
@@ -247,10 +247,10 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
                   f.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 15.5,
                     fontWeight: FontWeight.w800,
-                    color: AppColors.greenDark,
+                    color: AppColors.accentDark,
                   ),
                 ),
                 const SizedBox(height: 6),
@@ -258,7 +258,7 @@ class _FruitFinderScreenState extends State<FruitFinderScreen> {
                   f.benefit,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     height: 1.3,
                     color: AppColors.muted,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../widgets/app_text.dart';
@@ -48,8 +47,8 @@ class ProgressScreen extends StatelessWidget {
         backgroundColor: Colors.transparent,
         foregroundColor: AppColors.text,
         shape: const RoundedRectangleBorder(),
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
-        titleTextStyle: const TextStyle(
+        systemOverlayStyle: AppColors.overlay,
+        titleTextStyle: TextStyle(
           fontFamily: AppFonts.heading,
           fontSize: 20,
           fontWeight: FontWeight.w700,
@@ -98,27 +97,27 @@ class ProgressScreen extends StatelessWidget {
           Container(
             width: 46,
             height: 46,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.mint,
               shape: BoxShape.circle,
             ),
-            child: Icon(icon, size: 22, color: AppColors.green),
+            child: Icon(icon, size: 22, color: AppColors.accent),
           ),
           const SizedBox(height: 8),
           Text(
             value,
             maxLines: 1,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: AppColors.greenDark,
+              color: AppColors.accentDark,
             ),
           ),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            style: TextStyle(fontSize: 12, color: AppColors.muted),
           ),
         ],
       ),
@@ -127,7 +126,7 @@ class ProgressScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 22),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(32),
         boxShadow: AppColors.softShadow,
       ),
@@ -145,31 +144,31 @@ class ProgressScreen extends StatelessWidget {
                     strokeWidth: 16,
                     strokeCap: StrokeCap.round,
                     backgroundColor: AppColors.mint,
-                    color: AppColors.green,
+                    color: AppColors.accent,
                   ),
                 ),
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       LucideIcons.coins,
                       size: 26,
-                      color: AppColors.green,
+                      color: AppColors.accent,
                     ),
                     const SizedBox(height: 4),
                     Text(
                       '$coins',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppFonts.heading,
                         fontSize: 46,
                         height: 1.05,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ),
                     Text(
                       today > 0 ? 'coins  ·  +$today today' : 'coins',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         color: AppColors.muted,
                       ),
@@ -185,7 +184,7 @@ class ProgressScreen extends StatelessWidget {
                 ? 'You can join a paid program free'
                 : '${need - coins} more coins to join a paid program free',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.text,
@@ -242,12 +241,12 @@ class ProgressScreen extends StatelessWidget {
                         strokeWidth: 7,
                         strokeCap: StrokeCap.round,
                         backgroundColor: AppColors.mint,
-                        color: AppColors.green,
+                        color: AppColors.accent,
                       ),
                     ),
                     Text(
                       '$pct%',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
                         color: AppColors.text,
@@ -260,7 +259,7 @@ class ProgressScreen extends StatelessWidget {
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ],
           ),
@@ -306,9 +305,9 @@ class ProgressScreen extends StatelessWidget {
               color: attended ? AppColors.green : Colors.transparent,
               border: Border.all(
                 color: attended
-                    ? AppColors.green
+                    ? AppColors.accent
                     : isToday
-                    ? AppColors.green
+                    ? AppColors.accent
                     : AppColors.border,
                 width: isToday && !attended ? 2 : 1,
               ),
@@ -335,7 +334,7 @@ class ProgressScreen extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           text,
-          style: const TextStyle(fontSize: 12, color: AppColors.muted),
+          style: TextStyle(fontSize: 12, color: AppColors.muted),
         ),
       ],
     );
@@ -351,7 +350,7 @@ class ProgressScreen extends StatelessWidget {
                   child: Center(
                     child: Text(
                       l,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: AppColors.muted,
@@ -379,7 +378,7 @@ class ProgressScreen extends StatelessWidget {
             runSpacing: 6,
             children: [
               legend(
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 7,
                   backgroundColor: AppColors.green,
                   child: Icon(LucideIcons.check, size: 9, color: Colors.white),
@@ -392,7 +391,7 @@ class ProgressScreen extends StatelessWidget {
                   height: 14,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.green, width: 2),
+                    border: Border.all(color: AppColors.accent, width: 2),
                   ),
                 ),
                 'Today',
@@ -462,12 +461,12 @@ class ProgressScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(LucideIcons.coins, color: AppColors.green),
+              Icon(LucideIcons.coins, color: AppColors.accent),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   '$coins / $goal coins',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
                     color: AppColors.text,
@@ -476,10 +475,10 @@ class ProgressScreen extends StatelessWidget {
               ),
               Text(
                 '${(value * 100).round()}%',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.green,
+                  color: AppColors.accent,
                 ),
               ),
             ],
@@ -491,7 +490,7 @@ class ProgressScreen extends StatelessWidget {
               value: value,
               minHeight: 8,
               backgroundColor: AppColors.mint,
-              color: AppColors.green,
+              color: AppColors.accent,
             ),
           ),
           const SizedBox(height: 8),
@@ -499,7 +498,7 @@ class ProgressScreen extends StatelessWidget {
             appRewards.canRedeem
                 ? 'You have enough coins. Pick a paid program below to join it free.'
                 : 'Earn $more more coins to join a paid program for free.',
-            style: const TextStyle(fontSize: 13, color: AppColors.muted),
+            style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 12),
           for (final p in programs)
@@ -515,14 +514,14 @@ class ProgressScreen extends StatelessWidget {
                           p.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: AppColors.text,
                           ),
                         ),
                         Text(
                           '${p.weeks} weeks  ·  ₹${p.price}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.muted,
                           ),
@@ -532,11 +531,11 @@ class ProgressScreen extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   if (appRewards.isRegistered(p.title))
-                    const Text(
+                    Text(
                       'Registered ✓',
                       style: TextStyle(
                         fontWeight: FontWeight.w700,
-                        color: AppColors.green,
+                        color: AppColors.accent,
                       ),
                     )
                   else
@@ -561,7 +560,7 @@ class ProgressScreen extends StatelessWidget {
   Widget _history() {
     final items = appRewards.history;
     if (items.isEmpty) {
-      return const RoundCard(
+      return RoundCard(
         child: Text(
           'No coins yet. Attend the daily class to earn your first coins.',
           style: TextStyle(color: AppColors.muted),
@@ -589,7 +588,7 @@ class ProgressScreen extends StatelessWidget {
                           : LucideIcons.minus,
                       size: 18,
                       color: items[i].points >= 0
-                          ? AppColors.greenDark
+                          ? AppColors.accentDark
                           : AppColors.live,
                     ),
                   ),
@@ -602,14 +601,14 @@ class ProgressScreen extends StatelessWidget {
                           items[i].label,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: AppColors.text,
                           ),
                         ),
                         Text(
                           when(items[i].time),
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12,
                             color: AppColors.muted,
                           ),
@@ -623,7 +622,7 @@ class ProgressScreen extends StatelessWidget {
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: items[i].points >= 0
-                          ? AppColors.greenDark
+                          ? AppColors.accentDark
                           : AppColors.live,
                     ),
                   ),
@@ -643,11 +642,11 @@ class ProgressScreen extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       child: Column(
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 8, bottom: 4),
             child: Text(
-              'Each activity earns coins once a day, and you can earn at most 10 coins a day. '
-              'Follow every day for 2 months to reach 600 coins.',
+              'Each activity earns 1 coin once a day, so you can earn at most 4 coins a day. '
+              'Follow every day for 5 months to reach 600 coins.',
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ),
@@ -659,13 +658,13 @@ class ProgressScreen extends StatelessWidget {
                 appRewards.isDone(t.id)
                     ? LucideIcons.circleCheck
                     : LucideIcons.circle,
-                color: AppColors.green,
+                color: AppColors.accent,
               ),
               title: Text(t.label.replaceAll('\n', ' ')),
               trailing: Text(
                 '+${t.points}',
-                style: const TextStyle(
-                  color: AppColors.greenDark,
+                style: TextStyle(
+                  color: AppColors.accentDark,
                   fontWeight: FontWeight.w800,
                 ),
               ),

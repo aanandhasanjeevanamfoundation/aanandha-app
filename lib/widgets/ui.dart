@@ -19,9 +19,9 @@ void showCoinSnack(BuildContext context, String what, int earned) {
     showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        icon: const Icon(
+        icon: Icon(
           Icons.monetization_on,
-          color: AppColors.green,
+          color: AppColors.accent,
           size: 52,
         ),
         title: Text('+$earned coins added'),
@@ -130,15 +130,16 @@ class SoftCard extends StatelessWidget {
 }
 
 class IconBadge extends StatelessWidget {
-  const IconBadge({
+  IconBadge({
     super.key,
     required this.icon,
-    this.color = AppColors.green,
+    Color? color,
     this.size = 44,
-  });
+  }) : _color = color;
 
   final IconData icon;
-  final Color color;
+  Color get color => _color ?? AppColors.accent;
+  final Color? _color;
   final double size;
 
   @override
@@ -169,8 +170,8 @@ class MemberAvatar extends StatelessWidget {
       backgroundColor: AppColors.mint,
       child: Text(
         name.isEmpty ? '?' : name[0].toUpperCase(),
-        style: const TextStyle(
-          color: AppColors.green,
+        style: TextStyle(
+          color: AppColors.accent,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -179,10 +180,11 @@ class MemberAvatar extends StatelessWidget {
 }
 
 class StatusChip extends StatelessWidget {
-  const StatusChip(this.label, {super.key, this.color = AppColors.green});
+  StatusChip(this.label, {super.key, Color? color}) : _color = color;
 
   final String label;
-  final Color color;
+  Color get color => _color ?? AppColors.green;
+  final Color? _color;
 
   @override
   Widget build(BuildContext context) {
@@ -200,9 +202,9 @@ class StatusChip extends StatelessWidget {
   }
 }
 
-const _logoAsset = 'assets/images/logo.webp';
+const _logoAsset = 'assets/images/logo.png';
 
-/// The app logo: a rounded green square with the white meditating figure.
+/// The app logo: the green circle with the white tree.
 class BrandLogo extends StatelessWidget {
   const BrandLogo({super.key, this.width, this.height});
 
@@ -229,7 +231,7 @@ class BrandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     // Fixed text size so the name fits between the menu and the icons.
     return MediaQuery.withNoTextScaling(
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           BrandEmblem(size: 46),
@@ -247,13 +249,13 @@ class BrandHeader extends StatelessWidget {
                     fontFamily: AppFonts.heading,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.green,
+                    color: AppColors.accent,
                   ),
                 ),
                 Text(
                   'Aanma Aanandham',
                   maxLines: 1,
-                  style: TextStyle(fontSize: 13, color: AppColors.green),
+                  style: TextStyle(fontSize: 13, color: AppColors.accent),
                 ),
               ],
             ),

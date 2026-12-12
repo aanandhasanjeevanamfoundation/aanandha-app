@@ -29,7 +29,7 @@ class FaqScreen extends StatelessWidget {
                   child: ExpansionTile(
                     title: Text(
                       faq.question,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w700,
                         color: AppColors.text,
                       ),
@@ -47,7 +47,7 @@ class FaqScreen extends StatelessWidget {
                 .push(MaterialPageRoute(builder: (_) => const ContactScreen())),
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(48),
-              foregroundColor: AppColors.green,
+              foregroundColor: AppColors.accent,
             ),
             icon: const Icon(Icons.support_agent),
             label: const Text('Still need help? Contact Us'),

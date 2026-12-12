@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -236,7 +237,7 @@ class GlassPainter extends CustomPainter {
           ..close();
         canvas.drawPath(
           water,
-          Paint()..color = const Color(0xFFBDF0CB).withValues(alpha: alpha),
+          Paint()..color = AppColors.fill(const Color(0xFFBDF0CB)).withValues(alpha: alpha),
         );
       }
       canvas.restore();
@@ -285,7 +286,7 @@ class GaugePainter extends CustomPainter {
         start,
         sweep * done,
         false,
-        line..color = const Color(0xFFC6EE8B),
+        line..color = AppColors.tint(const Color(0xFFC6EE8B)),
       );
     }
   }

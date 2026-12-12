@@ -13,7 +13,66 @@ import '../data/health_tips.dart';
 import 'error_log_service.dart';
 import 'rewards_service.dart';
 
-/// A daily meditation alarm: a notification with sound at the chosen time,
+/// Taps on a notification button while the app is closed need a handler. There
+/// is nothing to do: "Stop" only has to take the notification away.
+@pragma('vm:entry-point')
+void _backgroundTap(NotificationResponse response) {}
+
+/// What an alarm rings with: [kind] is 'app', 'file' or 'phone'.
+typedef AlarmSound = ({String kind, String value, String name});
+
+AlarmSound? _soundFrom(Object? j) => j is List && j.length == 3
+    ? (kind: j[0] as String, value: j[1] as String, name: j[2] as String)
+    : null;
+
+/// One more alarm the member added besides the first one.
+class ExtraAlarm {
+  ExtraAlarm(
+    this.id,
+    this.time, {
+    this.on = true,
+    this.name = '',
+    Set<int>? days,
+    this.sound,
+  }) : days = days ?? {...allDays};
+
+  /// Monday (1) to Sunday (7).
+  static const allDays = {1, 2, 3, 4, 5, 6, 7};
+
+  final int id;
+  TimeOfDay time;
+  bool on;
+  String name;
+
+  /// The weekdays it rings on.
+  Set<int> days;
+
+  /// Its own music. Null rings with the sound of the first alarm.
+  AlarmSound? sound;
+
+  bool get everyDay => days.length == 7;
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'h': time.hour,
+    'm': time.minute,
+    'on': on,
+    'name': name,
+    'days': days.toList(),
+    if (sound case final s?) 'sound': [s.kind, s.value, s.name],
+  };
+
+  factory ExtraAlarm.fromJson(Map<String, dynamic> j) => ExtraAlarm(
+    j['id'] as int,
+    TimeOfDay(hour: j['h'] as int, minute: j['m'] as int),
+    on: j['on'] as bool,
+    name: j['name'] as String? ?? '',
+    days: j['days'] == null ? null : {...(j['days'] as List).cast<int>()},
+    sound: _soundFrom(j['sound']),
+  );
+}
+
+/// The daily meditation alarms: a notification with sound at each chosen time,
 /// every day, even when the app is closed.
 class MeditationAlarm extends ChangeNotifier {
   static const _id = 1001;
@@ -37,8 +96,16 @@ class MeditationAlarm extends ChangeNotifier {
 
   /// Android keeps the sound of a channel for good, so every sound gets its
   /// own channel.
-  String get _channelId =>
-      'meditation_alarm_${soundKind}_${soundValue.hashCode.abs()}';
+  String get _channelId => _channelFor(mainSound);
+
+  /// The sound of the first alarm.
+  AlarmSound get mainSound =>
+      (kind: soundKind, value: soundValue, name: soundName);
+
+  static const _channelPrefix = 'meditation_alarm_';
+
+  static String _channelFor(AlarmSound s) =>
+      '$_channelPrefix${s.kind}_${s.value.hashCode.abs()}';
   static const _testId = 1003;
 
   static const _payload = 'meditation';
@@ -51,9 +118,52 @@ class MeditationAlarm extends ChangeNotifier {
   /// Set by the app: opens the live class page when its reminder is tapped.
   VoidCallback? onOpenLive;
 
-  void _open(String? payload) {
+  static const _alarmPayload = 'alarm:'; // then [name, kind, value, sound]
+  static const _snoozeId = 4500;
+  static const snoozeMinutes = 10;
+
+  void _open(NotificationResponse? response) {
+    final payload = response?.payload;
+    if (response?.actionId == 'snooze') {
+      _snooze(payload);
+      return;
+    }
+    if (response?.actionId == 'stop') return;
     if (payload == _payload) onOpenMeditation?.call();
     if (payload == _classPayload) onOpenLive?.call();
+  }
+
+  /// Rings the same alarm once more after [snoozeMinutes].
+  Future<void> _snooze(String? payload) async {
+    var name = '';
+    var sound = mainSound;
+    try {
+      if (payload != null && payload.startsWith(_alarmPayload)) {
+        final j = jsonDecode(payload.substring(_alarmPayload.length)) as List;
+        name = j[0] as String;
+        sound = _soundFrom(j.sublist(1)) ?? sound;
+      }
+      final exact = await _android?.canScheduleExactNotifications() ?? false;
+      await _plugin.zonedSchedule(
+        id: _snoozeId,
+        title: name.isEmpty ? 'Alarm' : name,
+        body: 'Snoozed alarm',
+        payload: payload,
+        scheduledDate: tz.TZDateTime.now(tz.local)
+            .add(const Duration(minutes: snoozeMinutes)),
+        notificationDetails: _details(
+          _channelFor(sound),
+          'Alarm: ${sound.name}',
+          alarm: true,
+          sound: sound,
+        ),
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.alarmClock
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    } catch (e, st) {
+      appErrorLog.add('Alarm', e, st);
+    }
   }
 
   final _plugin = FlutterLocalNotificationsPlugin();
@@ -71,16 +181,183 @@ class MeditationAlarm extends ChangeNotifier {
   static const _weeklyTime = TimeOfDay(hour: 18, minute: 50);
   bool classReminder = true;
 
-  String get timeLabel {
-    final h = time.hourOfPeriod == 0 ? 12 : time.hourOfPeriod;
-    final m = time.minute.toString().padLeft(2, '0');
-    return '$h:$m ${time.period == DayPeriod.am ? 'AM' : 'PM'}';
+  String get timeLabel => label(time);
+
+  static String label(TimeOfDay at) {
+    final h = at.hourOfPeriod == 0 ? 12 : at.hourOfPeriod;
+    final m = at.minute.toString().padLeft(2, '0');
+    return '$h:$m ${at.period == DayPeriod.am ? 'AM' : 'PM'}';
+  }
+
+  // ---- More alarms -----------------------------------------------------
+
+  static const maxExtra = 20;
+  static const _extraBase = 4000; // 4000 + the alarm's own id
+  static const _extraKey = 'extraAlarms';
+
+  /// The added alarms, earliest first.
+  final List<ExtraAlarm> extra = [];
+
+  /// Is there already an alarm (other than [except]) at [at] on one of [days]?
+  bool _taken(TimeOfDay at, Set<int> days, [ExtraAlarm? except]) {
+    bool same(TimeOfDay t) => t.hour == at.hour && t.minute == at.minute;
+    return (enabled && same(time)) ||
+        extra.any(
+          (a) => a != except && same(a.time) && a.days.any(days.contains),
+        );
+  }
+
+  /// Adds an alarm at [at] on [days] (every day when not given). Returns null
+  /// when it was set, or the reason it could not be.
+  Future<String?> addExtra(
+    TimeOfDay at, {
+    Set<int>? days,
+    String name = '',
+    AlarmSound? sound,
+  }) {
+    if (extra.length >= maxExtra) {
+      return Future.value('You can add up to 20 alarms');
+    }
+    var id = 0;
+    while (extra.any((a) => a.id == id)) {
+      id++;
+    }
+    return _setExtra(ExtraAlarm(id, at), at, days, name, sound);
+  }
+
+  /// Changes [alarm] and turns it on. What is not given stays as it is.
+  Future<String?> changeExtra(
+    ExtraAlarm alarm,
+    TimeOfDay at, {
+    Set<int>? days,
+    String? name,
+    AlarmSound? sound,
+  }) => _setExtra(alarm, at, days, name, sound);
+
+  Future<String?> _setExtra(
+    ExtraAlarm alarm,
+    TimeOfDay at,
+    Set<int>? days,
+    String? name,
+    AlarmSound? sound,
+  ) async {
+    final on = days ?? alarm.days;
+    if (on.isEmpty) return 'Choose at least one day';
+    if (_taken(at, on, alarm)) return 'That alarm is already set';
+    try {
+      await _init();
+      final allowed = await _android?.requestNotificationsPermission() ?? true;
+      if (!allowed) return 'Allow notifications';
+      await _android?.requestExactAlarmsPermission();
+      alarm
+        ..time = at
+        ..days = {...on}
+        ..name = (name ?? alarm.name).trim()
+        ..sound = sound ?? alarm.sound
+        ..on = true;
+      await _scheduleExtra(
+        alarm,
+        await _android?.canScheduleExactNotifications() ?? false,
+      );
+    } catch (e, st) {
+      appErrorLog.add('Alarm', e, st);
+      return 'Could not set the alarm';
+    }
+    if (!extra.contains(alarm)) extra.add(alarm);
+    await _saveExtra();
+    return null;
+  }
+
+  /// Switches an added alarm off, keeping its time.
+  Future<void> stopExtra(ExtraAlarm alarm) async {
+    alarm.on = false;
+    await _cancelExtra(alarm);
+    await _saveExtra();
+  }
+
+  Future<void> removeExtra(ExtraAlarm alarm) async {
+    extra.remove(alarm);
+    await _cancelExtra(alarm);
+    await _saveExtra();
+  }
+
+  /// Each alarm has ten notification ids: 0 for "every day", or one for each
+  /// weekday it rings on.
+  static int _idOf(ExtraAlarm alarm, int weekday) =>
+      _extraBase + alarm.id * 10 + weekday;
+
+  Future<void> _cancelExtra(ExtraAlarm alarm) async {
+    try {
+      await _init();
+      for (var weekday = 0; weekday <= 7; weekday++) {
+        await _plugin.cancel(id: _idOf(alarm, weekday));
+      }
+    } catch (e, st) {
+      appErrorLog.add('Alarm', e, st);
+    }
+  }
+
+  Future<void> _scheduleExtra(ExtraAlarm alarm, bool exact) async {
+    final sound = alarm.sound ?? mainSound;
+    // Days switched off since the last time must not keep ringing.
+    await _cancelExtra(alarm);
+    for (final weekday in <int?>[if (alarm.everyDay) null else ...alarm.days]) {
+      await _scheduleDaily(
+        id: _idOf(alarm, weekday ?? 0),
+        at: alarm.time,
+        title: alarm.name.isEmpty ? 'Alarm' : alarm.name,
+        body: label(alarm.time),
+        channelId: _channelFor(sound),
+        channelName: 'Alarm: ${sound.name}',
+        sound: sound,
+        exact: exact,
+        weekday: weekday,
+        payload:
+            '$_alarmPayload'
+            '${jsonEncode([alarm.name, sound.kind, sound.value, sound.name])}',
+      );
+    }
+  }
+
+  Future<void> _saveExtra() async {
+    extra.sort(
+      (a, b) => (a.time.hour * 60 + a.time.minute).compareTo(
+        b.time.hour * 60 + b.time.minute,
+      ),
+    );
+    await _prefs?.setString(
+      _extraKey,
+      jsonEncode([for (final a in extra) a.toJson()]),
+    );
+    notifyListeners();
+  }
+
+  void _loadExtra() {
+    final raw = _prefs?.getString(_extraKey);
+    if (raw == null) return;
+    try {
+      final list = [
+        for (final j in jsonDecode(raw) as List<dynamic>)
+          ExtraAlarm.fromJson(j as Map<String, dynamic>),
+      ];
+      extra
+        ..clear()
+        ..addAll(list);
+    } catch (_) {
+      // A broken saved list must never stop the app from starting.
+    }
   }
 
   Future<void> load() async {
     try {
       final prefs = _prefs = await SharedPreferences.getInstance();
-      enabled = prefs.getBool('alarmOn') ?? false;
+      // The alarm is set by itself (5:00 AM unless changed). Once the member
+      // switches it off, it stays off.
+      if (!(prefs.getBool('alarmAuto') ?? false)) {
+        await prefs.setBool('alarmAuto', true);
+        await prefs.setBool('alarmOn', true);
+      }
+      enabled = prefs.getBool('alarmOn') ?? true;
       time = TimeOfDay(
         hour: prefs.getInt('alarmHour') ?? 5,
         minute: prefs.getInt('alarmMinute') ?? 0,
@@ -90,16 +367,17 @@ class MeditationAlarm extends ChangeNotifier {
       soundKind = prefs.getString('alarmSoundKind') ?? soundKind;
       soundValue = prefs.getString('alarmSoundValue') ?? soundValue;
       soundName = prefs.getString('alarmSoundName') ?? soundName;
+      _loadExtra();
       await _init();
       // A tap on a reminder while the app was closed is what started the app.
       final launch = await _plugin.getNotificationAppLaunchDetails();
       if (launch?.didNotificationLaunchApp ?? false) {
-        _open(launch?.notificationResponse?.payload);
+        _open(launch?.notificationResponse);
       }
-      if (enabled) await _scheduleMeditation();
       _loadReminders();
       await _restoreReminders();
       if (classReminder) await _refreshClassReminder(askFirstTime: true);
+      await _scheduleMeditation();
       await _removeWater(prefs);
       waterReminder = prefs.getBool('waterSilentOn') ?? false;
       if (waterReminder &&
@@ -497,7 +775,8 @@ class MeditationAlarm extends ChangeNotifier {
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
       // Tapping a reminder opens its page.
-      onDidReceiveNotificationResponse: (r) => _open(r.payload),
+      onDidReceiveNotificationResponse: _open,
+      onDidReceiveBackgroundNotificationResponse: _backgroundTap,
     );
     _ready = true;
   }
@@ -534,7 +813,7 @@ class MeditationAlarm extends ChangeNotifier {
   Future<void> refresh() async {
     if (!_ready) return;
     try {
-      if (enabled) await _scheduleMeditation();
+      await _scheduleMeditation();
       if (classReminder) await _refreshClassReminder();
       await refreshMealReminders();
     } catch (e, s) {
@@ -543,7 +822,7 @@ class MeditationAlarm extends ChangeNotifier {
   }
 
   /// False when the phone does not let the app ring at the exact minute
-  /// (Settings > Apps > Aara > Alarms & reminders). Alarms then come late.
+  /// (Settings > Apps > Sanjeevi > Alarms & reminders). Alarms then come late.
   Future<bool> exactAllowed() async {
     await _init();
     return await _android?.canScheduleExactNotifications() ?? true;
@@ -557,13 +836,16 @@ class MeditationAlarm extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Puts the daily meditation alarm on the phone again (when it is on).
+  /// Puts the daily meditation alarms that are on onto the phone again.
   Future<void> _scheduleMeditation() async {
     try {
       final allowed = await _android?.areNotificationsEnabled() ?? true;
       if (!allowed) return;
       final exact = await _android?.canScheduleExactNotifications() ?? false;
-      await _schedule(exact);
+      if (enabled) await _schedule(exact);
+      for (final alarm in extra) {
+        if (alarm.on) await _scheduleExtra(alarm, exact);
+      }
     } catch (e, st) {
       appErrorLog.add('Alarm', e, st);
     }
@@ -595,23 +877,22 @@ class MeditationAlarm extends ChangeNotifier {
     return true;
   }
 
-  AndroidNotificationSound? _alarmSound() => switch (soundKind) {
-    'app' => RawResourceAndroidNotificationSound(soundValue),
-    'file' => UriAndroidNotificationSound(soundValue),
+  AndroidNotificationSound? _alarmSound(AlarmSound s) => switch (s.kind) {
+    'app' => RawResourceAndroidNotificationSound(s.value),
+    'file' => UriAndroidNotificationSound(s.value),
     _ => null, // the phone's default
   };
 
-  /// Opens the phone's file picker to choose a song for the alarm. Returns
-  /// true when a sound was chosen.
-  Future<bool> pickSongFromPhone() async {
+  /// Opens the phone's file picker to choose a song for an alarm. Null when
+  /// nothing was chosen.
+  Future<AlarmSound?> pickSong() async {
     try {
       final r = await _picker.invokeMapMethod<String, String>('pick');
-      if (r == null) return false; // cancelled
-      await setSound('file', r['uri']!, r['name'] ?? 'My song');
-      return true;
+      if (r == null) return null; // cancelled
+      return (kind: 'file', value: r['uri']!, name: r['name'] ?? 'My song');
     } on PlatformException catch (e, st) {
       appErrorLog.add('Alarm', e, st);
-      return false;
+      return null;
     }
   }
 
@@ -623,7 +904,10 @@ class MeditationAlarm extends ChangeNotifier {
     soundKind = kind;
     soundValue = value;
     soundName = name;
-    if (old != _channelId) {
+    final stillUsed = extra.any(
+      (a) => a.sound != null && _channelFor(a.sound!) == old,
+    );
+    if (old != _channelId && !stillUsed) {
       try {
         await _android?.deleteNotificationChannel(channelId: old);
       } catch (_) {
@@ -636,7 +920,7 @@ class MeditationAlarm extends ChangeNotifier {
       await p.setString('alarmSoundValue', value);
       await p.setString('alarmSoundName', name);
     }
-    if (enabled) await _scheduleMeditation();
+    await _scheduleMeditation();
     notifyListeners();
   }
 
@@ -646,6 +930,7 @@ class MeditationAlarm extends ChangeNotifier {
     String channelId,
     String channelName, {
     bool alarm = false,
+    AlarmSound? sound,
   }) => NotificationDetails(
     android: AndroidNotificationDetails(
       channelId,
@@ -656,13 +941,23 @@ class MeditationAlarm extends ChangeNotifier {
       category: AndroidNotificationCategory.alarm,
       playSound: true,
       enableVibration: true,
-      sound: alarm ? _alarmSound() : null,
+      sound: alarm ? _alarmSound(sound ?? mainSound) : null,
       audioAttributesUsage: alarm
           ? AudioAttributesUsage.alarm
           : AudioAttributesUsage.notification,
       // FLAG_INSISTENT (4): the sound repeats until the notification is seen.
       additionalFlags: alarm ? Int32List.fromList(<int>[4]) : null,
-      timeoutAfter: alarm ? 60000 : null,
+      timeoutAfter: alarm ? 300000 : null,
+      actions: alarm
+          ? const [
+              AndroidNotificationAction('stop', 'Stop'),
+              AndroidNotificationAction(
+                'snooze',
+                'Snooze 10 min',
+                showsUserInterface: true,
+              ),
+            ]
+          : null,
       visibility: NotificationVisibility.public,
     ),
   );
@@ -687,6 +982,8 @@ class MeditationAlarm extends ChangeNotifier {
     required String channelName,
     required bool exact,
     int? weekday,
+    String? payload,
+    AlarmSound? sound,
   }) async {
     final now = tz.TZDateTime.now(tz.local);
     var when = tz.TZDateTime(
@@ -706,16 +1003,19 @@ class MeditationAlarm extends ChangeNotifier {
       id: id,
       title: title,
       body: body,
-      payload: channelId == _channelId
-          ? _payload
-          : channelId == 'daily_class'
-          ? _classPayload
-          : null,
+      payload:
+          payload ??
+          (channelId == _channelId
+              ? _payload
+              : channelId == 'daily_class'
+              ? _classPayload
+              : null),
       scheduledDate: when,
       notificationDetails: _details(
         channelId,
         channelName,
-        alarm: channelId == _channelId,
+        alarm: channelId.startsWith(_channelPrefix),
+        sound: sound,
       ),
       androidScheduleMode: exact
           ? AndroidScheduleMode.alarmClock

@@ -176,7 +176,7 @@ class _SessionCountdownScreenState extends State<SessionCountdownScreen> {
                 onPressed: _canJoin ? _join : null,
                 style: FilledButton.styleFrom(
                   backgroundColor: AppColors.mint,
-                  foregroundColor: AppColors.greenDark,
+                  foregroundColor: AppColors.accentDark,
                   // Still readable on the dark card before the class opens.
                   disabledBackgroundColor: Colors.white24,
                   disabledForegroundColor: Colors.white,

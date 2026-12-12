@@ -14,6 +14,7 @@ import '../services/session_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/plain_app_bar.dart';
 import '../widgets/ui.dart';
+import 'recordings_screen.dart';
 import 'session_countdown_screen.dart';
 
 /// Upcoming shows the daily sessions (morning and evening) with their next
@@ -99,6 +100,22 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(14, 0, 14, 90),
               children: [
+                if (!_upcoming) ...[
+                  SoftCard(
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const RecordingsScreen()),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(LucideIcons.circlePlay, color: AppColors.accent),
+                        const SizedBox(width: 12),
+                        const Expanded(child: Text('Class Recordings')),
+                        Icon(LucideIcons.chevronRight, color: AppColors.muted),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (_upcoming)
                   for (final (slot, start) in upcoming) ...[
                     _card(
@@ -164,7 +181,7 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(27),
         boxShadow: AppColors.softShadow,
       ),
@@ -185,7 +202,7 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(26),
         boxShadow: AppColors.softShadow,
       ),
@@ -201,10 +218,10 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
             ),
             child: photo != null
                 ? Image.asset(photo, fit: BoxFit.cover, cacheWidth: 400)
-                : const Icon(
+                : Icon(
                     LucideIcons.video,
                     size: 28,
-                    color: AppColors.green,
+                    color: AppColors.accent,
                   ),
           ),
           const SizedBox(width: 14),
@@ -214,10 +231,10 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
               children: [
                 Row(
                   children: [
-                    const StatusChip('FREE', color: AppColors.free),
+                    StatusChip('FREE', color: AppColors.free),
                     if (live) ...[
                       const SizedBox(width: 6),
-                      const StatusChip('LIVE NOW', color: AppColors.live),
+                      StatusChip('LIVE NOW', color: AppColors.live),
                     ],
                   ],
                 ),
@@ -226,7 +243,7 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppColors.text,
@@ -237,9 +254,9 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
                   when,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 13, color: AppColors.muted),
+                  style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
-                const Text(
+                Text(
                   'Zoom Meeting',
                   style: TextStyle(fontSize: 13, color: AppColors.muted),
                 ),
@@ -253,7 +270,7 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
               child: Container(
                 width: 48,
                 height: 48,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   gradient: AppColors.buttonGradient,
                   shape: BoxShape.circle,
                 ),
@@ -359,7 +376,7 @@ class _AddSessionSheetState extends State<_AddSessionSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Add a live session',
               style: TextStyle(
                 fontFamily: AppFonts.heading,
@@ -405,9 +422,9 @@ class _AddSessionSheetState extends State<_AddSessionSheet> {
               decoration: InputDecoration(labelText: tr('Minutes')),
             ),
             const SizedBox(height: 12),
-            const Row(
+            Row(
               children: [
-                Icon(LucideIcons.video, size: 18, color: AppColors.green),
+                Icon(LucideIcons.video, size: 18, color: AppColors.accent),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(

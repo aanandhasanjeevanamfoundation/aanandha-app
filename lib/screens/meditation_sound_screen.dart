@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart' as m show Text;
 import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -7,9 +8,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../widgets/app_text.dart';
 
 import '../services/audio_service.dart';
+import '../services/language_service.dart';
 import '../services/meditation_alarm_service.dart';
 import '../services/rewards_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/plain_app_bar.dart';
 import '../widgets/sound_card.dart';
 import '../widgets/ui.dart';
 
@@ -22,7 +25,7 @@ class MeditationSoundScreen extends StatelessWidget {
       // No app bar: the page starts with its own header (back button,
       // greeting and today's numbers).
       body: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.dark,
+        value: AppColors.overlay,
         child: SafeArea(
           child: ListenableBuilder(
             listenable: appAudio,
@@ -43,19 +46,16 @@ class MeditationSoundScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
+                      Text(
                         'Volume',
                         style: TextStyle(
                           fontFamily: AppFonts.heading,
-                          color: AppColors.green,
+                          color: AppColors.accent,
                         ),
                       ),
                       Row(
                         children: [
-                          const Icon(
-                            LucideIcons.volume1,
-                            color: AppColors.muted,
-                          ),
+                          Icon(LucideIcons.volume1, color: AppColors.muted),
                           Expanded(
                             child: Slider(
                               value: appAudio.volume,
@@ -63,10 +63,7 @@ class MeditationSoundScreen extends StatelessWidget {
                               onChanged: appAudio.setVolume,
                             ),
                           ),
-                          const Icon(
-                            LucideIcons.volume2,
-                            color: AppColors.muted,
-                          ),
+                          Icon(LucideIcons.volume2, color: AppColors.muted),
                         ],
                       ),
                     ],
@@ -78,7 +75,7 @@ class MeditationSoundScreen extends StatelessWidget {
                     onPressed: appAudio.stop,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(50),
-                      foregroundColor: AppColors.greenDark,
+                      foregroundColor: AppColors.accentDark,
                     ),
                     icon: const Icon(LucideIcons.square),
                     label: const Text('Stop'),
@@ -116,7 +113,7 @@ class _Header extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card,
               borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
@@ -124,11 +121,11 @@ class _Header extends StatelessWidget {
                 Container(
                   width: 38,
                   height: 38,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.mint,
                   ),
-                  child: Icon(icon, size: 18, color: AppColors.greenDark),
+                  child: Icon(icon, size: 18, color: AppColors.accentDark),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -140,12 +137,12 @@ class _Header extends StatelessWidget {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           value,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: AppFonts.heading,
                             fontSize: 19,
                             height: 1.1,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.greenDark,
+                            color: AppColors.accentDark,
                           ),
                         ),
                       ),
@@ -153,10 +150,7 @@ class _Header extends StatelessWidget {
                         label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.muted,
-                        ),
+                        style: TextStyle(fontSize: 12, color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -172,18 +166,18 @@ class _Header extends StatelessWidget {
             Row(
               children: [
                 Material(
-                  color: Colors.white,
+                  color: AppColors.card,
                   shape: const CircleBorder(),
                   child: InkWell(
                     customBorder: const CircleBorder(),
                     onTap: () => Navigator.of(context).maybePop(),
-                    child: const SizedBox(
+                    child: SizedBox(
                       width: 44,
                       height: 44,
                       child: Icon(
                         LucideIcons.arrowLeft,
                         size: 20,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ),
                   ),
@@ -191,11 +185,11 @@ class _Header extends StatelessWidget {
                 const SizedBox(width: 14),
                 Text(
                   _greeting.toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 1.6,
-                    color: AppColors.green,
+                    color: AppColors.accent,
                   ),
                 ),
               ],
@@ -203,12 +197,12 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 18),
             Text(
               done ? 'Well done today' : 'Take a quiet\nmoment',
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: AppFonts.heading,
                 fontSize: 32,
                 height: 1.15,
                 fontWeight: FontWeight.w700,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
             const SizedBox(height: 16),
@@ -230,10 +224,295 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Daily meditation alarm: the time, a switch, the sound, a test and a tip.
+/// The alarm page (the alarm button of the Calendar): the list of alarms and a
+/// "+" button, like the clock of the phone.
+Future<void> showMeditationAlarm(BuildContext context) => Navigator.of(
+  context,
+  rootNavigator: true,
+).push(MaterialPageRoute<void>(builder: (_) => const _AlarmPage()));
+
+class _AlarmPage extends StatelessWidget {
+  const _AlarmPage();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: plainAppBar('Alarm'),
+      floatingActionButton: FloatingActionButton(
+        tooltip: tr('Add alarm'),
+        backgroundColor: AppColors.greenDark,
+        foregroundColor: Colors.white,
+        onPressed: () => _newAlarm(context),
+        child: const Icon(LucideIcons.plus),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(14, 8, 14, 90),
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: const _AlarmCard(inPage: true),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The sounds an alarm can ring with: app sounds, the phone sound, or any song
+/// from the phone. [onPick] is given the one that was tapped.
+Future<void> _chooseAlarmSound(
+  BuildContext context,
+  AlarmSound current,
+  Future<void> Function(AlarmSound) onPick,
+) async {
+  var chosen = current;
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    builder: (sheet) => StatefulBuilder(
+      builder: (_, setSheet) {
+        Future<void> pick(AlarmSound sound) async {
+          await onPick(sound);
+          if (sheet.mounted) setSheet(() => chosen = sound);
+        }
+
+        Widget option(bool selected, String title, VoidCallback onTap) =>
+            ListTile(
+              leading: Icon(
+                selected ? LucideIcons.circleDot : LucideIcons.circle,
+                color: AppColors.accent,
+              ),
+              title: Text(title),
+              onTap: onTap,
+            );
+
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final e in MeditationAlarm.appSounds.entries)
+                option(
+                  chosen.kind == 'app' && chosen.value == e.value,
+                  e.key,
+                  () => pick((kind: 'app', value: e.value, name: e.key)),
+                ),
+              option(
+                chosen.kind == 'phone',
+                'Phone default',
+                () => pick((
+                  kind: 'phone',
+                  value: 'phone',
+                  name: 'Phone default',
+                )),
+              ),
+              option(
+                chosen.kind == 'file',
+                chosen.kind == 'file' ? chosen.name : 'My song',
+                () async {
+                  final song = await appAlarm.pickSong();
+                  if (!sheet.mounted) return;
+                  if (song == null) return showSnack(sheet, 'No song chosen');
+                  await pick(song);
+                },
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// "+": first the time, then the days and the name.
+Future<void> _newAlarm(BuildContext context) async {
+  final picked = await showTimePicker(
+    context: context,
+    initialTime: TimeOfDay.now(),
+    helpText: 'Alarm time',
+  );
+  if (picked == null || !context.mounted) return;
+  await _editAlarm(context, picked);
+}
+
+/// The days, the name and the music of a new alarm at [time], or of [alarm].
+Future<void> _editAlarm(
+  BuildContext context,
+  TimeOfDay time, [
+  ExtraAlarm? alarm,
+]) async {
+  final done = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    builder: (_) => _AlarmEditor(time: time, alarm: alarm),
+  );
+  if (done != null && context.mounted) showSnack(context, done);
+}
+
+class _AlarmEditor extends StatefulWidget {
+  const _AlarmEditor({required this.time, this.alarm});
+
+  final TimeOfDay time;
+  final ExtraAlarm? alarm;
+
+  @override
+  State<_AlarmEditor> createState() => _AlarmEditorState();
+}
+
+class _AlarmEditorState extends State<_AlarmEditor> {
+  late TimeOfDay _time = widget.time;
+  late final Set<int> _days = {...widget.alarm?.days ?? ExtraAlarm.allDays};
+  late final _name = TextEditingController(text: widget.alarm?.name ?? '');
+  late AlarmSound _sound = widget.alarm?.sound ?? appAlarm.mainSound;
+  String? _problem;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _changeTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _time,
+      helpText: 'Alarm time',
+    );
+    if (picked != null && mounted) setState(() => _time = picked);
+  }
+
+  Future<void> _save() async {
+    final alarm = widget.alarm;
+    final problem = alarm == null
+        ? await appAlarm.addExtra(
+            _time,
+            days: _days,
+            name: _name.text,
+            sound: _sound,
+          )
+        : await appAlarm.changeExtra(
+            alarm,
+            _time,
+            days: _days,
+            name: _name.text,
+            sound: _sound,
+          );
+    if (!mounted) return;
+    // A snack bar would be hidden behind this sheet, so a problem shows in it.
+    if (problem != null) return setState(() => _problem = problem);
+    Navigator.pop(context, 'Alarm set for ${MeditationAlarm.label(_time)}');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final alarm = widget.alarm;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        20,
+        0,
+        20,
+        16 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: TextButton(
+                onPressed: _changeTime,
+                child: Text(
+                  MeditationAlarm.label(_time),
+                  style: TextStyle(
+                    fontFamily: AppFonts.heading,
+                    fontSize: 40,
+                    color: AppColors.accentDark,
+                  ),
+                ),
+              ),
+            ),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 6,
+              children: [
+                for (final (i, day) in const [
+                  'Mon',
+                  'Tue',
+                  'Wed',
+                  'Thu',
+                  'Fri',
+                  'Sat',
+                  'Sun',
+                ].indexed)
+                  FilterChip(
+                    label: Text(day),
+                    selected: _days.contains(i + 1),
+                    onSelected: (on) => setState(
+                      () => on ? _days.add(i + 1) : _days.remove(i + 1),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _name,
+              maxLength: 30,
+              decoration: InputDecoration(labelText: tr('Alarm name')),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(LucideIcons.music, color: AppColors.accent),
+              title: const Text('Music'),
+              subtitle: Text(
+                _sound.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Icon(LucideIcons.chevronRight),
+              onTap: () => _chooseAlarmSound(context, _sound, (s) async {
+                if (mounted) setState(() => _sound = s);
+              }),
+            ),
+            if (_problem != null)
+              Text(
+                _problem!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.live),
+              ),
+            Row(
+              children: [
+                if (alarm != null)
+                  TextButton.icon(
+                    onPressed: () {
+                      appAlarm.removeExtra(alarm);
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(LucideIcons.trash2, size: 18),
+                    label: const Text('Delete'),
+                  ),
+                const Spacer(),
+                FilledButton(onPressed: _save, child: const Text('Save')),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Daily meditation alarms: the times with their switches, then the sound
+/// (the same for all of them), a test and a tip.
 /// It sits at the bottom of the meditation card.
 class _AlarmCard extends StatelessWidget {
-  const _AlarmCard();
+  const _AlarmCard({this.inPage = false});
+
+  /// On the alarm page the "+" button of the page adds alarms.
+  final bool inPage;
 
   Future<void> _pickTime(BuildContext context) async {
     final picked = await showTimePicker(
@@ -265,6 +544,61 @@ class _AlarmCard extends StatelessWidget {
     await _pickTime(context);
   }
 
+  /// "Every day", or the weekdays the alarm rings on.
+  static String _when(ExtraAlarm alarm) {
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final days = alarm.everyDay
+        ? tr('Every day')
+        : [for (final d in alarm.days.toList()..sort()) tr(names[d - 1])]
+              .join(', ');
+    final text = alarm.name.isEmpty ? days : '${alarm.name} · $days';
+    return '$text · ${tr((alarm.sound ?? appAlarm.mainSound).name)}';
+  }
+
+  Widget _extraRow(BuildContext context, ExtraAlarm alarm) => Row(
+    children: [
+      Expanded(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => _editAlarm(context, alarm.time, alarm),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  MeditationAlarm.label(alarm.time),
+                  style: TextStyle(
+                    fontFamily: AppFonts.heading,
+                    fontSize: 24,
+                    color: alarm.on ? AppColors.accentDark : AppColors.muted,
+                  ),
+                ),
+                m.Text(
+                  _when(alarm),
+                  style: TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      IconButton(
+        tooltip: tr('Delete alarm'),
+        onPressed: () => appAlarm.removeExtra(alarm),
+        icon: Icon(LucideIcons.trash2, size: 19, color: AppColors.muted),
+      ),
+      Switch(
+        value: alarm.on,
+        onChanged: (v) async {
+          if (!v) return appAlarm.stopExtra(alarm);
+          final problem = await appAlarm.changeExtra(alarm, alarm.time);
+          if (problem != null && context.mounted) showSnack(context, problem);
+        },
+      ),
+    ],
+  );
+
   Future<void> _test(BuildContext context) async {
     final ok = await appAlarm.testAlarm();
     if (!context.mounted) return;
@@ -276,7 +610,7 @@ class _AlarmCard extends StatelessWidget {
     showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        icon: const Icon(LucideIcons.info, color: AppColors.green),
+        icon: Icon(LucideIcons.info, color: AppColors.accent),
         content: const Text(
           'No ring when the app is closed? Open phone Settings, find this '
           'app, turn on Auto-start and set Battery to No restrictions.',
@@ -292,57 +626,6 @@ class _AlarmCard extends StatelessWidget {
     );
   }
 
-  /// Choose the alarm sound: app sounds, the phone sound, or any song.
-  Future<void> _chooseSound(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (sheet) => ListenableBuilder(
-        listenable: appAlarm,
-        builder: (_, _) {
-          Widget option(bool selected, String title, VoidCallback onTap) =>
-              ListTile(
-                leading: Icon(
-                  selected ? LucideIcons.circleDot : LucideIcons.circle,
-                  color: AppColors.green,
-                ),
-                title: Text(title),
-                onTap: onTap,
-              );
-          return SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final e in MeditationAlarm.appSounds.entries)
-                  option(
-                    appAlarm.soundKind == 'app' &&
-                        appAlarm.soundValue == e.value,
-                    e.key,
-                    () => appAlarm.setSound('app', e.value, e.key),
-                  ),
-                option(
-                  appAlarm.soundKind == 'phone',
-                  'Phone default',
-                  () => appAlarm.setSound('phone', 'phone', 'Phone default'),
-                ),
-                option(
-                  appAlarm.soundKind == 'file',
-                  appAlarm.soundKind == 'file' ? appAlarm.soundName : 'My song',
-                  () async {
-                    final ok = await appAlarm.pickSongFromPhone();
-                    if (!sheet.mounted) return;
-                    if (!ok) showSnack(sheet, 'No song chosen');
-                  },
-                ),
-                const SizedBox(height: 8),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
@@ -352,7 +635,7 @@ class _AlarmCard extends StatelessWidget {
 
         Widget roundTool(IconData icon, String tip, VoidCallback onTap) =>
             Material(
-              color: Colors.white,
+              color: AppColors.card,
               shape: const CircleBorder(),
               child: InkWell(
                 customBorder: const CircleBorder(),
@@ -362,7 +645,7 @@ class _AlarmCard extends StatelessWidget {
                   child: SizedBox(
                     width: 44,
                     height: 44,
-                    child: Icon(icon, size: 20, color: AppColors.greenDark),
+                    child: Icon(icon, size: 20, color: AppColors.accentDark),
                   ),
                 ),
               ),
@@ -386,12 +669,12 @@ class _AlarmCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Row(
+                            Row(
                               children: [
                                 Icon(
                                   LucideIcons.alarmClock,
                                   size: 14,
-                                  color: AppColors.green,
+                                  color: AppColors.accent,
                                 ),
                                 SizedBox(width: 6),
                                 Text(
@@ -400,7 +683,7 @@ class _AlarmCard extends StatelessWidget {
                                     fontSize: 11.5,
                                     fontWeight: FontWeight.w800,
                                     letterSpacing: 1.4,
-                                    color: AppColors.green,
+                                    color: AppColors.accent,
                                   ),
                                 ),
                               ],
@@ -415,7 +698,7 @@ class _AlarmCard extends StatelessWidget {
                                   fontSize: on ? 30 : 20,
                                   height: 1.15,
                                   color: on
-                                      ? AppColors.greenDark
+                                      ? AppColors.accentDark
                                       : AppColors.muted,
                                 ),
                               ),
@@ -428,6 +711,16 @@ class _AlarmCard extends StatelessWidget {
                   Switch(value: on, onChanged: (v) => _toggle(context, v)),
                 ],
               ),
+              for (final alarm in appAlarm.extra) _extraRow(context, alarm),
+              if (!inPage)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _newAlarm(context),
+                    icon: const Icon(LucideIcons.plus, size: 18),
+                    label: const Text('Add alarm'),
+                  ),
+                ),
               const SizedBox(height: 8),
               Padding(
                 padding: const EdgeInsets.only(right: 6),
@@ -436,20 +729,24 @@ class _AlarmCard extends StatelessWidget {
                     Expanded(
                       child: InkWell(
                         borderRadius: BorderRadius.circular(22),
-                        onTap: () => _chooseSound(context),
+                        onTap: () => _chooseAlarmSound(
+                          context,
+                          appAlarm.mainSound,
+                          (s) => appAlarm.setSound(s.kind, s.value, s.name),
+                        ),
                         child: Container(
                           height: 44,
                           padding: const EdgeInsets.symmetric(horizontal: 14),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: AppColors.card,
                             borderRadius: BorderRadius.circular(22),
                           ),
                           child: Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 LucideIcons.music,
                                 size: 17,
-                                color: AppColors.greenDark,
+                                color: AppColors.accentDark,
                               ),
                               const SizedBox(width: 8),
                               Expanded(
@@ -457,14 +754,14 @@ class _AlarmCard extends StatelessWidget {
                                   appAlarm.soundName,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.text,
                                   ),
                                 ),
                               ),
-                              const Icon(
+                              Icon(
                                 LucideIcons.chevronDown,
                                 size: 16,
                                 color: AppColors.muted,
@@ -653,7 +950,7 @@ class _SessionCardState extends State<_SessionCard>
                     fontFamily: AppFonts.heading,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: selected ? Colors.white : AppColors.greenDark,
+                    color: selected ? Colors.white : AppColors.accentDark,
                   ),
                 ),
               ),
@@ -667,7 +964,7 @@ class _SessionCardState extends State<_SessionCard>
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14.5,
                       fontWeight: FontWeight.w700,
                       color: AppColors.text,
@@ -677,10 +974,7 @@ class _SessionCardState extends State<_SessionCard>
                     line,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: AppColors.muted,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -691,14 +985,14 @@ class _SessionCardState extends State<_SessionCard>
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: selected ? AppColors.greenDark : AppColors.muted,
+                color: selected ? AppColors.accentDark : AppColors.muted,
               ),
             ),
             const SizedBox(width: 8),
             Icon(
               selected ? LucideIcons.circleCheck : LucideIcons.circle,
               size: 22,
-              color: selected ? AppColors.greenDark : AppColors.border,
+              color: selected ? AppColors.accentDark : AppColors.border,
             ),
           ],
         ),
@@ -759,7 +1053,7 @@ class _SessionCardState extends State<_SessionCard>
     // ---- Top row: the title and the coin pill ------------------------------
     final top = Row(
       children: [
-        const Expanded(
+        Expanded(
           child: Text(
             'Daily Meditation',
             maxLines: 1,
@@ -768,7 +1062,7 @@ class _SessionCardState extends State<_SessionCard>
               fontFamily: AppFonts.heading,
               fontSize: 19,
               fontWeight: FontWeight.w700,
-              color: AppColors.greenDark,
+              color: AppColors.accentDark,
             ),
           ),
         ),
@@ -785,7 +1079,7 @@ class _SessionCardState extends State<_SessionCard>
               Icon(
                 done ? LucideIcons.check : LucideIcons.coins,
                 size: 14,
-                color: done ? Colors.white : AppColors.greenDark,
+                color: done ? Colors.white : AppColors.accentDark,
               ),
               const SizedBox(width: 6),
               Text(
@@ -793,7 +1087,7 @@ class _SessionCardState extends State<_SessionCard>
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w800,
-                  color: done ? Colors.white : AppColors.greenDark,
+                  color: done ? Colors.white : AppColors.accentDark,
                 ),
               ),
             ],
@@ -834,7 +1128,7 @@ class _SessionCardState extends State<_SessionCard>
                         Container(
                           width: box * 0.56,
                           height: box * 0.56,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: AppColors.greenDark,
                           ),
@@ -881,7 +1175,7 @@ class _SessionCardState extends State<_SessionCard>
                 value: progress,
                 minHeight: 6,
                 backgroundColor: AppColors.mint,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
             const SizedBox(height: 20),
@@ -889,7 +1183,7 @@ class _SessionCardState extends State<_SessionCard>
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(52),
                 backgroundColor: AppColors.mint,
-                foregroundColor: AppColors.green,
+                foregroundColor: AppColors.accent,
                 shape: const StadiumBorder(),
               ),
               onPressed: () => _finish(completed: false),
@@ -968,7 +1262,7 @@ class _SessionCardState extends State<_SessionCard>
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(28),
       ),
       clipBehavior: Clip.antiAlias,

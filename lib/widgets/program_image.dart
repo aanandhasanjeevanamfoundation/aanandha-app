@@ -60,7 +60,7 @@ class ProgramImage extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   if (asset != null)
-                    const DecoratedBox(
+                    DecoratedBox(
                       decoration: BoxDecoration(
                         gradient: AppColors.heroGradient,
                       ),

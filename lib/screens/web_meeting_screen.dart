@@ -210,7 +210,7 @@ class _WebMeetingScreenState extends State<WebMeetingScreen> {
   Widget build(BuildContext context) {
     // The app's own light top strip; the buttons never cover Zoom's.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark.copyWith(
+      value: AppColors.overlay.copyWith(
         statusBarColor: AppColors.cream,
       ),
       child: Scaffold(
@@ -224,11 +224,11 @@ class _WebMeetingScreenState extends State<WebMeetingScreen> {
                   children: [
                     WebViewWidget(controller: _web),
                     if (_loading)
-                      const ColoredBox(
+                      ColoredBox(
                         color: AppColors.cream,
                         child: Center(
                           child: CircularProgressIndicator(
-                            color: AppColors.green,
+                            color: AppColors.accent,
                           ),
                         ),
                       ),
@@ -254,14 +254,14 @@ class _WebMeetingScreenState extends State<WebMeetingScreen> {
             color: AppColors.greenDark,
             icon: const Icon(Icons.arrow_back),
           ),
-          const Expanded(
+          Expanded(
             child: Text(
               'Live Class',
               style: TextStyle(
                 fontFamily: AppFonts.heading,
                 fontSize: 20,
                 fontWeight: FontWeight.w700,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
           ),

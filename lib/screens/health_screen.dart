@@ -13,6 +13,7 @@ import '../services/step_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_text.dart';
 import '../widgets/health_art.dart';
+import '../widgets/milestones_button.dart';
 import 'health_activity_screen.dart';
 import 'health_food_screen.dart';
 import 'health_water_screen.dart';
@@ -165,7 +166,7 @@ class _HealthScreenState extends State<HealthScreen>
   @override
   Widget build(BuildContext context) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: AppColors.overlay,
       child: Scaffold(
         backgroundColor: AppColors.cream,
         body: ListenableBuilder(
@@ -197,29 +198,36 @@ class _HealthScreenState extends State<HealthScreen>
   /// The page title with today's date, on the cream page.
   Widget _header() {
     final now = DateTime.now();
-    return Column(
+    final title = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           '${weeklyMenu[now.weekday - 1].day}, ${now.day} '
                   '${_months[now.month - 1]}'
               .toUpperCase(),
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
             letterSpacing: 1.4,
             fontWeight: FontWeight.w700,
-            color: AppColors.greenDark,
+            color: AppColors.accentDark,
           ),
         ),
         const SizedBox(height: 2),
-        const Text(
+        Text(
           'My Daily Health',
           style: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: 26,
-            color: AppColors.greenDark,
+            color: AppColors.accentDark,
           ),
         ),
+      ],
+    );
+    return Row(
+      children: [
+        Expanded(child: title),
+        const SizedBox(width: 10),
+        const MilestonesButton(),
       ],
     );
   }
@@ -233,7 +241,7 @@ class _HealthScreenState extends State<HealthScreen>
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(32),
         boxShadow: AppColors.softShadow,
       ),
@@ -262,14 +270,14 @@ class _HealthScreenState extends State<HealthScreen>
                       children: [
                         Text(
                           '${(overall * 100).round()}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 48,
                             height: 1.1,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.greenDark,
+                            color: AppColors.accentDark,
                           ),
                         ),
-                        const Text(
+                        Text(
                           'of today',
                           style: TextStyle(
                             fontSize: 13,
@@ -294,10 +302,10 @@ class _HealthScreenState extends State<HealthScreen>
               done == parts.length
                   ? 'All done. Well done!'
                   : '$done of ${parts.length} parts completed',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
           ),
@@ -311,16 +319,16 @@ class _HealthScreenState extends State<HealthScreen>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
+        Text(
           'Today\'s routine',
           style: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: 19,
             fontWeight: FontWeight.w700,
-            color: AppColors.greenDark,
+            color: AppColors.accentDark,
           ),
         ),
-        const Text(
+        Text(
           'Tap a tile to update it',
           style: TextStyle(fontSize: 13.5, color: AppColors.muted),
         ),
@@ -351,7 +359,7 @@ class _HealthScreenState extends State<HealthScreen>
         const SizedBox(height: 20),
         _tip(),
         const SizedBox(height: 18),
-        const Text(
+        Text(
           'These are general wellbeing tips, not medical advice. '
           'Please consult a doctor for any health condition.',
           textAlign: TextAlign.center,
@@ -393,13 +401,13 @@ class _HealthScreenState extends State<HealthScreen>
             children: [
               Row(
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 21,
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.card,
                     child: Icon(
                       LucideIcons.music,
                       size: 22,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -407,19 +415,19 @@ class _HealthScreenState extends State<HealthScreen>
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Relax music',
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: AppColors.greenDark,
+                            color: AppColors.accentDark,
                           ),
                         ),
                         Text(
                           now != null
                               ? 'Playing: ${now.title}'
                               : 'Calm sounds for a healthy mind',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13,
                             color: AppColors.text,
                           ),
@@ -430,9 +438,9 @@ class _HealthScreenState extends State<HealthScreen>
                   if (now != null)
                     IconButton(
                       onPressed: appAudio.pause,
-                      icon: const Icon(
+                      icon: Icon(
                         LucideIcons.pause,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ),
                 ],
@@ -456,7 +464,7 @@ class _HealthScreenState extends State<HealthScreen>
   Widget _musicChip(SoundTrack track) {
     final on = appAudio.playing && appAudio.isCurrent(track);
     return Material(
-      color: on ? AppColors.greenDark : Colors.white,
+      color: on ? AppColors.greenDark : AppColors.card,
       borderRadius: BorderRadius.circular(18),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -468,7 +476,7 @@ class _HealthScreenState extends State<HealthScreen>
               Icon(
                 on ? LucideIcons.pause : LucideIcons.play,
                 size: 20,
-                color: on ? Colors.white : AppColors.greenDark,
+                color: on ? Colors.white : AppColors.accentDark,
               ),
               const SizedBox(height: 4),
               Text(
@@ -478,7 +486,7 @@ class _HealthScreenState extends State<HealthScreen>
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: on ? Colors.white : AppColors.greenDark,
+                  color: on ? Colors.white : AppColors.accentDark,
                 ),
               ),
             ],
@@ -511,7 +519,7 @@ class _HealthScreenState extends State<HealthScreen>
                 children: [
                   CircleAvatar(
                     radius: 21,
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.card,
                     child: Icon(part.icon, size: 22, color: part.color),
                   ),
                   const Spacer(),
@@ -535,7 +543,7 @@ class _HealthScreenState extends State<HealthScreen>
               ),
               Text(
                 part.status,
-                style: const TextStyle(fontSize: 13, color: AppColors.text),
+                style: TextStyle(fontSize: 13, color: AppColors.text),
               ),
               const Spacer(),
               const SizedBox(height: 12),
@@ -545,7 +553,7 @@ class _HealthScreenState extends State<HealthScreen>
                   value: part.progress,
                   minHeight: 7,
                   color: part.light,
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppColors.card,
                 ),
               ),
             ],
@@ -560,7 +568,7 @@ class _HealthScreenState extends State<HealthScreen>
     final tip = tipOfTheDay();
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         borderRadius: BorderRadius.circular(28),
         boxShadow: AppColors.softShadow,
       ),
@@ -574,7 +582,7 @@ class _HealthScreenState extends State<HealthScreen>
             child: Icon(
               tip.icon,
               size: 110,
-              color: AppColors.green.withValues(alpha: 0.08),
+              color: AppColors.accent.withValues(alpha: 0.08),
             ),
           ),
           Padding(
@@ -584,27 +592,27 @@ class _HealthScreenState extends State<HealthScreen>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Today\'s health tip',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.greenLight,
+                      color: AppColors.accentLight,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     tip.title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     tip.text,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       height: 1.4,
                       color: AppColors.muted,

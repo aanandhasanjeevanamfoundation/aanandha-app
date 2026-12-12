@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../theme/app_theme.dart';
+
 enum TextSize {
   small('Small', 0.9),
   normal('Normal', 1.0),
@@ -20,6 +22,18 @@ class AppSettings extends ChangeNotifier {
   bool emailUpdates = false;
   TextSize textSize = TextSize.normal;
 
+  /// Dark mode and colour theme, applied to [AppColors].
+  bool get darkMode => AppColors.dark;
+  ThemeColor get themeColor => AppColors.color;
+
+  void setDarkMode(bool v) => _setBool('darkMode', v, () => AppColors.dark = v);
+
+  void setThemeColor(ThemeColor c) {
+    AppColors.color = c;
+    _prefs?.setString('themeColor', c.name);
+    notifyListeners();
+  }
+
   SharedPreferences? _prefs;
 
   Future<void> load() async {
@@ -34,6 +48,14 @@ class AppSettings extends ChangeNotifier {
       textSize = TextSize.values.firstWhere(
         (s) => s.name == size,
         orElse: () => TextSize.normal,
+      );
+      AppColors.dark = prefs.getBool('darkMode') ?? false;
+      var theme = prefs.getString('themeColor');
+      // The short-lived black theme went back to blue.
+      if (theme == 'black') theme = ThemeColor.blue.name;
+      AppColors.color = ThemeColor.values.firstWhere(
+        (c) => c.name == theme,
+        orElse: () => ThemeColor.green,
       );
       notifyListeners();
     } catch (_) {
@@ -57,6 +79,8 @@ class AppSettings extends ChangeNotifier {
     eventReminders = true;
     emailUpdates = false;
     textSize = TextSize.normal;
+    AppColors.dark = false;
+    AppColors.color = ThemeColor.green;
     rating = null;
     notifyListeners();
   }

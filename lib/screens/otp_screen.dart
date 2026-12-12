@@ -125,14 +125,14 @@ class _OtpScreenState extends State<OtpScreen> {
                   child: Container(
                     width: 46,
                     height: 46,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
+                    decoration: BoxDecoration(
+                      color: AppColors.card,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(
+                    child: Icon(
                       LucideIcons.arrowLeft,
                       size: 22,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ),
                 ),
@@ -174,7 +174,7 @@ class _OtpScreenState extends State<OtpScreen> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Verify your number',
           style: TextStyle(
             color: AppColors.text,
@@ -186,7 +186,7 @@ class _OtpScreenState extends State<OtpScreen> {
         const SizedBox(height: 6),
         Text(
           'Enter the code sent to +91 ${widget.phone}',
-          style: const TextStyle(color: AppColors.muted),
+          style: TextStyle(color: AppColors.muted),
         ),
         const SizedBox(height: 18),
         TextField(
@@ -201,8 +201,8 @@ class _OtpScreenState extends State<OtpScreen> {
         if (_devOtp != null) ...[
           Text(
             'Test mode: your OTP is $_devOtp (SMS is not connected yet)',
-            style: const TextStyle(
-              color: AppColors.green,
+            style: TextStyle(
+              color: AppColors.accent,
               fontWeight: FontWeight.w700,
             ),
           ),

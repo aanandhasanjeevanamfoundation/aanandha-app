@@ -215,7 +215,7 @@ class _RecordVoiceScreenState extends State<RecordVoiceScreen> {
               children: [
                 Text(
                   formatDuration(_elapsed),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppFonts.heading,
                     fontSize: 40,
                     color: AppColors.text,
@@ -280,12 +280,12 @@ class _RecordVoiceScreenState extends State<RecordVoiceScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          const Text(
+          Text(
             'My Recordings',
             style: TextStyle(
               fontFamily: AppFonts.heading,
               fontSize: 16,
-              color: AppColors.green,
+              color: AppColors.accent,
             ),
           ),
           const SizedBox(height: 8),
@@ -323,14 +323,14 @@ class _RecordVoiceScreenState extends State<RecordVoiceScreen> {
                         children: [
                           Text(
                             _label(file),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontWeight: FontWeight.w700,
                               color: AppColors.text,
                             ),
                           ),
                           Text(
                             _size(file),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               color: AppColors.muted,
                             ),

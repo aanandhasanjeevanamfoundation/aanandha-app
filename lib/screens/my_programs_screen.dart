@@ -39,8 +39,8 @@ class MyProgramsScreen extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF176B45), Color(0xFF279968)],
+                gradient: LinearGradient(
+                  colors: [AppColors.tint(const Color(0xFF176B45)), AppColors.tint(const Color(0xFF279968))],
                 ),
                 borderRadius: BorderRadius.circular(18),
               ),
@@ -114,7 +114,7 @@ class MyProgramsScreen extends StatelessWidget {
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(width: 8),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Attend the class every day to keep it',
                         style: TextStyle(fontSize: 12, color: AppColors.muted),
@@ -138,7 +138,7 @@ class MyProgramsScreen extends StatelessWidget {
                               ? LucideIcons.circleCheck
                               : LucideIcons.circle,
                           size: 16,
-                          color: AppColors.green,
+                          color: AppColors.accent,
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -149,8 +149,8 @@ class MyProgramsScreen extends StatelessWidget {
                         ),
                         Text(
                           '+${t.points}',
-                          style: const TextStyle(
-                            color: AppColors.green,
+                          style: TextStyle(
+                            color: AppColors.accent,
                             fontWeight: FontWeight.bold,
                             fontSize: 13,
                           ),
@@ -163,7 +163,7 @@ class MyProgramsScreen extends StatelessWidget {
           ),
 
           // Programs Heading
-          const Padding(
+          Padding(
             padding: EdgeInsets.fromLTRB(16, 12, 16, 10),
             child: Row(
               children: [
@@ -173,7 +173,7 @@ class MyProgramsScreen extends StatelessWidget {
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
                 ),
-                Icon(LucideIcons.calendarDays, color: AppColors.green),
+                Icon(LucideIcons.calendarDays, color: AppColors.accent),
               ],
             ),
           ),
@@ -235,14 +235,14 @@ class MyProgramsScreen extends StatelessWidget {
                                 children: [
                                   Text(
                                     p.title,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.text,
                                     ),
                                   ),
                                   Text(
                                     '${p.weeks} weeks  ·  ${p.level}',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 15,
                                       color: AppColors.muted,
                                     ),
@@ -253,9 +253,9 @@ class MyProgramsScreen extends StatelessWidget {
                                         )
                                         ? 'Completed'
                                         : 'Registered ✓',
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 14,
-                                      color: AppColors.green,
+                                      color: AppColors.accent,
                                       fontWeight: FontWeight.w700,
                                     ),
                                   ),

@@ -10,15 +10,15 @@ import 'ui.dart';
 /// One playable sound or session with a play / pause button and, for the
 /// track that is playing, a progress bar.
 class SoundCard extends StatelessWidget {
-  const SoundCard({
+  SoundCard({
     super.key,
     required this.track,
     this.loop = true,
     this.showProgress = false,
     this.badge,
-    this.accent = AppColors.green,
-    this.tint = AppColors.mint,
-  });
+    Color? accent,
+    Color? tint,
+  }) : _accent = accent, _tint = tint;
 
   final SoundTrack track;
   final bool loop;
@@ -26,10 +26,12 @@ class SoundCard extends StatelessWidget {
   final String? badge;
 
   /// Color of the icon, badge, play button and progress bar.
-  final Color accent;
+  Color get accent => _accent ?? AppColors.accent;
+  final Color? _accent;
 
   /// Card background while this track is playing.
-  final Color tint;
+  Color get tint => _tint ?? AppColors.mint;
+  final Color? _tint;
 
   @override
   Widget build(BuildContext context) {
@@ -76,14 +78,14 @@ class SoundCard extends StatelessWidget {
                       children: [
                         Text(
                           track.title,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w700,
                             color: AppColors.text,
                           ),
                         ),
                         Text(
                           track.subtitle,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 15,
                             color: AppColors.muted,
                           ),

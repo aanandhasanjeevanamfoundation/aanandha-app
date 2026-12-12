@@ -137,7 +137,7 @@ class _LoginScreenState extends State<LoginScreen> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'A moment of calm,\njust for you.',
             style: TextStyle(
               color: AppColors.text,
@@ -147,7 +147,7 @@ class _LoginScreenState extends State<LoginScreen> {
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Breathe deeply with guided meditations made for peace and focus.',
             style: TextStyle(color: AppColors.muted),
           ),
@@ -155,17 +155,17 @@ class _LoginScreenState extends State<LoginScreen> {
           TextField(
             controller: _email,
             keyboardType: TextInputType.emailAddress,
-            style: const TextStyle(
-              color: AppColors.green,
+            style: TextStyle(
+              color: AppColors.accent,
               fontWeight: FontWeight.w600,
             ),
             decoration: InputDecoration(
               labelText: tr('Email'),
-              labelStyle: const TextStyle(color: AppColors.green),
-              floatingLabelStyle: const TextStyle(color: AppColors.green),
-              prefixIcon: const Icon(
+              labelStyle: TextStyle(color: AppColors.accent),
+              floatingLabelStyle: TextStyle(color: AppColors.accent),
+              prefixIcon: Icon(
                 Icons.email_outlined,
-                color: AppColors.green,
+                color: AppColors.accent,
               ),
             ),
           ),
@@ -174,17 +174,17 @@ class _LoginScreenState extends State<LoginScreen> {
             controller: _password,
             obscureText: _hidePassword,
             onSubmitted: (_) => _busy ? null : _login(),
-            style: const TextStyle(
-              color: AppColors.green,
+            style: TextStyle(
+              color: AppColors.accent,
               fontWeight: FontWeight.w600,
             ),
             decoration: InputDecoration(
               labelText: tr('Password'),
-              labelStyle: const TextStyle(color: AppColors.green),
-              floatingLabelStyle: const TextStyle(color: AppColors.green),
-              prefixIcon: const Icon(
+              labelStyle: TextStyle(color: AppColors.accent),
+              floatingLabelStyle: TextStyle(color: AppColors.accent),
+              prefixIcon: Icon(
                 Icons.lock_outline,
-                color: AppColors.green,
+                color: AppColors.accent,
               ),
               suffixIcon: IconButton(
                 icon: Icon(
@@ -204,10 +204,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         builder: (_) => const ForgotPasswordScreen(),
                       ),
                     ),
-              child: const Text(
+              child: Text(
                 'Forgot password?',
                 style: TextStyle(
-                  color: AppColors.green,
+                  color: AppColors.accent,
                   fontWeight: FontWeight.w700,
                 ),
               ),
@@ -242,13 +242,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         Container(
                           width: 44,
                           height: 44,
-                          decoration: const BoxDecoration(
-                            color: Colors.white,
+                          decoration: BoxDecoration(
+                            color: AppColors.card,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.arrow_forward,
-                            color: AppColors.green,
+                            color: AppColors.accent,
                           ),
                         ),
                       ],
@@ -267,14 +267,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     height: 56,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.card,
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Register',
                       style: TextStyle(
-                        color: AppColors.green,
+                        color: AppColors.accent,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
@@ -286,7 +286,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const SizedBox(height: 18),
           Row(
             children: [
-              const Text(
+              Text(
                 'or login with',
                 style: TextStyle(color: AppColors.muted),
               ),
@@ -324,10 +324,10 @@ class _SocialButton extends StatelessWidget {
         height: 50,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Colors.white,
+          color: AppColors.card,
           border: Border.all(color: AppColors.border),
         ),
-        child: Icon(icon, color: AppColors.green, size: 30),
+        child: Icon(icon, color: AppColors.accent, size: 30),
       ),
     );
   }

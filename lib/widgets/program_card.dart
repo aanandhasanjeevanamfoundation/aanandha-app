@@ -37,13 +37,13 @@ class ProgramSeriesCard extends StatelessWidget {
     final shown = day == null ? 0 : day.clamp(1, total);
     final about = p.about.split('\n').first;
     final photo = heroImages[index % heroImages.length];
-    const small = TextStyle(fontSize: 11.5, color: AppColors.muted);
+    final small = TextStyle(fontSize: 11.5, color: AppColors.muted);
     return GestureDetector(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.card,
           borderRadius: BorderRadius.circular(30),
           boxShadow: AppColors.softShadow,
         ),
@@ -64,7 +64,7 @@ class ProgramSeriesCard extends StatelessWidget {
                       alignment: Alignment(0, index.isEven ? -0.3 : 0.2),
                       cacheWidth: 900,
                       errorBuilder: (_, _, _) =>
-                          const ColoredBox(color: AppColors.greenLight),
+                          ColoredBox(color: AppColors.greenLight),
                     ),
                     Positioned(
                       left: 10,
@@ -104,17 +104,17 @@ class ProgramSeriesCard extends StatelessWidget {
                     p.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   day == null ? '${p.weeks} weeks' : 'Day $shown of $total',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
                     color: AppColors.muted,
                   ),
@@ -126,7 +126,7 @@ class ProgramSeriesCard extends StatelessWidget {
               about,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 height: 1.35,
                 color: AppColors.muted,
@@ -139,7 +139,7 @@ class ProgramSeriesCard extends StatelessWidget {
                 value: total == 0 ? 0 : shown / total,
                 minHeight: 6,
                 backgroundColor: AppColors.border,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
             const SizedBox(height: 6),
@@ -153,12 +153,12 @@ class ProgramSeriesCard extends StatelessWidget {
                 if (day == null && onRegister != null)
                   GestureDetector(
                     onTap: onRegister,
-                    child: const Text(
+                    child: Text(
                       'Register  →',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.green,
+                        color: AppColors.accent,
                       ),
                     ),
                   )

@@ -215,7 +215,7 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
                   ? Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Text(
+                        Text(
                           'Cannot connect to the server.',
                           style: TextStyle(color: AppColors.muted),
                         ),
@@ -231,12 +231,12 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                const Center(child: IconBadge(icon: Icons.groups, size: 72)),
+                Center(child: IconBadge(icon: Icons.groups, size: 72)),
                 const SizedBox(height: 12),
                 Text(
                   d.name,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppFonts.heading,
                     fontSize: 24,
                     color: AppColors.text,
@@ -247,7 +247,7 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
                   Text(
                     d.description,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppColors.muted),
+                    style: TextStyle(color: AppColors.muted),
                   ),
                 ],
                 const SizedBox(height: 20),
@@ -320,9 +320,9 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
                         children: [
                           IconButton(
                             tooltip: tr('Invite on WhatsApp'),
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.send,
-                              color: AppColors.green,
+                              color: AppColors.accent,
                             ),
                             onPressed: () => _invite(phone),
                           ),

@@ -97,7 +97,7 @@ class _BreathingScreenState extends State<BreathingScreen>
                   ? 'Follow the circle. In for 4, out for 6.'
                   : 'Choose how many seconds to breathe.',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, color: AppColors.muted),
+              style: TextStyle(fontSize: 16, color: AppColors.muted),
             ),
             const SizedBox(height: 16),
             if (!_running)
@@ -132,7 +132,7 @@ class _BreathingScreenState extends State<BreathingScreen>
                         color: AppColors.green.withValues(
                           alpha: 0.18 + 0.3 * t,
                         ),
-                        border: Border.all(color: AppColors.green, width: 3),
+                        border: Border.all(color: AppColors.accent, width: 3),
                       ),
                       alignment: Alignment.center,
                       child: Column(
@@ -142,19 +142,19 @@ class _BreathingScreenState extends State<BreathingScreen>
                             _running
                                 ? (inhale ? 'Breathe in' : 'Breathe out')
                                 : (_finished ? 'Done' : 'Ready'),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.greenDark,
+                              color: AppColors.accentDark,
                             ),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             '$_left s',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.w800,
-                              color: AppColors.greenDark,
+                              color: AppColors.accentDark,
                             ),
                           ),
                         ],

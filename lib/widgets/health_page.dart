@@ -8,10 +8,10 @@ import 'app_text.dart';
 /// The green shades of the four parts of the daily routine, all from the app's
 /// theme. A part keeps its shade on the Health page and on its own page.
 class HealthTones {
-  static const water = AppColors.green;
-  static const food = Color(0xFF1C6B2B);
-  static const activity = AppColors.greenDark;
-  static const meditation = Color(0xFF0B4A38);
+  static Color get water => AppColors.green;
+  static Color get food => AppColors.tint(const Color(0xFF1C6B2B));
+  static Color get activity => AppColors.greenDark;
+  static Color get meditation => AppColors.tint(const Color(0xFF0B4A38));
 }
 
 /// The frame of a routine page: a rounded top in the part's [color] with the
@@ -130,11 +130,11 @@ class HealthHeading extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: 12),
     child: Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontFamily: AppFonts.heading,
         fontSize: 19,
         fontWeight: FontWeight.w700,
-        color: AppColors.greenDark,
+        color: AppColors.accentDark,
       ),
     ),
   );
@@ -152,7 +152,7 @@ class HealthNote extends StatelessWidget {
     child: Text(
       text,
       textAlign: TextAlign.center,
-      style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+      style: TextStyle(fontSize: 12.5, color: AppColors.muted),
     ),
   );
 }

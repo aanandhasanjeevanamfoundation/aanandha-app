@@ -6,6 +6,7 @@ import '../widgets/app_text.dart';
 import '../services/audio_service.dart';
 import '../services/rewards_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/plain_app_bar.dart';
 import '../widgets/sound_card.dart';
 import '../widgets/ui.dart';
 
@@ -46,11 +47,11 @@ class _FreeSessionsScreenState extends State<FreeSessionsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Free Session')),
+      appBar: plainAppBar('Free Session'),
       body: ListView(
         padding: const EdgeInsets.all(14),
         children: [
-          const SoftCard(
+          SoftCard(
             color: AppColors.freeTint,
             child: Row(
               children: [

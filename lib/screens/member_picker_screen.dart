@@ -142,7 +142,7 @@ class _MemberPickerScreenState extends State<MemberPickerScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text(
+                    Text(
                       'Cannot connect to the server.\nCheck your internet and '
                       'try again.',
                       textAlign: TextAlign.center,
@@ -198,7 +198,7 @@ class _MemberPickerScreenState extends State<MemberPickerScreen> {
                                   : 'No members to add.\nMembers appear here '
                                         'after they register and login.',
                               textAlign: TextAlign.center,
-                              style: const TextStyle(color: AppColors.muted),
+                              style: TextStyle(color: AppColors.muted),
                             ),
                           ),
                         )

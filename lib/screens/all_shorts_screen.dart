@@ -33,7 +33,7 @@ class _AllShortsScreenState extends State<AllShortsScreen> {
         builder: (context, _) {
           final items = youtubeShorts.items;
           if (items.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
                 padding: EdgeInsets.all(24),
                 child: Text(

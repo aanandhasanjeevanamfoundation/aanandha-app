@@ -194,7 +194,7 @@ class _HealthWaterScreenState extends State<HealthWaterScreen> {
       duration: const Duration(milliseconds: 250),
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: drunk ? HealthTones.water : Colors.white,
+        color: drunk ? HealthTones.water : AppColors.card,
         // Round at the bottom, like a glass.
         borderRadius: const BorderRadius.vertical(
           top: Radius.circular(12),

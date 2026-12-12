@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'app_text.dart';
 import 'language_sheet.dart';
+import 'theme_sheet.dart';
 
 import '../screens/articles_screen.dart';
 import '../screens/live_sessions_screen.dart';
@@ -55,7 +56,7 @@ class _AppDrawerState extends State<AppDrawer> {
         visualDensity: const VisualDensity(vertical: -2),
         minLeadingWidth: 28,
         contentPadding: const EdgeInsets.symmetric(horizontal: 22),
-        leading: Icon(icon, color: AppColors.green, size: 22),
+        leading: Icon(icon, color: AppColors.accent, size: 22),
         title: Text(label, style: const TextStyle(fontSize: 15)),
         onTap: onTap,
       );
@@ -76,10 +77,17 @@ class _AppDrawerState extends State<AppDrawer> {
               padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: Image.asset(
-                  'assets/images/logo_full.webp',
-                  width: 220,
-                  fit: BoxFit.contain,
+                child: Container(
+                  padding: EdgeInsets.all(AppColors.dark ? 8 : 0),
+                  decoration: BoxDecoration(
+                    color: AppColors.dark ? Colors.white : null,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Image.asset(
+                    'assets/images/logo_full.webp',
+                    width: 220,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
             ),
@@ -131,15 +139,16 @@ class _AppDrawerState extends State<AppDrawer> {
                           ),
                           divider,
                           item(LucideIcons.user, 'My Profile', () => goTab(4)),
-                          item(
-                            LucideIcons.languages,
-                            'Language',
-                            () {
-                              final navigator = Navigator.of(context);
-                              navigator.pop();
-                              pickLanguage(navigator.context);
-                            },
-                          ),
+                          item(LucideIcons.languages, 'Language', () {
+                            final navigator = Navigator.of(context);
+                            navigator.pop();
+                            pickLanguage(navigator.context);
+                          }),
+                          item(LucideIcons.palette, 'Theme', () {
+                            final navigator = Navigator.of(context);
+                            navigator.pop();
+                            pickTheme(navigator.context);
+                          }),
                           item(
                             LucideIcons.settings,
                             'Settings',
@@ -190,7 +199,7 @@ class _AppDrawerState extends State<AppDrawer> {
                       child: ListTile(
                         onTap: () => goTab(4),
                         contentPadding: const EdgeInsets.only(left: 22),
-                        leading: const ProfileAvatar(radius: 20),
+                        leading: ProfileAvatar(radius: 20),
                         title: Text(
                           appProfile.displayName,
                           maxLines: 1,

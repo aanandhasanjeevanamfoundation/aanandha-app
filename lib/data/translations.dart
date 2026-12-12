@@ -1,4 +1,5 @@
 import 'translations_calendar.dart';
+import 'translations_hindi.dart';
 
 /// The words of the app in each language, keyed by the English text.
 /// A word that is missing here is shown in English. To translate more of the
@@ -142,6 +143,7 @@ const translations = <String, Map<String, String>>{
         'ತರಗತಿಗಳು, ಕಾರ್ಯಕ್ರಮಗಳು, ಲೇಖನಗಳನ್ನು ಹುಡುಕಿ...',
   },
   'hi': {
+    ...hiWords,
     'Home': 'होम',
     'Calendar': 'कैलेंडर',
     'Programs': 'कार्यक्रम',

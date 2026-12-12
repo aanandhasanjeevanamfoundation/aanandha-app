@@ -1,3 +1,4 @@
+import '../theme/app_theme.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:flutter/material.dart';
 
@@ -73,21 +74,21 @@ class ShortItem {
   final List<Color> colors;
 }
 
-const shorts = <ShortItem>[
+final shorts = <ShortItem>[
   ShortItem(
     title: '1 Minute Deep Breathing',
     duration: '0:58',
-    colors: [Color(0xFFF2B35E), Color(0xFF05600F)],
+    colors: [Color(0xFFF2B35E), AppColors.tint(const Color(0xFF05600F))],
   ),
   ShortItem(
     title: 'Quick Stress Relief',
     duration: '0:45',
-    colors: [Color(0xFFB7D88B), Color(0xFF2E7D5B)],
+    colors: [AppColors.tint(const Color(0xFFB7D88B)), AppColors.tint(const Color(0xFF2E7D5B))],
   ),
   ShortItem(
     title: 'Mindful Moment',
     duration: '0:52',
-    colors: [Color(0xFFD9C8A8), Color(0xFF5A6B5E)],
+    colors: [AppColors.fill(const Color(0xFFD9C8A8)), AppColors.tint(const Color(0xFF5A6B5E))],
   ),
   ShortItem(
     title: 'Affirmations for Peace',
@@ -115,10 +116,10 @@ class ProgramItem {
 
   /// The server sends the text; the colors and icon are picked locally.
   factory ProgramItem.fromJson(Map<String, dynamic> json, int index) {
-    const looks = <(List<Color>, IconData)>[
-      ([Color(0xFFF3A6C4), Color(0xFF2E7D5B)], LucideIcons.flower2),
-      ([Color(0xFFD9C8A8), Color(0xFF5A6B5E)], LucideIcons.wind),
-      ([Color(0xFFF6A25C), Color(0xFF05600F)], LucideIcons.brain),
+    final looks = <(List<Color>, IconData)>[
+      ([AppColors.fill(const Color(0xFFF3A6C4)), AppColors.tint(const Color(0xFF2E7D5B))], LucideIcons.flower2),
+      ([AppColors.fill(const Color(0xFFD9C8A8)), AppColors.tint(const Color(0xFF5A6B5E))], LucideIcons.wind),
+      ([Color(0xFFF6A25C), AppColors.tint(const Color(0xFF05600F))], LucideIcons.brain),
       ([Color(0xFF7FB6D6), Color(0xFF2E5C6B)], LucideIcons.moon),
     ];
     final look = looks[index % looks.length];
@@ -162,7 +163,7 @@ final programs = <ProgramItem>[
     weeks: 4,
     level: 'Beginner',
     about: 'Build daily habits of awareness, gratitude and calm.',
-    colors: [Color(0xFFF3A6C4), Color(0xFF2E7D5B)],
+    colors: [AppColors.fill(const Color(0xFFF3A6C4)), AppColors.tint(const Color(0xFF2E7D5B))],
     icon: LucideIcons.flower2,
   ),
   ProgramItem(
@@ -171,7 +172,7 @@ final programs = <ProgramItem>[
     weeks: 4,
     level: 'All Levels',
     about: 'Simple breathing and relaxation tools for a lighter mind.',
-    colors: [Color(0xFFD9C8A8), Color(0xFF5A6B5E)],
+    colors: [AppColors.fill(const Color(0xFFD9C8A8)), AppColors.tint(const Color(0xFF5A6B5E))],
     icon: LucideIcons.wind,
   ),
   ProgramItem(
@@ -180,7 +181,7 @@ final programs = <ProgramItem>[
     weeks: 8,
     level: 'Advanced',
     about: 'A deep practice of meditation, self-inquiry and service.',
-    colors: [Color(0xFFF6A25C), Color(0xFF05600F)],
+    colors: [Color(0xFFF6A25C), AppColors.tint(const Color(0xFF05600F))],
     icon: LucideIcons.brain,
   ),
   ProgramItem(
@@ -313,7 +314,7 @@ final communityPosts = <CommunityPost>[
 
 const articleCategories = ['All', 'Health', 'Mind', 'Spiritual', 'Life'];
 
-const articles = <Article>[
+final articles = <Article>[
   Article(
     title: 'Incredible India: A Land of Timeless Wisdom',
     image: 'assets/images/articles/art_1.webp',
@@ -322,7 +323,7 @@ const articles = <Article>[
     category: 'Life',
     date: '2 Nov 2026',
     readMin: 6,
-    colors: [Color(0xFFF2B35E), Color(0xFF2E7D5B)],
+    colors: [Color(0xFFF2B35E), AppColors.tint(const Color(0xFF2E7D5B))],
     icon: LucideIcons.landmark,
     body:
         'India is a land where every mountain, river and temple carries a '
@@ -338,7 +339,7 @@ const articles = <Article>[
     category: 'Mind',
     date: '1 Nov 2026',
     readMin: 5,
-    colors: [Color(0xFF7FB6D6), Color(0xFF2E7D5B)],
+    colors: [Color(0xFF7FB6D6), AppColors.tint(const Color(0xFF2E7D5B))],
     icon: LucideIcons.moon,
     body:
         'Like the sun that sets and the moon that rises, the body needs its '
@@ -354,7 +355,7 @@ const articles = <Article>[
     category: 'Spiritual',
     date: '30 Oct 2026',
     readMin: 5,
-    colors: [Color(0xFFD9B8E8), Color(0xFF2E5C6B)],
+    colors: [AppColors.fill(const Color(0xFFD9B8E8)), Color(0xFF2E5C6B)],
     icon: LucideIcons.music,
     body:
         'When voices, drums and cymbals join in devotion, the mind forgets '
@@ -369,7 +370,7 @@ const articles = <Article>[
     category: 'Health',
     date: '28 Oct 2026',
     readMin: 4,
-    colors: [Color(0xFFB7D88B), Color(0xFF2F4A34)],
+    colors: [AppColors.tint(const Color(0xFFB7D88B)), AppColors.tint(const Color(0xFF2F4A34))],
     icon: LucideIcons.flower2,
     body:
         'Ancient traditions treated bathing, oiling and grooming as sacred '

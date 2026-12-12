@@ -53,22 +53,22 @@ class NotificationsScreen extends StatelessWidget {
                           children: [
                             Text(
                               slot.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.text,
                               ),
                             ),
                             Text(
                               _when(start),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.greenDark,
+                                color: AppColors.accentDark,
                               ),
                             ),
                             Text(
                               _left(start),
-                              style: const TextStyle(color: AppColors.muted),
+                              style: TextStyle(color: AppColors.muted),
                             ),
                           ],
                         ),
@@ -144,7 +144,7 @@ class NotificationsScreen extends StatelessWidget {
                 ),
                 onDismissed: (_) => appNotifications.remove(n.id),
                 child: SoftCard(
-                  color: n.read ? AppColors.card : const Color(0xFFEAF2E4),
+                  color: n.read ? AppColors.card : AppColors.fill(const Color(0xFFEAF2E4)),
                   onTap: () => appNotifications.markRead(n.id),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,7 +169,7 @@ class NotificationsScreen extends StatelessWidget {
                             const SizedBox(height: 6),
                             Text(
                               _when(n.time),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 color: AppColors.muted,
                               ),

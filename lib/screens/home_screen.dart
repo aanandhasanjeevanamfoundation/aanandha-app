@@ -136,9 +136,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   // Home page palette: white page, light cards, logo green accents.
-  static const _cream = AppColors.cream;
-  static const _creamCard = AppColors.card;
-  static const _goldLine = AppColors.border;
+  static Color get _cream => AppColors.cream;
+  static Color get _creamCard => AppColors.card;
+  static Color get _goldLine => AppColors.border;
 
   void _push(Widget screen) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => screen));
@@ -208,15 +208,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         onChanged: (_) => setState(() {}),
         onSubmitted: (v) => setState(() => _remember(v)),
         style: const TextStyle(fontSize: 15),
-        cursorColor: AppColors.green,
+        cursorColor: AppColors.accent,
         textAlignVertical: TextAlignVertical.center,
         decoration: InputDecoration(
           hintText: tr('Search classes, programs, articles...'),
-          hintStyle: const TextStyle(fontSize: 14, color: AppColors.muted),
+          hintStyle: TextStyle(fontSize: 14, color: AppColors.muted),
           filled: true,
-          fillColor: Colors.white,
+          fillColor: AppColors.card,
           isDense: true,
-          prefixIcon: const Icon(LucideIcons.search, color: AppColors.muted),
+          prefixIcon: Icon(LucideIcons.search, color: AppColors.muted),
           suffixIcon: _search.text.isEmpty
               ? null
               : IconButton(
@@ -235,7 +235,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(28),
-            borderSide: const BorderSide(color: AppColors.green, width: 1.6),
+            borderSide: BorderSide(color: AppColors.accent, width: 1.6),
           ),
         ),
       ),
@@ -256,16 +256,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       width: 48,
       height: 48,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.card,
         shape: BoxShape.circle,
         boxShadow: AppColors.softShadow,
       ),
       child: IconButtonTheme(
         data: IconButtonThemeData(
-          style: IconButton.styleFrom(foregroundColor: AppColors.greenDark),
+          style: IconButton.styleFrom(foregroundColor: AppColors.accentDark),
         ),
         child: IconTheme(
-          data: const IconThemeData(color: AppColors.greenDark),
+          data: IconThemeData(color: AppColors.accentDark),
           child: child,
         ),
       ),
@@ -278,11 +278,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card,
               shape: BoxShape.circle,
               boxShadow: AppColors.softShadow,
             ),
-            child: const ProfileAvatar(radius: 22),
+            child: ProfileAvatar(radius: 22),
           ),
         ),
         const Spacer(),
@@ -343,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 left: 0,
                 right: 0,
                 height: stopTop + 54 + 8,
-                child: const ColoredBox(color: AppColors.cream),
+                child: ColoredBox(color: AppColors.cream),
               ),
             Positioned(
               top: pinned ? stopTop : raw,
@@ -382,13 +382,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       showDragHandle: true,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.card,
       builder: (sheet) {
         Widget chip(String label, IconData icon, VoidCallback open) =>
             ActionChip(
-              avatar: Icon(icon, size: 18, color: AppColors.green),
+              avatar: Icon(icon, size: 18, color: AppColors.accent),
               label: Text(label),
-              labelStyle: const TextStyle(color: AppColors.text),
+              labelStyle: TextStyle(color: AppColors.text),
               onPressed: () {
                 Navigator.pop(sheet);
                 open();
@@ -398,7 +398,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           padding: const EdgeInsets.only(bottom: 12),
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: AppFonts.heading,
               fontSize: 20,
               color: AppColors.text,
@@ -452,11 +452,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             width: 54,
             height: 54,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.card,
               shape: BoxShape.circle,
               boxShadow: AppColors.softShadow,
             ),
-            child: const Icon(LucideIcons.layoutGrid, color: AppColors.text),
+            child: Icon(LucideIcons.layoutGrid, color: AppColors.text),
           ),
         ),
       ],
@@ -500,7 +500,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   decoration: BoxDecoration(
-                    color: _chip == name ? AppColors.greenDark : Colors.white,
+                    color: _chip == name ? AppColors.greenDark : AppColors.card,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: AppColors.softShadow,
                   ),
@@ -510,7 +510,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       Icon(
                         _categoryIcons[name]!,
                         size: 20,
-                        color: _chip == name ? Colors.white : AppColors.green,
+                        color: _chip == name ? Colors.white : AppColors.accent,
                       ),
                       const SizedBox(width: 8),
                       Text(
@@ -561,8 +561,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ActionChip(
                 avatar: const Icon(LucideIcons.search, size: 16),
                 label: Text(r),
-                backgroundColor: Colors.white,
-                side: const BorderSide(color: AppColors.border),
+                backgroundColor: AppColors.card,
+                side: BorderSide(color: AppColors.border),
                 shape: const StadiumBorder(),
                 onPressed: () => setState(() {
                   _search.text = r;
@@ -597,13 +597,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       CircleAvatar(
                         radius: 16,
                         backgroundColor: AppColors.mint,
-                        child: Icon(t.$1, size: 18, color: AppColors.greenDark),
+                        child: Icon(t.$1, size: 18, color: AppColors.accentDark),
                       ),
                       const Spacer(),
-                      const Icon(
+                      Icon(
                         LucideIcons.arrowUpRight,
                         size: 16,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ],
                   ),
@@ -612,7 +612,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     t.$2,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
                       color: AppColors.text,
@@ -731,7 +731,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Text(
                   '${days[now.weekday - 1]}, ${now.day} ${months[now.month - 1]}'
                       .toUpperCase(),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10.5,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w600,
@@ -739,13 +739,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                 ),
                 const SizedBox(height: 2),
-                const Text(
+                Text(
                   'Your Daily Path',
                   style: TextStyle(
                     fontFamily: 'DMSerifDisplay',
                     fontSize: 26,
                     height: 1.15,
-                    color: AppColors.greenDark,
+                    color: AppColors.accentDark,
                   ),
                 ),
               ],
@@ -764,18 +764,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     LucideIcons.coins,
-                    color: AppColors.green,
+                    color: AppColors.accent,
                     size: 20,
                   ),
                   const SizedBox(width: 5),
                   Text(
                     '${appRewards.coins} coins',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ),
                 ],
@@ -794,13 +794,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       padding: const EdgeInsets.only(bottom: 12),
       child: Text(
         '${found.length} result${found.length == 1 ? '' : 's'}',
-        style: const TextStyle(fontSize: 14, color: AppColors.muted),
+        style: TextStyle(fontSize: 14, color: AppColors.muted),
       ),
     );
     if (found.isEmpty) {
       return [
         head,
-        const Padding(
+        Padding(
           padding: EdgeInsets.symmetric(vertical: 40),
           child: Center(
             child: Text(
@@ -842,12 +842,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           : '${e.type}  •  ${e.subtitle}',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: AppColors.muted),
+                      style: TextStyle(color: AppColors.muted),
                     ),
                   ],
                 ),
               ),
-              const Icon(LucideIcons.chevronRight, color: AppColors.greenDark),
+              Icon(LucideIcons.chevronRight, color: AppColors.accentDark),
             ],
           ),
         ),
@@ -881,7 +881,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle.dark,
+          value: AppColors.overlay,
           child: ListenableBuilder(
             listenable: Listenable.merge([appRewards, appProfile, appData]),
             builder: (context, _) => Stack(
@@ -968,11 +968,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         Expanded(
           child: Text(
             tr(title),
-            style: const TextStyle(
+            style: TextStyle(
               fontFamily: 'DMSerifDisplay',
               fontSize: 22,
               height: 1.15,
-              color: AppColors.greenDark,
+              color: AppColors.accentDark,
             ),
           ),
         ),
@@ -984,16 +984,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               children: [
                 Text(
                   tr('See all'),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.greenDark,
+                    color: AppColors.accentDark,
                   ),
                 ),
-                const Icon(
+                Icon(
                   LucideIcons.chevronRight,
                   size: 16,
-                  color: AppColors.greenDark,
+                  color: AppColors.accentDark,
                 ),
               ],
             ),
@@ -1047,7 +1047,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  const ProfileAvatar(radius: 24),
+                  ProfileAvatar(radius: 24),
                   Positioned(
                     right: -1,
                     bottom: -1,
@@ -1074,10 +1074,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     '$hello $name',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ),
                 ],
@@ -1087,12 +1087,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               width: 46,
               height: 46,
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.card,
                 shape: BoxShape.circle,
                 boxShadow: AppColors.softShadow,
               ),
               child: IconTheme(
-                data: const IconThemeData(color: AppColors.greenDark),
+                data: IconThemeData(color: AppColors.accentDark),
                 child: const NotificationBell(),
               ),
             ),
@@ -1102,7 +1102,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: Container(
                 width: 46,
                 height: 46,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: AppColors.greenDark,
                   shape: BoxShape.circle,
                 ),
@@ -1134,7 +1134,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               if (kicker != null) ...[
                 Text(
                   tr(kicker),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10.5,
                     letterSpacing: 1.2,
                     fontWeight: FontWeight.w600,
@@ -1145,11 +1145,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ],
               Text(
                 tr(title),
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'DMSerifDisplay',
                   fontSize: 22,
                   height: 1.15,
-                  color: AppColors.greenDark,
+                  color: AppColors.accentDark,
                 ),
               ),
             ],
@@ -1162,16 +1162,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             children: [
               Text(
                 tr('See all'),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.greenDark,
+                  color: AppColors.accentDark,
                 ),
               ),
-              const Icon(
+              Icon(
                 LucideIcons.chevronRight,
                 size: 16,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ],
           ),
@@ -1227,7 +1227,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// "Weekly Routine": a minimal card. Left: the big value (classes done of
   /// the goal), a short line and the join button. Right: one painting. Below:
-  /// a clear row of the six class days.
+  /// the days of this week the class was attended.
   Widget _hero() {
     final goal = AppRewards.weeklyGoal;
     final week = appRewards.weekAttendance();
@@ -1243,14 +1243,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         // Soft green at the top, fading lighter towards the day row.
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFD3ECD9), Color(0xFFDDF0E1)],
+          colors: [AppColors.fill(const Color(0xFFD3ECD9)), AppColors.fill(const Color(0xFFDDF0E1))],
         ),
         borderRadius: BorderRadius.circular(30),
         // A thin edge, so the card shows clearly on the page without a shadow.
-        border: Border.all(color: const Color(0xFFC4E0CB)),
+        border: Border.all(color: AppColors.tint(const Color(0xFFC4E0CB))),
       ),
       child: Column(
         children: [
@@ -1261,14 +1261,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               children: [
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'WEEKLY ROUTINE',
                         style: TextStyle(
                           fontSize: 11,
                           letterSpacing: 1.4,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.green,
+                          color: AppColors.accent,
                         ),
                       ),
                     ),
@@ -1284,18 +1284,18 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(
+                          Icon(
                             LucideIcons.flame,
                             size: 14,
-                            color: AppColors.green,
+                            color: AppColors.accent,
                           ),
                           const SizedBox(width: 4),
                           Text(
                             '$streak day streak',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
-                              color: AppColors.greenDark,
+                              color: AppColors.accentDark,
                             ),
                           ),
                         ],
@@ -1321,16 +1321,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               children: [
                                 Text(
                                   '$done',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontFamily: AppFonts.heading,
                                     fontSize: 44,
                                     height: 1,
-                                    color: AppColors.greenDark,
+                                    color: AppColors.accentDark,
                                   ),
                                 ),
                                 Text(
                                   ' / $goal',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.muted,
@@ -1343,7 +1343,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                               line,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
                                 height: 1.3,
                                 color: AppColors.muted,
@@ -1388,17 +1388,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ],
             ),
           ),
-          // The six class days on a lighter band: white circle = not yet,
-          // green tick = attended, dark filled with a ring = today. A small
-          // dot sits under each day.
+          // Only the days the class was attended, on a lighter band: green
+          // tick = attended, dark filled with a ring = today. No attended day
+          // yet, no band.
+          if (done > 0)
           Container(
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
             color: Colors.white.withValues(alpha: 0.4),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: 10,
               children: [
                 for (var i = 0; i < week.length; i++)
+                  if (week[i])
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -1409,7 +1411,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: i == todayIndex
-                              ? Border.all(color: AppColors.greenDark, width: 2)
+                              ? Border.all(color: AppColors.accentDark, width: 2)
                               : null,
                         ),
                         child: Container(
@@ -1420,11 +1422,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             shape: BoxShape.circle,
                             color: i == todayIndex
                                 ? AppColors.greenDark
-                                : week[i]
-                                ? AppColors.green
-                                : Colors.white,
+                                : AppColors.green,
                           ),
-                          child: week[i] && i != todayIndex
+                          child: i != todayIndex
                               ? const Icon(
                                   LucideIcons.check,
                                   size: 18,
@@ -1435,9 +1435,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
-                                    color: i == todayIndex
-                                        ? Colors.white
-                                        : AppColors.greenDark,
+                                    color: Colors.white,
                                   ),
                                 ),
                         ),
@@ -1516,14 +1514,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Icon(icon, size: 26, color: AppColors.green),
+                        Icon(icon, size: 26, color: AppColors.accent),
                         const Spacer(),
                         FittedBox(
                           fit: BoxFit.scaleDown,
                           child: Text(
                             label,
                             maxLines: 1,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                               color: AppColors.text,
@@ -1535,7 +1533,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           child: Text(
                             subs[label] ?? '',
                             maxLines: 1,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               color: AppColors.muted,
                             ),
@@ -1572,16 +1570,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           children: [
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
             const SizedBox(height: 2),
             Text(
               label,
-              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
           ],
         ),
@@ -1603,11 +1601,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           children: [
             Row(
               children: [
-                const Icon(LucideIcons.coins, color: AppColors.green, size: 34),
+                Icon(LucideIcons.coins, color: AppColors.accent, size: 34),
                 const SizedBox(width: 8),
                 Text(
                   '${appRewards.coins} coins',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: AppFonts.heading,
                     fontSize: 28,
                     color: AppColors.text,
@@ -1616,7 +1614,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ],
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'This is the coins you have now.',
               style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
@@ -1634,7 +1632,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ],
             ),
             const SizedBox(height: 22),
-            const Text(
+            Text(
               'Where your coins came from',
               style: TextStyle(
                 fontFamily: AppFonts.heading,
@@ -1644,7 +1642,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 8),
             if (recent.isEmpty)
-              const Text(
+              Text(
                 'No coins yet. Attend the daily class to earn your first '
                 'coins.',
                 style: TextStyle(color: AppColors.muted),
@@ -1667,7 +1665,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: e.points >= 0
-                          ? AppColors.greenDark
+                          ? AppColors.accentDark
                           : AppColors.live,
                     ),
                   ),
@@ -1683,7 +1681,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'Earn more today',
               style: TextStyle(
                 fontFamily: AppFonts.heading,
@@ -1692,7 +1690,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
             ),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Each activity earns coins once a day. Attending the class on '
               'consecutive days grows your streak.',
               style: TextStyle(color: AppColors.muted, fontSize: 13),
@@ -1706,7 +1704,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   appRewards.isDone(t.id)
                       ? LucideIcons.circleCheck
                       : LucideIcons.circle,
-                  color: AppColors.green,
+                  color: AppColors.accent,
                 ),
                 title: Text(t.label.replaceAll('\n', ' ')),
                 subtitle: Text(
@@ -1714,8 +1712,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 ),
                 trailing: Text(
                   '+${t.points}',
-                  style: const TextStyle(
-                    color: AppColors.greenDark,
+                  style: TextStyle(
+                    color: AppColors.accentDark,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -1741,7 +1739,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       VoidCallback onTap,
     ) => Expanded(
       child: Material(
-        color: Colors.white.withValues(alpha: 0.8),
+        color: AppColors.card.withValues(alpha: 0.8),
         borderRadius: BorderRadius.circular(18),
         child: InkWell(
           borderRadius: BorderRadius.circular(18),
@@ -1753,12 +1751,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               children: [
                 Row(
                   children: [
-                    Icon(icon, size: 18, color: AppColors.green),
+                    Icon(icon, size: 18, color: AppColors.accent),
                     const Spacer(),
-                    const Icon(
+                    Icon(
                       LucideIcons.arrowUpRight,
                       size: 16,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ],
                 ),
@@ -1769,11 +1767,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   child: Text(
                     value,
                     maxLines: 1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 20,
                       height: 1.1,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.greenDark,
+                      color: AppColors.accentDark,
                     ),
                   ),
                 ),
@@ -1784,7 +1782,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   child: Text(
                     label,
                     maxLines: 1,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.muted,
                     ),
@@ -1800,7 +1798,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return Column(
       children: [
         const SizedBox(height: 12),
-        Container(height: 1, color: const Color(0xFFC4E0CB)),
+        Container(height: 1, color: AppColors.fill(const Color(0xFFC4E0CB))),
         const SizedBox(height: 12),
         Row(
           children: [
@@ -1832,7 +1830,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         const SizedBox(height: 12),
         Row(
           children: [
-            const Expanded(
+            Expanded(
               child: Text(
                 'Coins to join a paid program free',
                 maxLines: 1,
@@ -1842,10 +1840,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             Text(
               '$coins / $need',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
-                color: AppColors.greenDark,
+                color: AppColors.accentDark,
               ),
             ),
           ],
@@ -1857,7 +1855,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             value: (coins / need).clamp(0.0, 1.0),
             minHeight: 7,
             backgroundColor: Colors.white.withValues(alpha: 0.75),
-            color: AppColors.green,
+            color: AppColors.accent,
           ),
         ),
       ],
@@ -1978,7 +1976,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 child: Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: AppColors.card,
                     borderRadius: BorderRadius.circular(30),
                     boxShadow: AppColors.softShadow,
                   ),
@@ -2007,7 +2005,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                       : (i.isEven ? 0.35 : -0.2),
                                 ),
                                 cacheWidth: 900,
-                                errorBuilder: (_, _, _) => const ColoredBox(
+                                errorBuilder: (_, _, _) => ColoredBox(
                                   color: AppColors.greenLight,
                                 ),
                               ),
@@ -2053,10 +2051,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         slot.title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.greenDark,
+                          color: AppColors.accentDark,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -2064,7 +2062,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         '${LiveSlot.dayText(start)}  ·  ${slot.repeatText}',
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13,
                           height: 1.35,
                           color: AppColors.muted,
@@ -2156,10 +2154,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     LucideIcons.quote,
                     size: 22,
-                    color: AppColors.green,
+                    color: AppColors.accent,
                   ),
                   const SizedBox(height: 8),
                   Expanded(
@@ -2167,17 +2165,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       text,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontFamily: AppFonts.heading,
                         fontSize: 17,
                         height: 1.3,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ),
                   ),
                   Text(
                     '— $by',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.muted,
@@ -2217,17 +2215,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
+                  color: AppColors.card.withValues(alpha: 0.85),
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
                   a.category,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.greenDark,
+                    color: AppColors.accentDark,
                   ),
                 ),
               ),
@@ -2243,7 +2241,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       fit: BoxFit.cover,
                       cacheWidth: 600,
                       errorBuilder: (_, _, _) =>
-                          const ColoredBox(color: AppColors.mint),
+                          ColoredBox(color: AppColors.mint),
                     ),
                   ),
                 ),
@@ -2252,17 +2250,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 a.title,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14.5,
                   height: 1.2,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.greenDark,
+                  color: AppColors.accentDark,
                 ),
               ),
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Icon(
+                  Icon(
                     LucideIcons.clock,
                     size: 14,
                     color: AppColors.muted,
@@ -2270,7 +2268,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   const SizedBox(width: 5),
                   Text(
                     '${a.readMin} min read',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       color: AppColors.muted,
                     ),
@@ -2479,7 +2477,7 @@ class _PhotoBannerState extends State<_PhotoBanner> {
                           vertical: 11,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppColors.card,
                           borderRadius: BorderRadius.circular(24),
                         ),
                         child: Row(
@@ -2487,17 +2485,17 @@ class _PhotoBannerState extends State<_PhotoBanner> {
                           children: [
                             Text(
                               tr(slide.$3),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w700,
-                                color: AppColors.greenDark,
+                                color: AppColors.accentDark,
                               ),
                             ),
                             const SizedBox(width: 6),
-                            const Icon(
+                            Icon(
                               LucideIcons.arrowRight,
                               size: 16,
-                              color: AppColors.greenDark,
+                              color: AppColors.accentDark,
                             ),
                           ],
                         ),

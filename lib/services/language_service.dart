@@ -12,7 +12,8 @@ enum AppLanguage {
   english('en', 'English', 'English'),
   tamil('ta', 'தமிழ்', 'Tamil'),
   kannada('kn', 'ಕನ್ನಡ', 'Kannada'),
-  malayalam('ml', 'മലയാളം', 'Malayalam');
+  malayalam('ml', 'മലയാളം', 'Malayalam'),
+  hindi('hi', 'हिन्दी', 'Hindi');
 
   const AppLanguage(this.code, this.nativeName, this.englishName);
 

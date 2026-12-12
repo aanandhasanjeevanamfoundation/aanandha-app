@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart' hide Text;
-import 'package:flutter/services.dart';
 
 import '../services/language_service.dart';
 import '../widgets/app_text.dart';
@@ -193,15 +192,15 @@ class _CommunityScreenState extends State<CommunityScreen> {
                       vertical: 11,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.card,
                       borderRadius: BorderRadius.circular(26),
                     ),
                     child: Text(
                       button,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.greenDark,
+                        color: AppColors.accentDark,
                       ),
                     ),
                   ),
@@ -242,17 +241,17 @@ class _CommunityScreenState extends State<CommunityScreen> {
       // No green bar: the page colour with a big dark green title.
       appBar: AppBar(
         backgroundColor: AppColors.cream,
-        foregroundColor: AppColors.greenDark,
-        systemOverlayStyle: SystemUiOverlayStyle.dark,
+        foregroundColor: AppColors.accentDark,
+        systemOverlayStyle: AppColors.overlay,
         centerTitle: false,
         shape: const RoundedRectangleBorder(),
-        title: const Text(
+        title: Text(
           'Community',
           style: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: 28,
             fontWeight: FontWeight.w700,
-            color: AppColors.greenDark,
+            color: AppColors.accentDark,
           ),
         ),
       ),
@@ -289,7 +288,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
           Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Login to join your community group chats.',
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 16, color: AppColors.muted),
@@ -311,9 +310,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.cloud_off, size: 48, color: AppColors.muted),
+              Icon(Icons.cloud_off, size: 48, color: AppColors.muted),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Cannot connect to the server.\nCheck your internet and try '
                 'again.',
                 textAlign: TextAlign.center,
@@ -378,7 +377,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     padding: const EdgeInsets.all(16),
                     child: Column(
                       children: [
-                        const IconBadge(icon: Icons.groups, size: 54),
+                        IconBadge(icon: Icons.groups, size: 54),
                         const SizedBox(height: 10),
                         Text(
                           // Only an admin can create one, so others are not told to.
@@ -401,7 +400,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     ),
                   )
                 else if (communities.isEmpty && _search.text.isNotEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(bottom: 8),
                     child: Text(
                       'No community with that name.',
@@ -427,7 +426,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       onTap: () => _openCommunity(c),
       child: Row(
         children: [
-          const IconBadge(icon: Icons.groups, size: 50),
+          IconBadge(icon: Icons.groups, size: 50),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -440,7 +439,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
                         c.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w800,
                           color: AppColors.text,
@@ -449,12 +448,12 @@ class _CommunityScreenState extends State<CommunityScreen> {
                     ),
                     if (c.isOwner) ...[
                       const SizedBox(width: 6),
-                      const Text(
+                      Text(
                         'Owner',
                         style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.green,
+                          color: AppColors.accent,
                         ),
                       ),
                     ],
@@ -467,14 +466,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
                             '${c.description.isEmpty ? '' : '  ·  ${c.description}'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 14, color: AppColors.muted),
+                  style: TextStyle(fontSize: 14, color: AppColors.muted),
                 ),
               ],
             ),
           ),
           Text(
             chatTime(c.lastAt),
-            style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+            style: TextStyle(fontSize: 12.5, color: AppColors.muted),
           ),
         ],
       ),

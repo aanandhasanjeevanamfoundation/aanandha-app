@@ -29,7 +29,7 @@ Future<void> pickLanguage(BuildContext context) {
                     ? null
                     : Text(lang.englishName),
                 trailing: lang == appLanguage.language
-                    ? const Icon(Icons.check, color: AppColors.green)
+                    ? Icon(Icons.check, color: AppColors.accent)
                     : null,
                 onTap: () {
                   Navigator.of(sheet).pop();
