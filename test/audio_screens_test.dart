@@ -33,11 +33,15 @@ void main() {
   testWidgets('A meditation length can be chosen', (tester) async {
     await _tall(tester);
     await tester.pumpWidget(const MaterialApp(home: MeditationSoundScreen()));
-    expect(find.text('Start 10 min'), findsOneWidget);
+    expect(find.text('Start Meditation'), findsOneWidget);
 
     await tester.tap(find.text('Steady focus'));
     await tester.pump();
-    expect(find.text('Start 15 min'), findsOneWidget);
+    expect(find.text('Start Meditation'), findsOneWidget);
+
+    await tester.tap(find.text('Start Meditation'));
+    await tester.pumpAndSettle();
+    expect(find.text('15-minute guided session'), findsOneWidget);
   });
 
   test('formatDuration shows minutes and seconds', () {
@@ -52,9 +56,7 @@ void main() {
     tester,
   ) async {
     await appProfile.update(firstName: 'Asha', lastName: 'Devi');
-    await tester.pumpWidget(
-      MaterialApp(home: Scaffold(body: ProfileAvatar())),
-    );
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: ProfileAvatar())));
     expect(find.text('AD'), findsOneWidget);
   });
 }

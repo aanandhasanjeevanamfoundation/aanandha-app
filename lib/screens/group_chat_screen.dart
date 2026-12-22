@@ -11,10 +11,14 @@ import 'package:image_picker/image_picker.dart';
 import '../data/mock_data.dart';
 import '../services/api_service.dart';
 import '../services/auth_service.dart';
+import '../services/community_service.dart';
 import '../services/gallery_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/group_avatar.dart';
 import '../widgets/ui.dart';
+import '../services/community_theme.dart';
 import 'community_screen.dart';
+import 'community_settings_screen.dart';
 
 /// The message a reply points at.
 class ReplyQuote {
@@ -44,6 +48,7 @@ class GroupMessage {
     required this.time,
     required this.mine,
     this.imageUrl,
+    this.senderPhoto,
     this.deleted = false,
     this.read = false,
     this.replyTo,
@@ -60,6 +65,7 @@ class GroupMessage {
           DateTime.now(),
       mine: j['mine'] == true,
       imageUrl: j['imageUrl'] as String?,
+      senderPhoto: j['senderPhoto'] as String?,
       deleted: j['deleted'] == true,
       read: j['read'] == true,
       replyTo: r == null
@@ -81,6 +87,9 @@ class GroupMessage {
   /// True when the signed-in member sent it (shown on the right).
   final bool mine;
   final String? imageUrl;
+
+  /// Server path of the sender's profile picture, or null.
+  final String? senderPhoto;
   final bool deleted;
 
   /// A one to one message the other member has opened (blue ticks).
@@ -101,7 +110,20 @@ class GroupChatScreen extends StatefulWidget {
     this.direct = false,
     this.onInfo,
     this.readOnly = false,
+    this.imageUrl,
+    this.communityId,
+    this.theme,
   });
+
+  /// Server path of the group picture (communities), or null.
+  final String? imageUrl;
+
+  /// The community this chat belongs to (null for other chats). Its admin's
+  /// look and the members' pictures apply here.
+  final int? communityId;
+
+  /// The look the admin chose for everyone when the chat was opened.
+  final Map<String, int>? theme;
 
   /// The chat of a community group.
   GroupChatScreen.forGroup(CommunityGroup g, {Key? key})
@@ -164,9 +186,33 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
   String? _error;
   GroupMessage? _replying;
 
+  Timer? _lookTimer;
+
+  /// The admin may change the look while the chat is open: ask again now and
+  /// then, so every member sees the new colours without leaving the chat.
+  Future<void> _refreshLook() async {
+    final id = widget.communityId;
+    if (id == null) return;
+    try {
+      final d = await CommunityService.details(id);
+      if (mounted) communityTheme.setShared(d.theme);
+    } catch (_) {
+      // Keep the look we have; the next round tries again.
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    communityTheme.load();
+    if (widget.communityId != null) {
+      communityTheme.setShared(widget.theme);
+      _refreshLook();
+      _lookTimer = Timer.periodic(
+        const Duration(seconds: 20),
+        (_) => _refreshLook(),
+      );
+    }
     _fetch();
     // Pick up new messages, deletes and read ticks every few seconds.
     _poll = Timer.periodic(const Duration(seconds: 3), (_) => _fetch());
@@ -178,6 +224,9 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
   @override
   void dispose() {
     _poll?.cancel();
+    _lookTimer?.cancel();
+    // Other chats use the member's own look again.
+    if (widget.communityId != null) communityTheme.setShared(null);
     _input.dispose();
     _scroll.dispose();
     _focus.dispose();
@@ -470,6 +519,15 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // The look of the chat (page, bubbles, text size) is the member's choice.
+    return ListenableBuilder(
+      listenable: communityTheme,
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
+    final photo = communityTheme.photoFile;
     return PopScope(
       canPop: !_showEmoji,
       onPopInvokedWithResult: (didPop, _) {
@@ -489,6 +547,15 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
             color: AppColors.accentDark,
           ),
           actions: [
+            IconButton(
+              tooltip: tr('Chat settings'),
+              icon: const Icon(Icons.palette_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CommunitySettingsScreen(),
+                ),
+              ),
+            ),
             if (widget.onInfo != null)
               IconButton(
                 tooltip: tr('Members'),
@@ -500,6 +567,8 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
             children: [
               widget.icon == Icons.person
                   ? MemberAvatar(name: widget.title, radius: 19)
+                  : widget.imageUrl != null
+                  ? GroupAvatar(imageUrl: widget.imageUrl, size: 38)
                   : IconBadge(icon: widget.icon, size: 38),
               const SizedBox(width: 10),
               Expanded(
@@ -529,10 +598,27 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
           ),
         ),
         // A soft green page behind the bubbles, like a chat wallpaper.
-        backgroundColor: AppColors.fill(const Color(0xFFEAF1E6)),
-        body: Column(
+        backgroundColor: communityTheme.wallpaperColor,
+        body: Container(
+          decoration: photo == null
+              ? null
+              : BoxDecoration(
+                  image: DecorationImage(
+                    image: FileImage(photo),
+                    fit: BoxFit.cover,
+                    colorFilter: communityTheme.dimFilter,
+                  ),
+                ),
+          child: Column(
           children: [
-            Expanded(child: _list()),
+            Expanded(
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(communityTheme.scale),
+                ),
+                child: _list(),
+              ),
+            ),
             if (widget.readOnly)
               SafeArea(
                 child: Padding(
@@ -548,6 +634,7 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
               _composer(),
             if (_showEmoji) _emojiPanel(),
           ],
+        ),
         ),
       ),
     );
@@ -677,10 +764,12 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
 
   Widget _bubble(GroupMessage m, {required bool showName}) {
     final mine = m.mine;
-    final width = MediaQuery.of(context).size.width * 0.78;
+    // In a community, the sender's picture shows beside their messages.
+    final avatar = !mine && widget.communityId != null && showName;
+    final width = MediaQuery.of(context).size.width * (avatar ? 0.70 : 0.78);
     return Align(
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: GestureDetector(
+      child: _withAvatar(m, avatar, GestureDetector(
         onLongPress: () => _menu(m),
         // Swipe right on a message to reply, like WhatsApp.
         onHorizontalDragEnd: (d) {
@@ -694,12 +783,14 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
           margin: const EdgeInsets.symmetric(vertical: 2),
           padding: const EdgeInsets.fromLTRB(10, 7, 10, 5),
           decoration: BoxDecoration(
-            color: mine ? AppColors.fill(const Color(0xFFD3EDC9)) : AppColors.card,
+            color: mine
+                ? AppColors.fill(communityTheme.bubbleColor)
+                : communityTheme.receivedColor(AppColors.card),
             borderRadius: BorderRadius.only(
-              topLeft: const Radius.circular(14),
-              topRight: const Radius.circular(14),
-              bottomLeft: Radius.circular(mine ? 14 : 3),
-              bottomRight: Radius.circular(mine ? 3 : 14),
+              topLeft: Radius.circular(communityTheme.radius),
+              topRight: Radius.circular(communityTheme.radius),
+              bottomLeft: Radius.circular(mine ? communityTheme.radius : 3),
+              bottomRight: Radius.circular(mine ? 3 : communityTheme.radius),
             ),
           ),
           child: Column(
@@ -759,7 +850,12 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                     padding: EdgeInsets.only(top: m.imageUrl != null ? 6 : 0),
                     child: Text(
                       m.text,
-                      style: const TextStyle(fontSize: 16, height: 1.3),
+                      style: TextStyle(
+                        fontSize: 16,
+                        height: 1.3,
+                        // Light text on the dark "other members" bubble.
+                        color: mine ? null : communityTheme.receivedText,
+                      ),
                     ),
                   ),
               ],
@@ -773,7 +869,9 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
                       _clock(m.time),
                       style: TextStyle(
                         fontSize: 11.5,
-                        color: AppColors.muted,
+                        color: !mine && communityTheme.receivedText == Colors.white
+                            ? Colors.white70
+                            : AppColors.muted,
                       ),
                     ),
                     const SizedBox(width: 4),
@@ -784,7 +882,26 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
             ],
           ),
         ),
-      ),
+      )),
+    );
+  }
+
+  /// The sender's picture (or first letter) at the left of their message. The
+  /// next messages of the same sender keep the space but show no picture.
+  Widget _withAvatar(GroupMessage m, bool show, Widget bubble) {
+    if (widget.communityId == null || m.mine) return bubble;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        SizedBox(
+          width: 34,
+          child: show
+              ? MemberAvatar(name: m.sender, radius: 14, photoUrl: m.senderPhoto)
+              : null,
+        ),
+        Flexible(child: bubble),
+      ],
     );
   }
 
@@ -796,6 +913,20 @@ class _GroupChatScreenState extends State<GroupChatScreen> {
           appBar: AppBar(
             backgroundColor: Colors.black,
             foregroundColor: Colors.white,
+            actions: [
+              Builder(
+                builder: (ctx) => IconButton(
+                  tooltip: 'Save to gallery',
+                  icon: const Icon(Icons.download_rounded),
+                  onPressed: () async {
+                    final error = await GalleryService.saveNow(path);
+                    if (ctx.mounted) {
+                      showSnack(ctx, error ?? 'Saved to your gallery');
+                    }
+                  },
+                ),
+              ),
+            ],
           ),
           body: Center(
             child: InteractiveViewer(

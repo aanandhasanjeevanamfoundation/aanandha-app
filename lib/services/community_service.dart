@@ -10,6 +10,8 @@ class CommunityInfo {
     required this.isOwner,
     required this.members,
     this.canPost = false,
+    this.imageUrl,
+    this.theme,
     this.lastSender,
     this.lastText,
     this.lastAt,
@@ -22,6 +24,8 @@ class CommunityInfo {
     isOwner: j['isOwner'] == true,
     members: (j['members'] as num?)?.toInt() ?? 1,
     canPost: j['canPost'] == true,
+    imageUrl: j['imageUrl'] as String?,
+    theme: _themeOf(j['theme']),
     lastSender: j['lastSender'] as String?,
     lastText: j['lastText'] as String?,
     lastAt: DateTime.tryParse(j['lastAt'] as String? ?? '')?.toLocal(),
@@ -31,10 +35,29 @@ class CommunityInfo {
   final String name, description;
   final bool isOwner;
 
+  /// Server path of the group picture, or null.
+  final String? imageUrl;
+
+  /// The look the admin chose for everyone (wallpaper, bubble, received,
+  /// shape as numbers), or null when each member uses their own.
+  final Map<String, int>? theme;
+
   /// The admin allowed this member to chat.
   final bool canPost;
   final String? lastSender, lastText;
   final DateTime? lastAt;
+}
+
+/// The admin's look as numbers, or null when there is none (or it is bad).
+Map<String, int>? _themeOf(Object? j) {
+  if (j is! Map) return null;
+  final out = <String, int>{};
+  for (final k in const ['wallpaper', 'bubble', 'received', 'shape']) {
+    final v = j[k];
+    if (v is! num) return null;
+    out[k] = v.toInt();
+  }
+  return out;
 }
 
 class CommunityMember {
@@ -44,6 +67,7 @@ class CommunityMember {
     required this.isOwner,
     required this.isMe,
     this.canPost,
+    this.photoUrl,
   });
 
   factory CommunityMember.fromJson(Map<String, dynamic> j) => CommunityMember(
@@ -52,11 +76,15 @@ class CommunityMember {
     isOwner: j['isOwner'] == true,
     isMe: j['isMe'] == true,
     canPost: j['canPost'] as bool?,
+    photoUrl: j['photoUrl'] as String?,
   );
 
   final int userId;
   final String name;
   final bool isOwner, isMe;
+
+  /// Server path of the member's profile picture, or null.
+  final String? photoUrl;
 
   /// Chat permission; null when the server does not have this feature yet.
   final bool? canPost;
@@ -71,12 +99,16 @@ class CommunityDetails {
     required this.members,
     this.invites = const [],
     this.appUrl = '',
+    this.imageUrl,
+    this.theme,
   });
 
   factory CommunityDetails.fromJson(Map<String, dynamic> j) => CommunityDetails(
     id: (j['id'] as num).toInt(),
     name: j['name'] as String? ?? '',
     description: j['description'] as String? ?? '',
+    imageUrl: j['imageUrl'] as String?,
+    theme: _themeOf(j['theme']),
     isOwner: j['isOwner'] == true,
     members: [
       for (final m in j['members'] as List<dynamic>)
@@ -89,6 +121,12 @@ class CommunityDetails {
   final int id;
   final String name, description;
   final bool isOwner;
+
+  /// Server path of the group picture, or null.
+  final String? imageUrl;
+
+  /// The look the admin chose for everyone, or null.
+  final Map<String, int>? theme;
   final List<CommunityMember> members;
 
   /// Admin only: numbers added that have not registered in the app yet.
@@ -163,6 +201,32 @@ class CommunityService {
   }
 
   /// Admin only: lets a member chat, or stops it.
+  /// Admin only: sets the group picture ([imageUrl] is a path from the upload
+  /// call), or removes it when null.
+  static Future<void> setImage(int id, String? imageUrl) async {
+    await ApiService.postJson('/communities/$id/image', {
+      'imageUrl': imageUrl,
+    }, token: _token);
+  }
+
+  /// Admin only: makes [theme] the look of the chat for every member, or
+  /// lets each member use their own again when null.
+  static Future<void> setTheme(int id, Map<String, int>? theme) async {
+    await ApiService.postJson(
+      '/communities/$id/theme',
+      theme ?? {'reset': true},
+      token: _token,
+    );
+  }
+
+  /// The member's own profile picture for the others to see ([imageUrl] is a
+  /// path from the upload call), or removes it when null.
+  static Future<void> setProfilePhoto(String? imageUrl) async {
+    await ApiService.postJson('/communities/profile-photo', {
+      'imageUrl': imageUrl,
+    }, token: _token);
+  }
+
   static Future<void> setChat(int id, int userId, bool allowed) async {
     await ApiService.postJson('/communities/$id/members/$userId/chat', {
       'allowed': allowed,

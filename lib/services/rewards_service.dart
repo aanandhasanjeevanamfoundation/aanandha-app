@@ -72,6 +72,11 @@ const rewardTasks = <RewardTask>[
 /// The most coins the daily activities can give in one day.
 const dailyCoinLimit = 4;
 
+/// Coins for joining the daily Race Club race (once a day). It is a bonus on
+/// top of the daily activities: it does not count against [dailyCoinLimit] and
+/// it is not one of the activities a journey day needs.
+const raceJoinCoins = 1;
+
 /// Coins, daily streak, today's activities and registered programs, saved on
 /// the device. Tasks reset every day; the streak grows when the member earns
 /// something on consecutive days.
@@ -101,6 +106,24 @@ class AppRewards extends ChangeNotifier {
 
   /// Which daily activities were done on each day (key -> task ids).
   final Map<String, Set<String>> _practiceDays = {};
+
+  /// Days the member joined the daily Race Club race (same key format).
+  final Set<String> _raceDays = {};
+
+  /// Has today's race already given its coins?
+  bool get raceJoinedToday => _raceDays.contains(_today);
+
+  /// Joining the daily race gives [raceJoinCoins] once a day. Returns the coins
+  /// added, or 0 when today's race was already counted.
+  int joinDailyRace() {
+    if (_raceDays.contains(_today)) return 0;
+    _raceDays.add(_today);
+    coins += raceJoinCoins;
+    _log(raceJoinCoins, 'Joined the daily race');
+    _save();
+    scheduleMicrotask(notifyListeners);
+    return raceJoinCoins;
+  }
 
   Timer? _syncTimer;
 
@@ -258,7 +281,21 @@ class AppRewards extends ChangeNotifier {
   int get currentStreak =>
       (_lastActive == _today || _streakAlive(_lastActive)) ? streak : 0;
 
-  bool isDone(String id) => doneToday.contains(id);
+  /// The daily tasks start fresh on a new day, even when the app was never
+  /// closed (left open overnight, or opened again from the background).
+  /// Without this, yesterday's finished tasks would block today's coins.
+  void _rollDay() {
+    final today = _today;
+    if (_tasksDay == today) return;
+    _tasksDay = today;
+    doneToday.clear();
+    _dailyTaskCoins = 0;
+  }
+
+  bool isDone(String id) {
+    _rollDay();
+    return doneToday.contains(id);
+  }
 
   bool isRegistered(String title) => registered.contains(title);
 
@@ -295,6 +332,7 @@ class AppRewards extends ChangeNotifier {
         _daily.addAll(map.map((k, v) => MapEntry(k, (v as num).toInt())));
       }
       _attendedDays.addAll(p.getStringList('attendedDays') ?? const []);
+      _raceDays.addAll(p.getStringList('raceDays') ?? const []);
       final pd = p.getString('practiceDays');
       if (pd != null) {
         (jsonDecode(pd) as Map<String, dynamic>).forEach(
@@ -342,6 +380,7 @@ class AppRewards extends ChangeNotifier {
   /// Awards the task's coins once per day. Returns the coins earned, or 0 if
   /// it was already done today.
   int complete(String id) {
+    _rollDay();
     if (doneToday.contains(id)) return 0;
     final task = rewardTasks.firstWhere((t) => t.id == id);
     doneToday.add(id);
@@ -509,6 +548,7 @@ class AppRewards extends ChangeNotifier {
   /// A program is completed once its weeks have passed since registering.
   /// Adds the coins for each newly completed program and returns the total.
   int checkProgramCompletion(int Function(String title) weeksOf) {
+    _rollDay();
     var earned = 0;
     final now = DateTime.now();
     for (final title in registered) {
@@ -663,6 +703,8 @@ class AppRewards extends ChangeNotifier {
     };
     _attendedDays.removeWhere((k) => !keepAttended.contains(k));
     p.setStringList('attendedDays', _attendedDays.toList());
+    _raceDays.removeWhere((k) => !keepAttended.contains(k));
+    p.setStringList('raceDays', _raceDays.toList());
     _practiceDays.removeWhere((k, _) => !keepAttended.contains(k));
     p.setString(
       'practiceDays',

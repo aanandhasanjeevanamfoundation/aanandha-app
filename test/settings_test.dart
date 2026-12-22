@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:as_foundation_app/data/app_info.dart';
 import 'package:as_foundation_app/screens/settings_screen.dart';
 import 'package:as_foundation_app/services/profile_service.dart';
 import 'package:as_foundation_app/services/settings_service.dart';
@@ -18,6 +19,15 @@ Future<void> _openTile(WidgetTester tester, String title) async {
 }
 
 void main() {
+  test('Terms and privacy cover public, child-safe and community use', () {
+    expect(termsText, contains('SANJEEVI – ANANDHA SANJEEVANAM FOUNDATION'));
+    expect(termsText, contains('Children should participate'));
+    expect(termsText, contains('Community Guidelines'));
+    expect(termsText, contains('unwanted messages'));
+    expect(termsText, contains('I Agree & Continue'));
+    expect(privacyPolicyText, contains('Children and guardians'));
+  });
+
   testWidgets('Every settings option opens something', (tester) async {
     await _openSettings(tester);
 
@@ -26,7 +36,7 @@ void main() {
       ('Phone Number', 'Phone Number'),
       ('Set Password', 'Set Password'),
       ('Membership', 'Membership'),
-      ('Privacy Policy', 'Privacy Policy'),
+      // Privacy Policy opens the public web page in the browser.
       ('Terms & Conditions', 'Terms & Conditions'),
       ('Help & FAQ', 'Help & FAQ'),
       ('Contact Us', 'Contact Us'),
@@ -102,6 +112,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(appProfile.fullName, isEmpty);
-    expect(find.text('Welcome Back'), findsOneWidget);
+    expect(find.textContaining('A moment of calm'), findsOneWidget);
   });
 }

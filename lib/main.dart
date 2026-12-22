@@ -10,7 +10,8 @@ import 'screens/daily_quote_screen.dart';
 import 'screens/intro_video_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/meditation_sound_screen.dart';
-import 'screens/live_sessions_screen.dart';
+import 'data/live_schedule.dart';
+import 'screens/session_countdown_screen.dart';
 import 'services/api_service.dart';
 import 'services/language_service.dart';
 import 'services/auth_service.dart';
@@ -106,8 +107,25 @@ class _BootState extends State<_Boot> with WidgetsBindingObserver {
     // Tapping the morning class reminder opens the live class page.
     appAlarm.onOpenLive = () {
       if (!appAuth.isLoggedIn) return;
+      // Straight into the daily class: it joins the Zoom meeting by itself.
+      // No daily class is fixed any more; only sessions added on the server.
+      final all = [...liveSlots, ...serverSlots];
+      if (all.isEmpty) return;
+      final slot = all.firstWhere(
+        (s) => s.awardsAttendance,
+        orElse: () => all.first,
+      );
       _navKey.currentState?.push(
-        MaterialPageRoute<void>(builder: (_) => const LiveSessionsScreen()),
+        MaterialPageRoute<void>(
+          builder: (_) => SessionCountdownScreen(
+            title: slot.title,
+            startsAt: slot.nextStart(),
+            awardsAttendance: slot.awardsAttendance,
+            classLength: Duration(minutes: slot.minutes),
+            zoomUrl: slot.zoomUrl,
+            autoJoin: true,
+          ),
+        ),
       );
     };
     // The saved login stopped working: go to the Login page and say why.

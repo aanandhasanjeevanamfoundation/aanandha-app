@@ -846,6 +846,21 @@ class _SessionCardState extends State<_SessionCard>
     }
   }
 
+  Future<void> _showGuide() async {
+    final begin = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.card,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (_) => _MeditationGuide(minutes: _minutes),
+    );
+    if (begin == true && mounted) {
+      await _start();
+    }
+  }
+
   @override
   void dispose() {
     _timer?.cancel();
@@ -1253,9 +1268,9 @@ class _SessionCardState extends State<_SessionCard>
               fontWeight: FontWeight.w800,
             ),
           ),
-          onPressed: _start,
+          onPressed: _showGuide,
           icon: const Icon(LucideIcons.play, size: 20),
-          label: Text(done ? 'Meditate again' : 'Start $_minutes min'),
+          label: Text(done ? 'Meditate again' : 'Start Meditation'),
         ),
       ],
     );
@@ -1288,6 +1303,187 @@ class _SessionCardState extends State<_SessionCard>
           ),
           // The daily alarm, joined to the card (hidden while meditating).
           if (!_running) const _AlarmCard(),
+        ],
+      ),
+    );
+  }
+}
+
+class _MeditationGuide extends StatelessWidget {
+  const _MeditationGuide({required this.minutes});
+
+  final int minutes;
+
+  static const _steps = [
+    (
+      'Prepare',
+      'Choose a quiet place, silence notifications and keep a glass of water nearby.',
+    ),
+    (
+      'Posture',
+      'Sit comfortably with your back straight, shoulders relaxed and hands resting gently.',
+    ),
+    (
+      'Breathe',
+      'Close your eyes softly. Inhale naturally through your nose, then breathe out slowly.',
+    ),
+    (
+      'Duration',
+      'Stay with this practice for the selected time. Begin with a shorter session if you are new.',
+    ),
+    (
+      'During meditation',
+      'Follow the breathing cue. If thoughts arise, gently return your attention to the breath.',
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          20,
+          12,
+          20,
+          MediaQuery.viewInsetsOf(context).bottom + 20,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.88,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.border,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text(
+                'How to begin meditation',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: AppFonts.heading,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.accentDark,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                '$minutes-minute guided session',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 13, color: AppColors.muted),
+              ),
+              const SizedBox(height: 16),
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      for (var i = 0; i < _steps.length; i++) ...[
+                        _GuideStep(
+                          number: i + 1,
+                          title: _steps[i].$1,
+                          description: _steps[i].$2,
+                        ),
+                        if (i < _steps.length - 1) const SizedBox(height: 10),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.greenDark,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size.fromHeight(54),
+                  shape: const StadiumBorder(),
+                ),
+                onPressed: () => Navigator.pop(context, true),
+                icon: const Icon(LucideIcons.play, size: 20),
+                label: const Text('Begin meditation'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _GuideStep extends StatelessWidget {
+  const _GuideStep({
+    required this.number,
+    required this.title,
+    required this.description,
+  });
+
+  final int number;
+  final String title;
+  final String description;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.cream,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.greenDark,
+            ),
+            child: Center(
+              child: Text(
+                '$number',
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: AppColors.accentDark,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 13,
+                    height: 1.4,
+                    color: AppColors.text,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );

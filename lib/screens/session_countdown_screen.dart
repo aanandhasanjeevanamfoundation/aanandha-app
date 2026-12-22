@@ -21,6 +21,7 @@ class SessionCountdownScreen extends StatefulWidget {
     this.awardsAttendance = false,
     this.classLength = const Duration(hours: 1),
     this.zoomUrl = '',
+    this.autoJoin = false,
   });
 
   final String title;
@@ -32,6 +33,10 @@ class SessionCountdownScreen extends StatefulWidget {
 
   /// The Zoom link of this session; empty uses the general join page.
   final String zoomUrl;
+
+  /// Opened from the morning reminder: goes into the meeting by itself as soon
+  /// as it can be joined.
+  final bool autoJoin;
 
   /// The Join button opens this long before the class starts.
   static const joinEarly = Duration(minutes: 10);
@@ -46,6 +51,13 @@ class _SessionCountdownScreenState extends State<SessionCountdownScreen> {
 
   late Timer _timer;
   late Duration _left;
+  var _autoJoined = false;
+
+  void _tryAutoJoin() {
+    if (!widget.autoJoin || _autoJoined || !_canJoin) return;
+    _autoJoined = true;
+    _join();
+  }
 
   Duration _remaining() {
     final d = widget.startsAt.difference(DateTime.now());
@@ -58,7 +70,9 @@ class _SessionCountdownScreenState extends State<SessionCountdownScreen> {
     _left = _remaining();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() => _left = _remaining());
+      _tryAutoJoin();
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) => _tryAutoJoin());
   }
 
   @override

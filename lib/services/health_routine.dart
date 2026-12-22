@@ -39,19 +39,33 @@ class HealthRoutine extends ChangeNotifier {
     ),
   ];
 
-  /// The walking plan: minutes to walk on each day, Monday first.
-  static const walkPlan = [20, 20, 25, 25, 30, 30, 15];
+  /// The step goal until the member sets their own.
+  static const defaultWalkGoal = 5000;
 
   /// The activity that the walking routine ticks.
   static const walkId = 'walk_morning';
 
-  /// An easy walking pace and an average step, to turn steps into time and
-  /// distance. Both are estimates.
-  static const stepsPerMinute = 100;
+  /// An average step, to turn steps into distance. An estimate.
   static const metresPerStep = 0.7;
 
   /// Steps walked today.
   int steps = 0;
+
+  /// Steps of the last days (day key -> steps), kept for the daily list.
+  final stepHistory = <String, int>{};
+
+  Future<void> _saveHistory() async {
+    stepHistory[_day] = steps;
+    // Only the last five weeks are kept.
+    final keys = stepHistory.keys.toList();
+    if (keys.length > 35) {
+      final old = keys.take(keys.length - 35).toList();
+      old.forEach(stepHistory.remove);
+    }
+    await _prefs?.setStringList('walk_history', [
+      for (final e in stepHistory.entries) '${e.key}|${e.value}',
+    ]);
+  }
 
   // The phone's step counter at the last reading, and the day it was read.
   int? _counter;
@@ -60,8 +74,19 @@ class HealthRoutine extends ChangeNotifier {
   /// The days (see [dayKey]) on which the walk was completed.
   final walkedDays = <String>{};
 
-  int get walkGoalMinutes => walkPlan[DateTime.now().weekday - 1];
-  int get walkGoalSteps => walkGoalMinutes * stepsPerMinute;
+  /// The daily step goal the member set (null: the plan of the day).
+  int? customGoal;
+
+  int get walkGoalSteps => customGoal ?? defaultWalkGoal;
+
+  /// Saves the member's own daily step goal.
+  Future<void> setWalkGoal(int goal) async {
+    customGoal = goal;
+    final prefs = _prefs ??= await SharedPreferences.getInstance();
+    await prefs.setInt('walk_goal', goal);
+    notifyListeners();
+    await checkWalk();
+  }
 
   bool get walkDone => steps >= walkGoalSteps;
 
@@ -91,6 +116,7 @@ class HealthRoutine extends ChangeNotifier {
     try {
       final prefs = _prefs ??= await SharedPreferences.getInstance();
       await _eraseOldDays(prefs, today);
+      customGoal = prefs.getInt('walk_goal');
       water = prefs.getInt('routine_water_$today') ?? 0;
       waterTimes
         ..clear()
@@ -117,6 +143,12 @@ class HealthRoutine extends ChangeNotifier {
         ..clear()
         ..addAll(prefs.getStringList('routine_activity_$today') ?? const []);
       steps = prefs.getInt('routine_steps_$today') ?? 0;
+      stepHistory.clear();
+      for (final e in prefs.getStringList('walk_history') ?? const <String>[]) {
+        final i = e.lastIndexOf('|');
+        final n = int.tryParse(e.substring(i + 1));
+        if (i > 0 && n != null) stepHistory[e.substring(0, i)] = n;
+      }
       _counter = prefs.getInt('routine_counter');
       _counterDay = prefs.getString('routine_counter_day');
       walkedDays
@@ -224,22 +256,42 @@ class HealthRoutine extends ChangeNotifier {
   /// phone started. The difference from the last reading of today is added, so
   /// steps walked while the app was closed count too. The first reading of a day
   /// is only the starting point.
-  Future<void> stepReading(int total) async {
+  ///
+  /// With [count] false (tracking is OFF) the reading only moves the starting
+  /// point, so steps walked while tracking was off are never added.
+  Future<void> stepReading(int total, {bool count = true}) async {
     await load();
     final last = _counter;
+    // The steps this reading adds, less the ones already shown live.
     var walked = 0;
-    if (last != null && _counterDay == _day) {
+    if (count && last != null && _counterDay == _day) {
       // A smaller number: the phone was restarted and counts from zero again.
-      walked = total >= last ? total - last : total;
+      final delta = total >= last ? total - last : total;
+      walked = delta - _livePending;
     }
+    _livePending = 0;
     _counter = total;
     _counterDay = _day;
-    steps += walked;
-    if (walked > 0) notifyListeners();
+    steps = (steps + walked).clamp(0, 1 << 30);
+    if (walked != 0) notifyListeners();
     await _prefs?.setInt('routine_counter', total);
     await _prefs?.setString('routine_counter_day', _day);
     await _prefs?.setInt('routine_steps_$_day', steps);
+    if (walked != 0) await _saveHistory();
     await checkWalk();
+  }
+
+  // Steps shown live (one by one) that the step counter has not confirmed yet.
+  int _livePending = 0;
+
+  /// One step has just been taken (the phone's step detector): it shows at
+  /// once. The step counter reading that follows corrects any difference, so
+  /// no step is counted twice.
+  void liveStep() {
+    if (_day.isEmpty) return;
+    steps++;
+    _livePending++;
+    notifyListeners();
   }
 
   /// Ticks the walking routine once today's goal has been walked.

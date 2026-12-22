@@ -21,6 +21,10 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _index = 0;
+
+  /// Tabs opened so far. Only these are built, so the app opens fast: the
+  /// other tabs are built the first time they are tapped, then kept alive.
+  final _opened = <int>{0};
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
@@ -49,8 +53,14 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   void _go(int index) {
     // Tapping Home always shows the full Home page again.
     if (index == 0) homeReset.value++;
-    setState(() => _index = index);
+    setState(() {
+      _index = index;
+      _opened.add(index);
+    });
   }
+
+  Widget _tab(int i, Widget Function() build) =>
+      _opened.contains(i) ? build() : const SizedBox.shrink();
 
   @override
   Widget build(BuildContext context) {
@@ -68,11 +78,17 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
               onTab: _go,
               onMenu: () => _scaffoldKey.currentState?.openDrawer(),
             ),
-            const CalendarScreen(),
+            _tab(1, () => const CalendarScreen()),
             // The Health page's animations run only while its tab is open.
-            TickerMode(enabled: _index == 2, child: const HealthScreen()),
-            const CommunityScreen(),
-            const ProfileScreen(),
+            _tab(
+              2,
+              () => TickerMode(
+                enabled: _index == 2,
+                child: const HealthScreen(),
+              ),
+            ),
+            _tab(3, () => const CommunityScreen()),
+            _tab(4, () => const ProfileScreen()),
           ],
         ),
         bottomNavigationBar: FloatingNavBar(

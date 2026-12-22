@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart' hide Text;
 
 import '../widgets/app_text.dart';
+import '../widgets/plain_app_bar.dart';
 
 import '../theme/app_theme.dart';
 
@@ -14,7 +15,7 @@ class LegalScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: plainAppBar(title),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Text(

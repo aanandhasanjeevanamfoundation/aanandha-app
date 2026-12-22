@@ -13,11 +13,11 @@ import '../services/step_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/app_text.dart';
 import '../widgets/health_art.dart';
-import '../widgets/milestones_button.dart';
 import 'health_activity_screen.dart';
 import 'health_food_screen.dart';
 import 'health_water_screen.dart';
 import 'meditation_sound_screen.dart';
+import 'milestones_screen.dart';
 
 /// The Health tab, "My Daily Health": the daily routine in four parts (water,
 /// food, activity, meditation) and how much of it is done today.
@@ -224,10 +224,41 @@ class _HealthScreenState extends State<HealthScreen>
       ],
     );
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(child: title),
         const SizedBox(width: 10),
-        const MilestonesButton(),
+        // Milestones button, top right.
+        Material(
+          color: AppColors.greenDark,
+          borderRadius: BorderRadius.circular(22),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _open(const MilestonesScreen()),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.star_rounded,
+                    size: 18,
+                    color: Color(0xFFFFD257),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Milestones',
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ],
     );
   }

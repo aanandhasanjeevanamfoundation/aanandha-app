@@ -3,10 +3,31 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:as_foundation_app/main.dart';
 import 'package:as_foundation_app/screens/edit_profile_screen.dart';
+import 'package:as_foundation_app/screens/register_screen.dart';
 import 'package:as_foundation_app/services/profile_service.dart';
 
 void main() {
   _editProfileTests();
+
+  testWidgets('Registration requires Terms & Conditions acceptance', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: RegisterScreen()));
+
+    expect(find.text('I Agree & Continue'), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
+
+    await tester.tap(find.byType(Checkbox));
+    await tester.pump();
+
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNotNull,
+    );
+  });
 
   testWidgets('Opens on Register; Login asks for email and password', (tester) async {
     // showIntro: false = the intro video was already seen on this phone.

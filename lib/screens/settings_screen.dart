@@ -4,7 +4,9 @@ import '../widgets/app_text.dart';
 import '../widgets/language_sheet.dart';
 
 import '../data/app_info.dart';
+import '../services/api_service.dart';
 import '../services/auth_service.dart';
+import '../services/link_service.dart';
 import '../services/language_service.dart';
 import '../services/meditation_alarm_service.dart';
 import '../services/notification_service.dart';
@@ -143,6 +145,23 @@ class SettingsScreen extends StatelessWidget {
       builder: (_) => const _DeleteAccountDialog(),
     );
     if (ok != true) return;
+    // The account is deleted on the server first; only then is the phone
+    // cleared. If it fails the member can try again.
+    try {
+      if (appAuth.token != null) {
+        await ApiService.deleteJson('/account', token: appAuth.token);
+      }
+    } catch (_) {
+      if (context.mounted) {
+        showSnack(context, 'Could not delete the account. Check the internet and try again.');
+      }
+      return;
+    }
+    try {
+      await appAuth.signOut();
+    } catch (_) {
+      // The account is already gone from the server.
+    }
     await appProfile.clear();
     await appSettings.reset();
     savedArticles.clear();
@@ -294,13 +313,21 @@ class SettingsScreen extends StatelessWidget {
                 _Tile(
                   icon: Icons.privacy_tip_outlined,
                   title: 'Privacy Policy',
-                  onTap: () => _open(
-                    context,
-                    const LegalScreen(
-                      title: 'Privacy Policy',
-                      text: privacyPolicyText,
-                    ),
-                  ),
+                  onTap: () async {
+                    // The public web page; the text in the app is the fallback.
+                    final opened = await LinkService.open(
+                      '${ApiService.siteUrl}/privacy',
+                    ).catchError((_) => false);
+                    if (!opened && context.mounted) {
+                      _open(
+                        context,
+                        const LegalScreen(
+                          title: 'Privacy Policy',
+                          text: privacyPolicyText,
+                        ),
+                      );
+                    }
+                  },
                 ),
                 _Tile(
                   icon: Icons.description_outlined,
@@ -629,7 +656,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Text(
-            'This removes your profile, photo and settings from this device. '
+            'This permanently deletes your account and its data from our server and this device. '
             'Type DELETE to confirm.',
           ),
           const SizedBox(height: 12),

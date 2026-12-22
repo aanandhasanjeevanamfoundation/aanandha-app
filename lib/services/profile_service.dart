@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -5,6 +6,10 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'api_service.dart';
+import 'auth_service.dart';
+import 'community_service.dart';
 
 /// The signed-in member's profile, saved on the device.
 class UserProfile extends ChangeNotifier {
@@ -103,6 +108,7 @@ class UserProfile extends ChangeNotifier {
     photoPath = saved.path;
     await _prefs?.setString('p_photo', photoPath);
     notifyListeners();
+    unawaited(syncPhotoIfNeeded());
   }
 
   Future<void> removePhoto() async {
@@ -110,6 +116,41 @@ class UserProfile extends ChangeNotifier {
     photoPath = '';
     await _prefs?.remove('p_photo');
     notifyListeners();
+    unawaited(syncPhotoIfNeeded());
+  }
+
+  bool _syncingPhoto = false;
+
+  /// Makes the photo on the server the same as this phone's, so the other
+  /// members of the communities see it too. Does nothing when the member is
+  /// not signed in, offline, or the server already has this photo; it simply
+  /// tries again the next time (the community page asks too).
+  Future<void> syncPhotoIfNeeded() async {
+    final token = appAuth.token;
+    if (token == null || _syncingPhoto) return;
+    final path = photoPath;
+    if (_prefs?.getString('p_photo_synced') == path) return;
+    _syncingPhoto = true;
+    try {
+      String? url;
+      if (path.isNotEmpty) {
+        final file = File(path);
+        if (!file.existsSync()) return;
+        url = await ApiService.uploadImage(
+          await file.readAsBytes(),
+          'jpg',
+          token: token,
+        );
+      }
+      await CommunityService.setProfilePhoto(url);
+      await _prefs?.setString('p_photo_synced', path);
+    } catch (_) {
+      // Offline or an older server: the next call tries again.
+    } finally {
+      _syncingPhoto = false;
+    }
+    // The member picked another photo while this one was being sent.
+    if (photoPath != path) unawaited(syncPhotoIfNeeded());
   }
 
   bool get hasPassword => (_prefs?.getString('p_pw') ?? '').isNotEmpty;

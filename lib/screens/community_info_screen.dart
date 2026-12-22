@@ -1,13 +1,19 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart' hide Text;
+import 'package:image_picker/image_picker.dart';
 
 import '../services/language_service.dart';
 import '../widgets/app_text.dart';
 
 import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../services/community_service.dart';
+import '../services/community_theme.dart';
 import '../services/link_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/design.dart';
+import '../widgets/group_avatar.dart';
 import '../widgets/plain_app_bar.dart';
 import '../widgets/ui.dart';
 import 'member_picker_screen.dart';
@@ -45,6 +51,170 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
     } catch (_) {
       if (mounted) setState(() => _failed = true);
     }
+  }
+
+  var _savingImage = false;
+
+  /// Admin: pick a picture, send it to the server, and make it the group
+  /// picture for every member.
+  Future<void> _pickGroupImage(ImageSource source) async {
+    try {
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 800,
+        imageQuality: 80,
+      );
+      if (file == null) return;
+      setState(() => _savingImage = true);
+      final bytes = await File(file.path).readAsBytes();
+      final lower = file.path.toLowerCase();
+      final ext = lower.endsWith('.png') ? 'png' : 'jpg';
+      final url = await ApiService.uploadImage(
+        bytes,
+        ext,
+        token: appAuth.token,
+      );
+      await CommunityService.setImage(widget.id, url);
+      await _load();
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message);
+    } catch (_) {
+      if (mounted) showSnack(context, 'Could not set the group picture');
+    } finally {
+      if (mounted) setState(() => _savingImage = false);
+    }
+  }
+
+  Future<void> _removeGroupImage() async {
+    setState(() => _savingImage = true);
+    try {
+      await CommunityService.setImage(widget.id, null);
+      await _load();
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message);
+    } catch (_) {
+      if (mounted) showSnack(context, 'Could not remove the picture');
+    } finally {
+      if (mounted) setState(() => _savingImage = false);
+    }
+  }
+
+  void _groupImageSheet(CommunityDetails d) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (sheet) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: Icon(Icons.photo_library_outlined, color: AppColors.accent),
+              title: const Text('Choose from gallery'),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                _pickGroupImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: Icon(Icons.photo_camera_outlined, color: AppColors.accent),
+              title: const Text('Take a photo'),
+              onTap: () {
+                Navigator.of(sheet).pop();
+                _pickGroupImage(ImageSource.camera);
+              },
+            ),
+            if ((d.imageUrl ?? '').isNotEmpty)
+              ListTile(
+                leading: const Icon(Icons.delete_outline, color: Colors.red),
+                title: const Text(
+                  'Remove picture',
+                  style: TextStyle(color: Colors.red),
+                ),
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  _removeGroupImage();
+                },
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  var _savingLook = false;
+
+  /// Admin: the chat colours, page and bubble shape the admin picked in Chat
+  /// settings become the look of this community for every member.
+  Future<void> _setLook(bool everyone) async {
+    setState(() => _savingLook = true);
+    try {
+      await communityTheme.load();
+      await CommunityService.setTheme(
+        widget.id,
+        everyone ? communityTheme.ownLook : null,
+      );
+      await _load();
+      if (mounted) {
+        showSnack(
+          context,
+          everyone
+              ? 'Everyone now sees this look'
+              : 'Members can use their own look again',
+        );
+      }
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message);
+    } catch (_) {
+      if (mounted) showSnack(context, 'Could not change the look');
+    } finally {
+      if (mounted) setState(() => _savingLook = false);
+    }
+  }
+
+  Widget _lookCard(CommunityDetails d) {
+    final on = d.theme != null;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Community look',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppColors.accentDark,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            on
+                ? 'Every member sees the colours you chose.'
+                : 'Each member uses their own chat colours. Pick colours in '
+                      'Chat settings (the palette button in the chat), then '
+                      'apply them to everyone here.',
+            style: TextStyle(fontSize: 13, color: AppColors.muted),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _savingLook ? null : () => _setLook(true),
+              icon: const Icon(Icons.palette_outlined),
+              label: Text(on ? 'Update look for everyone' : 'Use my look for everyone'),
+            ),
+          ),
+          if (on)
+            TextButton(
+              onPressed: _savingLook ? null : () => _setLook(false),
+              child: const Text('Let members choose their own'),
+            ),
+        ],
+      ),
+    );
   }
 
   Future<void> _run(Future<void> Function() job, String error) async {
@@ -231,8 +401,55 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
           : ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Center(child: IconBadge(icon: Icons.groups, size: 72)),
-                const SizedBox(height: 12),
+                Center(
+                  child: InkWell(
+                    // Only the admin can change the group picture.
+                    onTap: d.isOwner && !_savingImage
+                        ? () => _groupImageSheet(d)
+                        : null,
+                    customBorder: const CircleBorder(),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        GroupAvatar(imageUrl: d.imageUrl, size: 96),
+                        if (_savingImage)
+                          const SizedBox(
+                            width: 96,
+                            height: 96,
+                            child: CircularProgressIndicator(),
+                          ),
+                        if (d.isOwner && !_savingImage)
+                          Positioned(
+                            right: 0,
+                            bottom: 0,
+                            child: CircleAvatar(
+                              radius: 15,
+                              backgroundColor: AppColors.greenDark,
+                              child: const Icon(
+                                Icons.photo_camera_rounded,
+                                size: 16,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                if (d.isOwner)
+                  Center(
+                    child: TextButton.icon(
+                      onPressed: _savingImage ? null : () => _groupImageSheet(d),
+                      icon: const Icon(Icons.add_a_photo_outlined, size: 18),
+                      label: Text(
+                        (d.imageUrl ?? '').isEmpty
+                            ? 'Add group photo'
+                            : 'Change group photo',
+                      ),
+                    ),
+                  )
+                else
+                  const SizedBox(height: 12),
                 Text(
                   d.name,
                   textAlign: TextAlign.center,
@@ -251,6 +468,7 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
                   ),
                 ],
                 const SizedBox(height: 20),
+                if (d.isOwner) _lookCard(d),
                 SectionHeader('${d.members.length} members'),
                 if (d.isOwner)
                   Padding(
@@ -273,7 +491,11 @@ class _CommunityInfoScreenState extends State<CommunityInfoScreen> {
                 for (final m in d.members)
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: MemberAvatar(name: m.name, radius: 22),
+                    leading: MemberAvatar(
+                      name: m.name,
+                      radius: 22,
+                      photoUrl: m.photoUrl,
+                    ),
                     title: Text(
                       m.isMe ? '${m.name} (You)' : m.name,
                       style: const TextStyle(fontWeight: FontWeight.w700),

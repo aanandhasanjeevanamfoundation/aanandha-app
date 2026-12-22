@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 
 import 'app_text.dart';
 
+import '../services/api_service.dart';
 import '../services/rewards_service.dart';
 import '../theme/app_theme.dart';
 import 'nature_scene.dart';
@@ -158,13 +159,37 @@ class IconBadge extends StatelessWidget {
 
 /// Round avatar showing the first letter of a member's name.
 class MemberAvatar extends StatelessWidget {
-  const MemberAvatar({super.key, required this.name, this.radius = 20});
+  const MemberAvatar({
+    super.key,
+    required this.name,
+    this.radius = 20,
+    this.photoUrl,
+  });
 
   final String name;
   final double radius;
 
+  /// Server path of the member's profile picture; the letter shows without it.
+  final String? photoUrl;
+
   @override
   Widget build(BuildContext context) {
+    final url = photoUrl;
+    if (url != null && url.isNotEmpty) {
+      return ClipOval(
+        child: Image.network(
+          ApiService.fileUrl(url),
+          width: radius * 2,
+          height: radius * 2,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => _letter(),
+        ),
+      );
+    }
+    return _letter();
+  }
+
+  Widget _letter() {
     return CircleAvatar(
       radius: radius,
       backgroundColor: AppColors.mint,

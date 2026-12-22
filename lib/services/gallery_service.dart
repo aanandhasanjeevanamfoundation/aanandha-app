@@ -59,6 +59,32 @@ class GalleryService {
     }
   }
 
+  /// Saves the picture at the server [path] when the member taps Save. It
+  /// saves even if it was saved before, and says why when it fails.
+  static Future<String?> saveNow(String path) async {
+    try {
+      if (!await Gal.hasPermission(toAlbum: true) &&
+          !await Gal.requestPermission(toAlbum: true)) {
+        return 'Allow photo access to save pictures';
+      }
+      final res = await http
+          .get(Uri.parse(ApiService.fileUrl(path)))
+          .timeout(const Duration(seconds: 30));
+      if (res.statusCode != 200 || res.bodyBytes.isEmpty) {
+        return 'The picture is no longer on the server';
+      }
+      await Gal.putImageBytes(
+        Uint8List.fromList(res.bodyBytes),
+        album: 'Aanandha Sanjeevanam',
+      );
+      await _remember(path);
+      return null;
+    } catch (e) {
+      appErrorLog.add('Gallery', 'Could not save $path: $e');
+      return 'Could not save the picture';
+    }
+  }
+
   /// Saves bytes the member just took with the camera.
   static Future<void> saveBytes(List<int> bytes, String path) async {
     try {

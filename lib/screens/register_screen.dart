@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart' hide Text;
 
+import '../data/app_info.dart';
 import '../services/language_service.dart';
 import '../widgets/app_text.dart';
 
@@ -9,6 +10,7 @@ import '../services/profile_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui.dart';
 import 'login_screen.dart';
+import 'legal_screen.dart';
 import 'otp_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -27,6 +29,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _password = TextEditingController();
   bool _hidePassword = true;
   bool _busy = false;
+  bool _agreed = false;
 
   @override
   void dispose() {
@@ -43,6 +46,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
+    if (!_agreed) {
+      showSnack(context, 'Please agree to the Terms & Conditions');
+      return;
+    }
     final phone = _phone.text.trim();
     setState(() => _busy = true);
     try {
@@ -181,9 +188,50 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Checkbox(
+                    value: _agreed,
+                    onChanged: (value) =>
+                        setState(() => _agreed = value ?? false),
+                  ),
+                  Expanded(
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const LegalScreen(
+                            title: 'Terms & Conditions',
+                            text: termsText,
+                          ),
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text.rich(
+                          TextSpan(
+                            text: 'I have read and agree to the ',
+                            style: TextStyle(color: AppColors.text),
+                            children: [
+                              TextSpan(
+                                text: 'Terms & Conditions',
+                                style: TextStyle(
+                                  color: AppColors.accent,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
               FilledButton(
-                onPressed: _busy ? null : _submit,
-                child: Text(_busy ? 'Sending...' : 'Send OTP'),
+                onPressed: _busy || !_agreed ? null : _submit,
+                child: Text(_busy ? 'Sending...' : 'I Agree & Continue'),
               ),
               const SizedBox(height: 12),
               Center(

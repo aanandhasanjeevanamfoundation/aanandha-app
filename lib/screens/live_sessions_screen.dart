@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -32,14 +34,64 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
   /// An admin can add a session. Its Zoom link is created automatically.
   var _isAdmin = false;
 
+  Timer? _live;
+
   @override
   void initState() {
     super.initState();
     _checkAdmin();
-    // Pick up sessions added meanwhile.
-    appData.refresh().then((_) {
-      if (mounted) setState(() {});
-    });
+    // Pick up sessions added meanwhile, and keep checking the server while
+    // this page is open, so a new or removed session shows by itself.
+    _reload();
+    _live = Timer.periodic(const Duration(seconds: 20), (_) => _reload());
+  }
+
+  @override
+  void dispose() {
+    _live?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    await appData.refresh();
+    if (mounted) setState(() {});
+  }
+
+  /// An admin removes a session they added. The fixed daily class cannot be
+  /// removed.
+  Future<void> _remove(LiveSlot slot) async {
+    final id = slot.id;
+    if (id == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: const Text('Remove this session?'),
+        content: Text(slot.title),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: const Text(
+              'Remove',
+              style: TextStyle(color: Colors.redAccent),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ApiService.deleteJson('/sessions/$id', token: appAuth.token);
+      await _reload();
+      if (mounted) showSnack(context, 'Session removed');
+    } on ApiException catch (e) {
+      if (mounted) showSnack(context, e.message);
+    } catch (_) {
+      if (mounted) showSnack(context, 'Could not remove the session');
+    }
   }
 
   Future<void> _checkAdmin() async {
@@ -97,50 +149,101 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
         children: [
           Padding(padding: const EdgeInsets.all(14), child: _tabs()),
           Expanded(
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 90),
-              children: [
-                if (!_upcoming) ...[
-                  SoftCard(
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const RecordingsScreen()),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(LucideIcons.circlePlay, color: AppColors.accent),
-                        const SizedBox(width: 12),
-                        const Expanded(child: Text('Class Recordings')),
-                        Icon(LucideIcons.chevronRight, color: AppColors.muted),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                ],
-                if (_upcoming)
-                  for (final (slot, start) in upcoming) ...[
-                    _card(
-                      icon: slot.icon,
-                      photo: slot.photo,
-                      title: slot.title,
-                      when:
-                          '${LiveSlot.dayText(start)}   |   ${slot.timeRange(start)}',
-                      live: slot.isLive(start),
-                      onJoin: () => _join(slot, start),
-                    ),
-                    const SizedBox(height: 12),
-                  ]
-                else if (past.isEmpty)
-                  const Center(child: Text('No sessions'))
-                else
-                  for (final s in past) ...[
-                    _card(
-                      icon: s.icon,
-                      title: s.title,
-                      when: '${s.date}   |   ${s.time}',
+            child: RefreshIndicator(
+              onRefresh: _reload,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 90),
+                children: [
+                  if (!_upcoming) ...[
+                    SoftCard(
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const RecordingsScreen(),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(LucideIcons.circlePlay, color: AppColors.accent),
+                          const SizedBox(width: 12),
+                          const Expanded(child: Text('Class Recordings')),
+                          Icon(
+                            LucideIcons.chevronRight,
+                            color: AppColors.muted,
+                          ),
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 12),
                   ],
-              ],
+                  if (_upcoming && upcoming.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 48),
+                      child: Center(
+                        child: Text(
+                          'No upcoming live sessions',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.text,
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (_upcoming)
+                    for (final (slot, start) in upcoming) ...[
+                      _card(
+                        icon: slot.icon,
+                        photo: slot.photo,
+                        title: slot.title,
+                        when:
+                            '${LiveSlot.dayText(start)}   |   ${slot.timeRange(start)}',
+                        live: slot.isLive(start),
+                        onJoin: () => _join(slot, start),
+                        onDelete: _isAdmin && slot.id != null
+                            ? () => _remove(slot)
+                            : null,
+                      ),
+                      const SizedBox(height: 12),
+                    ]
+                  else if (past.isEmpty)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 48),
+                      child: Column(
+                        children: [
+                          Icon(
+                            LucideIcons.video,
+                            size: 44,
+                            color: AppColors.muted,
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No past sessions yet',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.text,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Sessions you attended will show here.',
+                            style: TextStyle(color: AppColors.muted),
+                          ),
+                        ],
+                      ),
+                    )
+                  else
+                    for (final s in past) ...[
+                      _card(
+                        icon: s.icon,
+                        title: s.title,
+                        when: '${s.date}   |   ${s.time}',
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                ],
+              ),
             ),
           ),
         ],
@@ -197,6 +300,7 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
     required String when,
     bool live = false,
     VoidCallback? onJoin,
+    VoidCallback? onDelete,
     String? photo,
   }) {
     return Container(
@@ -218,11 +322,7 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
             ),
             child: photo != null
                 ? Image.asset(photo, fit: BoxFit.cover, cacheWidth: 400)
-                : Icon(
-                    LucideIcons.video,
-                    size: 28,
-                    color: AppColors.accent,
-                  ),
+                : Icon(LucideIcons.video, size: 28, color: AppColors.accent),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -263,6 +363,13 @@ class _LiveSessionsScreenState extends State<LiveSessionsScreen> {
               ],
             ),
           ),
+          if (onDelete != null)
+            IconButton(
+              tooltip: 'Remove session',
+              icon: const Icon(LucideIcons.trash2, size: 20),
+              color: Colors.redAccent,
+              onPressed: onDelete,
+            ),
           if (onJoin != null) ...[
             const SizedBox(width: 6),
             GestureDetector(

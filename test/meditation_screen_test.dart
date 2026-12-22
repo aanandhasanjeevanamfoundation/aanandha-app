@@ -38,9 +38,7 @@ void main() {
       tester,
     ) async {
       _phone(tester, size);
-      await tester.pumpWidget(
-        const MaterialApp(home: MeditationSoundScreen()),
-      );
+      await tester.pumpWidget(const MaterialApp(home: MeditationSoundScreen()));
       await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);
       expect(find.text('Daily Meditation'), findsOneWidget);
@@ -55,30 +53,40 @@ void main() {
     });
   }
 
-  testWidgets('a session counts down, can end early, gives no coins', (
-    tester,
-  ) async {
+  testWidgets('a guided session can end early without coins', (tester) async {
     _phone(tester, const Size(360, 800));
     await tester.pumpWidget(const MaterialApp(home: MeditationSoundScreen()));
     await tester.pump(const Duration(milliseconds: 400));
     final before = appRewards.coins;
 
-    await tester.ensureVisible(find.text('Start 10 min'));
+    await tester.ensureVisible(find.text('Start Meditation'));
     await tester.pump();
-    await tester.tap(find.text('Start 10 min'));
-    await tester.pump();
+    await tester.tap(find.text('Start Meditation'));
+    await tester.pumpAndSettle();
+    expect(find.text('How to begin meditation'), findsOneWidget);
+    expect(find.text('Prepare'), findsOneWidget);
+    expect(find.text('Posture'), findsOneWidget);
+    expect(find.text('Breathe'), findsOneWidget);
+    expect(find.text('Duration'), findsOneWidget);
+    expect(find.text('During meditation'), findsOneWidget);
+
+    await tester.tap(find.text('Begin meditation'));
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('End session'), findsOneWidget);
     expect(find.text('DAILY ALARM'), findsNothing); // hidden while running
     expect(find.text('10:00'), findsOneWidget);
 
-    // The clock runs on real time, so let two real seconds pass.
-    await tester.runAsync(() => Future<void>.delayed(const Duration(seconds: 2)));
-    await tester.pump(const Duration(seconds: 1));
+    // Let the test audio player's 30-second preparation timer finish.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(seconds: 31)),
+    );
+    await tester.pump(const Duration(seconds: 31));
+    await tester.pump();
     expect(find.text('10:00'), findsNothing);
 
     await tester.tap(find.text('End session'));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Start 10 min'), findsOneWidget);
+    expect(find.text('Start Meditation'), findsOneWidget);
     expect(appRewards.coins, before);
     // The only errors left are the missing audio event streams of a test run.
     while (tester.takeException() != null) {}

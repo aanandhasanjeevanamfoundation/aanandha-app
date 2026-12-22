@@ -117,24 +117,9 @@ class LiveSlot {
       '${_days[d.weekday - 1]}, ${d.day} ${_months[d.month - 1]} ${d.year}';
 }
 
-/// The daily sessions. Add another slot here to add another daily session.
-const liveSlots = <LiveSlot>[
-  LiveSlot(
-    title: 'Relax & Reconnect',
-    hour: 5,
-    awardsAttendance: true,
-    icon: Icons.self_improvement,
-    photo: 'assets/images/hero/relax_reconnect.jpg',
-  ),
-  // The weekly evening session: Thursdays only, 7:00 PM to 8:00 PM.
-  LiveSlot(
-    title: 'Weekly Live Session',
-    hour: 19,
-    icon: Icons.nightlight_round,
-    weekdays: {DateTime.thursday},
-    photo: 'assets/images/hero/core_values.jpg',
-  ),
-];
+/// Fixed daily sessions: none. Sessions appear only when they are added from
+/// the admin dashboard (see [serverSlots]).
+const liveSlots = <LiveSlot>[];
 
 /// Sessions scheduled on the server (see as_backend manage-sessions.js).
 final serverSlots = <LiveSlot>[];

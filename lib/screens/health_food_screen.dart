@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart' hide Text;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -70,6 +72,56 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
 
   DateTime _dayAfter(int i) => DateTime(_date.year, _date.month, _date.day + i);
 
+  Timer? _clockTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _followTime();
+    // Slots open and close with the clock, so the page checks it every 20 s.
+    _clockTimer = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (mounted) setState(_followTime);
+    });
+  }
+
+  @override
+  void dispose() {
+    _clockTimer?.cancel();
+    super.dispose();
+  }
+
+  /// Today a slot can be opened only at its own time (or once it was eaten).
+  /// Other days only show the plan.
+  bool _selectable(int i) =>
+      _day != 0 || healthRoutine.mealOpen(i) || healthRoutine.meals.contains(i);
+
+  /// Today: shows the slot that is open now, or else the next one to come.
+  void _followTime() {
+    if (_day != 0 || _selectable(_mealTab)) return;
+    for (var i = 0; i < _meals.length; i++) {
+      if (_selectable(i)) {
+        _mealTab = i;
+        return;
+      }
+    }
+    final hour = DateTime.now().hour;
+    final next = HealthRoutine.mealStartHours.indexWhere((h) => h > hour);
+    _mealTab = next < 0 ? _meals.length - 1 : next;
+  }
+
+  void _pickMeal(int i) {
+    if (!_selectable(i)) {
+      final msg = healthRoutine.mealOver(i)
+          ? 'Time is over (${_windows[i]})'
+          : 'Opens at ${_times[i]}';
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text(msg)));
+      return;
+    }
+    setState(() => _mealTab = i);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -96,7 +148,9 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
                       : null,
                   style: FilledButton.styleFrom(
                     backgroundColor: eaten ? AppColors.mint : AppColors.green,
-                    foregroundColor: eaten ? AppColors.accentDark : Colors.white,
+                    foregroundColor: eaten
+                        ? AppColors.accentDark
+                        : Colors.white,
                     minimumSize: const Size.fromHeight(54),
                     shape: const StadiumBorder(),
                   ),
@@ -249,7 +303,10 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
           final selected = i == _day;
           return _dayBox(
             selected: selected,
-            onTap: () => setState(() => _day = i),
+            onTap: () => setState(() {
+              _day = i;
+              _followTime();
+            }),
             top: i == 0
                 ? 'Today'
                 : weeklyMenu[d.weekday - 1].day.substring(0, 3),
@@ -319,56 +376,61 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
   Widget _mealCard(int i, List<MonthMeal> meals) {
     return Expanded(
       child: GestureDetector(
-        onTap: () => setState(() => _mealTab = i),
-        child: Container(
-          margin: EdgeInsets.only(left: i > 0 ? 8 : 0),
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-          decoration: BoxDecoration(
-            color: _mealTab == i ? AppColors.mint : AppColors.card,
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: _mealTab == i ? AppColors.accent : AppColors.border,
+        onTap: () => _pickMeal(i),
+        child: Opacity(
+          opacity: _selectable(i) ? 1 : 0.5,
+          child: Container(
+            margin: EdgeInsets.only(left: i > 0 ? 8 : 0),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+            decoration: BoxDecoration(
+              color: _mealTab == i ? AppColors.mint : AppColors.card,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: _mealTab == i ? AppColors.accent : AppColors.border,
+              ),
             ),
-          ),
-          child: Column(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: AppColors.greenDark,
-                child: Icon(_mealIcons[i], size: 19, color: Colors.white),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                _times[i],
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.accent,
+            child: Column(
+              children: [
+                CircleAvatar(
+                  radius: 20,
+                  backgroundColor: AppColors.greenDark,
+                  child: Icon(_mealIcons[i], size: 19, color: Colors.white),
                 ),
-              ),
-              Text(
-                _meals[i],
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, color: AppColors.muted),
-              ),
-              const SizedBox(height: 8),
-              if (_day == 0 && healthRoutine.meals.contains(i))
-                Icon(
-                  LucideIcons.circleCheck,
-                  size: 18,
-                  color: AppColors.accent,
+                const SizedBox(height: 8),
+                Text(
+                  _times[i],
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.accent,
+                  ),
                 ),
-              Text(
-                meals[i].$1,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 12,
-                  height: 1.35,
-                  color: AppColors.text,
+                Text(
+                  _meals[i],
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 11, color: AppColors.muted),
                 ),
-              ),
-            ],
+                const SizedBox(height: 8),
+                if (_day == 0 && healthRoutine.meals.contains(i))
+                  Icon(
+                    LucideIcons.circleCheck,
+                    size: 18,
+                    color: AppColors.accent,
+                  )
+                else if (!_selectable(i))
+                  Icon(LucideIcons.lock, size: 16, color: AppColors.muted),
+                Text(
+                  meals[i].$1,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    height: 1.35,
+                    color: AppColors.text,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -378,6 +440,35 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
   /// What to eat for the chosen day and meal: a food photo as a banner with the
   /// meal written on it, then its approximate nutrition.
   Widget _plate() {
+    if (!_selectable(_mealTab)) {
+      final over = healthRoutine.mealOver(_mealTab);
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 44),
+        decoration: _card(),
+        child: Column(
+          children: [
+            Icon(LucideIcons.lock, size: 34, color: AppColors.muted),
+            const SizedBox(height: 12),
+            Text(
+              over
+                  ? '${_meals[_mealTab]} time is over'
+                  : '${_meals[_mealTab]} opens at ${_times[_mealTab]}',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
+                color: AppColors.accentDark,
+              ),
+            ),
+            Text(
+              'Open time: ${_windows[_mealTab]}',
+              style: TextStyle(color: AppColors.muted),
+            ),
+          ],
+        ),
+      );
+    }
     final meal = mealsForDate(_dayAfter(_day))[_mealTab];
     return Container(
       decoration: _card(),
@@ -497,10 +588,7 @@ class _HealthFoodScreenState extends State<HealthFoodScreen> {
                 color: AppColors.accentDark,
               ),
             ),
-            Text(
-              label,
-              style: TextStyle(fontSize: 11, color: AppColors.muted),
-            ),
+            Text(label, style: TextStyle(fontSize: 11, color: AppColors.muted)),
           ],
         ),
       ),

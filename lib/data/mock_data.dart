@@ -449,25 +449,5 @@ final events = <EventItem>[
   ),
 ];
 
-const liveSessions = <SessionItem>[
-  SessionItem(
-    title: 'Meditation for Inner Peace',
-    date: '20 Oct 2026',
-    time: '6:00 AM - 7:00 AM',
-    upcoming: true,
-    icon: LucideIcons.brain,
-  ),
-  SessionItem(
-    title: 'Evening Yoga Flow',
-    date: '9 Oct 2026',
-    time: '6:00 PM - 7:00 PM',
-    upcoming: false,
-  ),
-  SessionItem(
-    title: 'Stress Release Meditation',
-    date: '2 Oct 2026',
-    time: '7:00 AM - 8:00 AM',
-    upcoming: false,
-    icon: LucideIcons.brain,
-  ),
-];
+// Past sessions are not made up any more; nothing is listed until there is real data.
+const liveSessions = <SessionItem>[];

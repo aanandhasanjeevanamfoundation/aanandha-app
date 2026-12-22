@@ -24,7 +24,7 @@ void main() {
     expect(missing, isEmpty);
   });
 
-  testWidgets('The quote screen opens only once a day',(tester) async {
+  testWidgets('The quote screen opens only once a day', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await tester.pumpWidget(
       MaterialApp(
@@ -41,11 +41,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(quoteFor(DateTime.now())), findsOneWidget);
     expect(find.text('Share'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Image &&
+            widget.image is AssetImage &&
+            (widget.image as AssetImage).assetName ==
+                'assets/images/universe.jpg',
+      ),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
+    expect(find.byType(DailyQuoteScreen), findsNothing);
+  });
+
+  testWidgets('Continue opens the next page immediately', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DailyQuoteScreen(
+          date: DateTime(2027),
+          nextPage: (_) => const Text('next page'),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Continue'));
+    await tester.pump();
+
+    expect(find.text('next page'), findsOneWidget);
     expect(find.byType(DailyQuoteScreen), findsNothing);
   });
 }

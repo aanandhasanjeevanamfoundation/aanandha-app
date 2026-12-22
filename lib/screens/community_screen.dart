@@ -9,12 +9,15 @@ import '../widgets/app_text.dart';
 import '../config/hero_images.dart';
 import '../services/auth_service.dart';
 import '../services/community_service.dart';
+import '../services/profile_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/design.dart';
+import '../widgets/group_avatar.dart';
 import '../widgets/hero_slider.dart';
 import '../widgets/ui.dart';
 import '../widgets/server_dialog.dart';
 import 'community_chat.dart';
+import 'community_settings_screen.dart';
 import 'create_community_screen.dart';
 import 'login_screen.dart';
 
@@ -66,6 +69,9 @@ class _CommunityScreenState extends State<CommunityScreen> {
         _isAdmin = admin;
         _communities = communities;
       });
+      // Share this member's profile picture with the other members (does
+      // nothing when the server already has it).
+      appProfile.syncPhotoIfNeeded();
     } catch (_) {
       // The reason is already in the server log; show a clear message.
       if (mounted) {
@@ -245,6 +251,19 @@ class _CommunityScreenState extends State<CommunityScreen> {
         systemOverlayStyle: AppColors.overlay,
         centerTitle: false,
         shape: const RoundedRectangleBorder(),
+        actions: [
+          // Community settings: chat background, photo, colours, text size.
+          IconButton(
+            tooltip: 'Settings',
+            icon: const Icon(Icons.settings_rounded),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const CommunitySettingsScreen(),
+              ),
+            ),
+          ),
+          const SizedBox(width: 6),
+        ],
         title: Text(
           'Community',
           style: TextStyle(
@@ -426,7 +445,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
       onTap: () => _openCommunity(c),
       child: Row(
         children: [
-          IconBadge(icon: Icons.groups, size: 50),
+          GroupAvatar(imageUrl: c.imageUrl, size: 50),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

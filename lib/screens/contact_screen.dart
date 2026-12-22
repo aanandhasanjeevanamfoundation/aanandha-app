@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart' hide Text;
 
+import '../services/api_service.dart';
+import '../services/auth_service.dart';
 import '../services/language_service.dart';
 import '../widgets/app_text.dart';
 
 import '../data/app_info.dart';
-import '../services/link_service.dart';
-import '../services/profile_service.dart';
+import '../widgets/plain_app_bar.dart';
 import '../widgets/ui.dart';
 
 class ContactScreen extends StatefulWidget {
@@ -19,6 +20,7 @@ class _ContactScreenState extends State<ContactScreen> {
   final _formKey = GlobalKey<FormState>();
   final _subject = TextEditingController();
   final _message = TextEditingController();
+  bool _sending = false;
 
   @override
   void dispose() {
@@ -27,26 +29,36 @@ class _ContactScreenState extends State<ContactScreen> {
     super.dispose();
   }
 
+  /// Saves the message on the server, where the foundation sees it in the
+  /// admin dashboard.
   Future<void> _send() async {
-    if (!_formKey.currentState!.validate()) return;
-    final body =
-        '${_message.text.trim()}\n\n'
-        '— ${appProfile.displayName}'
-        '${appProfile.phone.isEmpty ? '' : ', +91 ${appProfile.phone}'}';
-    final uri = Uri(
-      scheme: 'mailto',
-      path: supportEmail,
-      queryParameters: {'subject': _subject.text.trim(), 'body': body},
-    );
-    final ok = await LinkService.open(uri.toString());
-    if (!mounted || ok) return;
-    showSnack(context, 'No email app found. Write to $supportEmail');
+    if (!_formKey.currentState!.validate() || _sending) return;
+    setState(() => _sending = true);
+    String? error;
+    try {
+      await ApiService.postJson('/contact', {
+        'subject': _subject.text.trim(),
+        'message': _message.text.trim(),
+      }, token: appAuth.token);
+    } on ApiException catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'Could not send. Check your internet and try again.';
+    }
+    if (!mounted) return;
+    setState(() => _sending = false);
+    if (error != null) {
+      showSnack(context, error);
+      return;
+    }
+    showSnack(context, 'Message sent. We will get back to you soon.');
+    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Contact Us')),
+      appBar: plainAppBar('Contact Us'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -54,10 +66,7 @@ class _ContactScreenState extends State<ContactScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Send us a message. It opens in your email app, addressed to '
-                'the foundation.',
-              ),
+              const Text('Send us a message. It goes straight to the foundation.'),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _subject,
@@ -78,8 +87,14 @@ class _ContactScreenState extends State<ContactScreen> {
               ),
               const SizedBox(height: 20),
               FilledButton.icon(
-                onPressed: _send,
-                icon: const Icon(Icons.send),
+                onPressed: _sending ? null : _send,
+                icon: _sending
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.send),
                 label: const Text('Send'),
               ),
               const SizedBox(height: 12),

@@ -4,6 +4,7 @@ import 'translations_quotes_1.dart';
 import 'translations_quotes_2.dart';
 import 'translations_quotes_3.dart';
 import 'translations_quotes_4.dart';
+import 'translations_quotes_5.dart';
 import 'translations_screens.dart';
 
 /// The app's texts in Tamil, Malayalam and Kannada (in that order), keyed by
@@ -26,7 +27,9 @@ const _hindi = 3;
 
 String? _exact(int index, String english) {
   if (index == _hindi) {
-    return translations['hi']![english] ?? hiMoreWords[english];
+    return translations['hi']![english] ??
+        hiMoreWords[english] ??
+        hiQuoteWords5[english];
   }
   final w =
       _words[english] ??
@@ -34,7 +37,8 @@ String? _exact(int index, String english) {
       quoteWords1[english] ??
       quoteWords2[english] ??
       quoteWords3[english] ??
-      quoteWords4[english];
+      quoteWords4[english] ??
+      quoteWords5[english];
   if (w == null) return null;
   return [w.$1, w.$2, w.$3][index];
 }

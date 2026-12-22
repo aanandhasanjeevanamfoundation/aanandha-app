@@ -35,9 +35,10 @@ Future<void> showDailyQuoteIfNew(BuildContext context) async {
   final now = DateTime.now();
   if (!await takeDailyQuote() || !context.mounted) return;
   await Navigator.of(context).push(
-    MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (_) => DailyQuoteScreen(date: now),
+    PageRouteBuilder<void>(
+      pageBuilder: (_, _, _) => DailyQuoteScreen(date: now),
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
     ),
   );
 }
@@ -52,13 +53,18 @@ class DailyQuoteScreen extends StatelessWidget {
   final WidgetBuilder? nextPage;
 
   void _continue(BuildContext context) {
+    HapticFeedback.selectionClick();
     final next = nextPage;
     if (next == null) {
       Navigator.pop(context);
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute<void>(builder: next),
+        PageRouteBuilder<void>(
+          pageBuilder: (context, _, _) => next(context),
+          transitionDuration: Duration.zero,
+          reverseTransitionDuration: Duration.zero,
+        ),
       );
     }
   }
@@ -85,72 +91,82 @@ class DailyQuoteScreen extends StatelessWidget {
       ),
       child: Scaffold(
         backgroundColor: _night,
-        body: Container(
-          width: double.infinity,
-          decoration: const BoxDecoration(
-            image: DecorationImage(
-              image: AssetImage('assets/images/universe.jpg'),
-              fit: BoxFit.cover,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset('assets/images/universe.jpg', fit: BoxFit.cover),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Color(0x99000000),
+                    Color(0x55000000),
+                    Color(0xCC000000),
+                  ],
+                ),
+              ),
             ),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      // Scrolls on small screens or with large text.
-                      child: SingleChildScrollView(
-                        child: Column(
-                          children: [
-                            const Icon(
-                              LucideIcons.quote,
-                              size: 40,
-                              color: Colors.white70,
-                            ),
-                            const SizedBox(height: 24),
-                            Text(
-                              quoteFor(date),
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(
-                                fontFamily: AppFonts.heading,
-                                fontSize: 30,
-                                height: 1.35,
-                                color: Colors.white,
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Center(
+                        // Scrolls on small screens or with large text.
+                        child: SingleChildScrollView(
+                          child: Column(
+                            children: [
+                              const Icon(
+                                LucideIcons.quote,
+                                size: 40,
+                                color: Colors.white70,
                               ),
-                            ),
-                          ],
+                              const SizedBox(height: 24),
+                              Text(
+                                quoteFor(date),
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                  fontFamily: AppFonts.heading,
+                                  fontSize: 30,
+                                  height: 1.35,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Builder(
-                    builder: (context) => OutlinedButton.icon(
-                      onPressed: () => _share(context),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: Colors.white70),
+                    Builder(
+                      builder: (context) => OutlinedButton.icon(
+                        onPressed: () => _share(context),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: Colors.white,
+                          side: const BorderSide(color: Colors.white70),
+                          minimumSize: const Size.fromHeight(48),
+                        ),
+                        icon: const Icon(LucideIcons.share2, size: 18),
+                        label: const Text('Share'),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => _continue(context),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: Colors.white,
+                        foregroundColor: _night,
                         minimumSize: const Size.fromHeight(48),
                       ),
-                      icon: const Icon(LucideIcons.share2, size: 18),
-                      label: const Text('Share'),
+                      child: const Text('Continue'),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  FilledButton(
-                    onPressed: () => _continue(context),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: _night,
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                    child: const Text('Continue'),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

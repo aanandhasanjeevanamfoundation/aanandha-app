@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'health_routine.dart';
 
@@ -37,6 +38,7 @@ class StepService extends ChangeNotifier {
     if (_starting) return;
     _starting = true;
     try {
+      await _loadTracking();
       available = await _channel.invokeMethod<bool>('available') ?? false;
       if (available) {
         allowed =
@@ -58,12 +60,66 @@ class StepService extends ChangeNotifier {
     }
   }
 
+  /// True while the member has switched step tracking ON. It keeps counting
+  /// (also with the app closed) until the member switches it OFF.
+  bool tracking = false;
+
+  Future<void> _loadTracking() async {
+    final p = await SharedPreferences.getInstance();
+    tracking = p.getBool(_trackingKey) ?? false;
+    final at = p.getInt(_startKey);
+    sessionStart = tracking && at != null
+        ? DateTime.fromMillisecondsSinceEpoch(at)
+        : null;
+    _baseSteps = p.getInt(_baseKey) ?? 0;
+  }
+
+  /// When the running walk was started (null when it is stopped).
+  DateTime? sessionStart;
+  int _baseSteps = 0;
+
+  /// Steps of the walk that is running now.
+  int get sessionSteps => sessionStart == null
+      ? 0
+      : (healthRoutine.steps - _baseSteps).clamp(0, 1 << 30);
+
+  /// Switches tracking ON or OFF. Turning it ON asks for the permission first.
+  Future<void> setTracking(bool on) async {
+    if (on && !allowed) await start(ask: true);
+    if (on && !allowed) return;
+    tracking = on;
+    final p = await SharedPreferences.getInstance();
+    await p.setBool(_trackingKey, on);
+    // A fresh starting point: steps taken while OFF are not counted.
+    if (_lastTotal != null) {
+      await healthRoutine.stepReading(_lastTotal!, count: false);
+    }
+    if (on) {
+      sessionStart = DateTime.now();
+      _baseSteps = healthRoutine.steps;
+      await p.setInt(_startKey, sessionStart!.millisecondsSinceEpoch);
+      await p.setInt(_baseKey, _baseSteps);
+    } else {
+      sessionStart = null;
+      await p.remove(_startKey);
+      _lastStep = null;
+    }
+    notifyListeners();
+  }
+
+  static const _trackingKey = 'walk_tracking';
+  static const _startKey = 'walk_start';
+  static const _baseKey = 'walk_base_steps';
+  int? _lastTotal;
+
   void _onEvent(dynamic event) {
     final map = event as Map<Object?, Object?>;
     final total = map['total'];
     if (total is int) {
-      healthRoutine.stepReading(total);
-    } else {
+      _lastTotal = total;
+      healthRoutine.stepReading(total, count: tracking);
+    } else if (tracking) {
+      healthRoutine.liveStep();
       _lastStep = DateTime.now();
       notifyListeners();
     }

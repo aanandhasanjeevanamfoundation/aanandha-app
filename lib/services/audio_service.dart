@@ -31,26 +31,26 @@ class SoundTrack {
 
 const soundTracks = <SoundTrack>[
   SoundTrack(
-    id: 'pad',
-    title: 'Peaceful Calm',
-    subtitle: 'Soft ambient tones for meditation',
-    asset: 'https://github.com/aanandhasanjeevanamfoundation/aanandha-app/releases/download/media-v1/peaceful_pad.wav',
-    icon: Icons.spa,
-  ),
-  SoundTrack(
-    id: 'rain',
-    title: 'Gentle Rain',
-    subtitle: 'Light rain to relax and sleep',
-    asset: 'https://github.com/aanandhasanjeevanamfoundation/aanandha-app/releases/download/media-v1/gentle_rain.wav',
-    icon: Icons.water_drop_outlined,
-  ),
-  SoundTrack(
     id: 'bowl',
     title: 'Singing Bowl',
     subtitle: 'Slow bowl strikes for focus',
     asset: 'https://github.com/aanandhasanjeevanamfoundation/aanandha-app/releases/download/media-v1/singing_bowl.wav',
     icon: Icons.notifications_active_outlined,
     image: 'assets/images/sounds/singing_bowl.webp',
+  ),
+  SoundTrack(
+    id: 'flute1',
+    title: 'Krishna Flute 1',
+    subtitle: 'Soothing flute music for meditation',
+    asset: 'audio/echoes_of_lumen-krishna-flute-596320.mp3',
+    icon: Icons.music_note,
+  ),
+  SoundTrack(
+    id: 'flute2',
+    title: 'Krishna Flute 2',
+    subtitle: 'Gentle flute music to relax',
+    asset: 'audio/echoes_of_lumen-krishna-flute-music-597586.mp3',
+    icon: Icons.music_note,
   ),
 ];
 
@@ -209,7 +209,12 @@ class AudioService extends ChangeNotifier {
     looping = loop;
     position = Duration.zero;
     await player.setReleaseMode(loop ? ReleaseMode.loop : ReleaseMode.stop);
-    await player.play(UrlSource(track.asset), volume: volume);
+    await player.play(
+      track.asset.startsWith('http')
+          ? UrlSource(track.asset)
+          : AssetSource(track.asset),
+      volume: volume,
+    );
     playing = true;
     notifyListeners();
   }

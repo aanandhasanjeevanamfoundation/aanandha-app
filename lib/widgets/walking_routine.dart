@@ -18,8 +18,6 @@ class WalkingRoutine extends StatefulWidget {
 }
 
 class _WalkingRoutineState extends State<WalkingRoutine> {
-  static const _days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
   late final Timer _tick;
 
   @override
@@ -44,16 +42,76 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
       listenable: Listenable.merge([healthRoutine, stepService]),
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [_today(), const SizedBox(height: 18), _week()],
+        children: [_today(), const SizedBox(height: 18), _daily()],
       ),
     );
+  }
+
+  /// The member sets the daily step goal.
+  Future<void> _setGoal() async {
+    var value = healthRoutine.walkGoalSteps.clamp(1000, 30000).toDouble();
+    value = (value / 500).round() * 500.0;
+    final chosen = await showDialog<int>(
+      context: context,
+      builder: (dialog) => StatefulBuilder(
+        builder: (context, setState) => AlertDialog(
+          title: const Text('Set your daily goal'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '${value.round()} steps',
+                style: const TextStyle(
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              Text(
+                'About ${(value * HealthRoutine.metresPerStep / 1000).toStringAsFixed(1)} km',
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                alignment: WrapAlignment.center,
+                children: [
+                  for (final n in const [2000, 3000, 5000, 10000])
+                    ChoiceChip(
+                      label: Text('$n'),
+                      selected: value.round() == n,
+                      onSelected: (_) => setState(() => value = n.toDouble()),
+                    ),
+                ],
+              ),
+              Slider(
+                value: value,
+                min: 1000,
+                max: 30000,
+                divisions: 58,
+                onChanged: (v) => setState(() => value = v),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(dialog).pop(value.round()),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (chosen != null) await healthRoutine.setWalkGoal(chosen);
   }
 
   Widget _today() {
     final steps = healthRoutine.steps;
     final goal = healthRoutine.walkGoalSteps;
     final km = steps * HealthRoutine.metresPerStep / 1000;
-    final minutes = steps ~/ HealthRoutine.stepsPerMinute;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -64,16 +122,27 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
       ),
       child: Column(
         children: [
-          Text(
-            'Today\'s walk · $goal steps',
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
+          GestureDetector(
+            onTap: _setGoal,
+            behavior: HitTestBehavior.opaque,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Today\'s goal · $goal steps',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(LucideIcons.pencil, size: 16, color: Colors.white70),
+              ],
             ),
           ),
           Text(
-            'About ${healthRoutine.walkGoalMinutes} minutes of walking',
+            'About ${(goal * HealthRoutine.metresPerStep / 1000).toStringAsFixed(1)} km · tap to set your own goal',
             style: const TextStyle(fontSize: 12.5, color: Colors.white70),
           ),
           const SizedBox(height: 18),
@@ -112,8 +181,16 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
           ),
           const SizedBox(height: 14),
           Text(
-            'About ${km.toStringAsFixed(2)} km · $minutes min',
-            style: const TextStyle(fontSize: 13.5, color: Colors.white),
+            '${km.toStringAsFixed(2)} km',
+            style: const TextStyle(
+              fontSize: 26,
+              fontWeight: FontWeight.w700,
+              color: Colors.white,
+            ),
+          ),
+          const Text(
+            'walked today',
+            style: TextStyle(fontSize: 12.5, color: Colors.white70),
           ),
           const SizedBox(height: 14),
           _status(),
@@ -152,46 +229,102 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
         ],
       );
     }
-    final moving = stepService.movingNow;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-      decoration: BoxDecoration(
-        color: moving ? AppColors.mint : Colors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(30),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            moving ? LucideIcons.footprints : LucideIcons.pause,
-            size: 18,
-            color: moving ? AppColors.accentDark : Colors.white,
-          ),
-          const SizedBox(width: 8),
+    final on = stepService.tracking;
+    final moving = on && stepService.movingNow;
+    final km = stepService.sessionSteps * HealthRoutine.metresPerStep / 1000;
+    return Column(
+      children: [
+        if (on) ...[
           Text(
-            healthRoutine.walkDone
-                ? 'Goal reached. Well done!'
-                : moving
-                ? 'You are walking'
-                : 'Not moving. Start walking',
-            style: TextStyle(
-              fontWeight: FontWeight.w700,
-              color: moving ? AppColors.accentDark : Colors.white,
-            ),
+            '${stepService.sessionSteps} steps · ${km.toStringAsFixed(2)} km this walk',
+            style: const TextStyle(fontSize: 13.5, color: Colors.white),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            moving ? 'You are walking' : 'Counting. Start walking',
+            style: const TextStyle(fontSize: 12.5, color: Colors.white70),
+          ),
+          const SizedBox(height: 12),
+        ],
+        FilledButton.icon(
+          onPressed: () => stepService.setTracking(!on),
+          style: FilledButton.styleFrom(
+            backgroundColor: on ? Colors.white : AppColors.mint,
+            foregroundColor: AppColors.accentDark,
+            minimumSize: const Size.fromHeight(52),
+            shape: const StadiumBorder(),
+          ),
+          icon: Icon(on ? LucideIcons.square : LucideIcons.play),
+          label: Text(on ? 'Stop' : 'Start walking'),
+        ),
+        if (healthRoutine.walkDone) ...[
+          const SizedBox(height: 8),
+          const Text(
+            'Goal reached. Well done!',
+            style: TextStyle(fontSize: 12.5, color: Colors.white70),
           ),
         ],
-      ),
+      ],
     );
   }
 
-  /// Monday to Sunday of this week: the minutes planned and the days done.
-  Widget _week() {
+  /// Steps of each of the last 7 days, today first. A new day starts at 0.
+  Widget _daily() {
     final now = DateTime.now();
+    final goal = healthRoutine.walkGoalSteps;
+    const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    final rows = <Widget>[];
+    for (var i = 0; i < 7; i++) {
+      final d = DateTime(now.year, now.month, now.day - i);
+      final steps = i == 0
+          ? healthRoutine.steps
+          : healthRoutine.stepHistory[HealthRoutine.dayKey(d)] ?? 0;
+      final km = steps * HealthRoutine.metresPerStep / 1000;
+      rows.add(
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 62,
+                child: Text(
+                  i == 0 ? 'Today' : '${names[d.weekday - 1]} ${d.day}',
+                  style: TextStyle(
+                    fontWeight: i == 0 ? FontWeight.w700 : FontWeight.w500,
+                    color: AppColors.accentDark,
+                  ),
+                ),
+              ),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(6),
+                  child: LinearProgressIndicator(
+                    value: (steps / goal).clamp(0.0, 1.0),
+                    minHeight: 10,
+                    color: steps >= goal ? AppColors.green : AppColors.accent,
+                    backgroundColor: AppColors.border,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              SizedBox(
+                width: 98,
+                child: Text(
+                  '$steps · ${km.toStringAsFixed(1)} km',
+                  textAlign: TextAlign.right,
+                  style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'This week',
+          'Daily steps',
           style: TextStyle(
             fontFamily: AppFonts.heading,
             fontSize: 18,
@@ -199,66 +332,9 @@ class _WalkingRoutineState extends State<WalkingRoutine> {
             color: AppColors.accentDark,
           ),
         ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            for (var i = 0; i < 7; i++)
-              Expanded(
-                child: _weekDay(
-                  i,
-                  DateTime(now.year, now.month, now.day - now.weekday + 1 + i),
-                  today: i == now.weekday - 1,
-                ),
-              ),
-          ],
-        ),
+        const SizedBox(height: 6),
+        ...rows,
       ],
-    );
-  }
-
-  Widget _weekDay(int i, DateTime date, {required bool today}) {
-    final done = healthRoutine.walkedDays.contains(HealthRoutine.dayKey(date));
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 2),
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      decoration: BoxDecoration(
-        color: done ? AppColors.green : AppColors.card,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: today || done ? AppColors.accent : AppColors.border,
-          width: today ? 2 : 1,
-        ),
-      ),
-      child: Column(
-        children: [
-          Text(
-            _days[i],
-            style: TextStyle(
-              fontSize: 11,
-              color: done ? Colors.white70 : AppColors.muted,
-            ),
-          ),
-          const SizedBox(height: 4),
-          done
-              ? const Icon(LucideIcons.check, size: 20, color: Colors.white)
-              : Text(
-                  '${HealthRoutine.walkPlan[i]}',
-                  style: TextStyle(
-                    fontSize: 15,
-                    height: 1.3,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.accentDark,
-                  ),
-                ),
-          Text(
-            'min',
-            style: TextStyle(
-              fontSize: 10,
-              color: done ? Colors.white70 : AppColors.muted,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

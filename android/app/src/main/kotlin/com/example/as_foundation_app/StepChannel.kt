@@ -83,7 +83,7 @@ class StepChannel(private val activity: Activity, messenger: BinaryMessenger) :
         stop()
         for (type in intArrayOf(Sensor.TYPE_STEP_COUNTER, Sensor.TYPE_STEP_DETECTOR)) {
             sensors.getDefaultSensor(type)?.let {
-                sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_UI)
+                sensors.registerListener(this, it, SensorManager.SENSOR_DELAY_FASTEST)
             }
         }
     }

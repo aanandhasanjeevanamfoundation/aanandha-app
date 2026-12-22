@@ -188,8 +188,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     );
     final scored = [
       for (final e in index)
-        if (e.score(q) > 0)
-          (e, e.score(q)),
+        if (e.score(q) > 0) (e, e.score(q)),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     return [for (final s in scored) s.$1];
   }
@@ -597,7 +596,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                       CircleAvatar(
                         radius: 16,
                         backgroundColor: AppColors.mint,
-                        child: Icon(t.$1, size: 18, color: AppColors.accentDark),
+                        child: Icon(
+                          t.$1,
+                          size: 18,
+                          color: AppColors.accentDark,
+                        ),
                       ),
                       const Spacer(),
                       Icon(
@@ -764,11 +767,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
               child: Row(
                 children: [
-                  Icon(
-                    LucideIcons.coins,
-                    color: AppColors.accent,
-                    size: 20,
-                  ),
+                  Icon(LucideIcons.coins, color: AppColors.accent, size: 20),
                   const SizedBox(width: 5),
                   Text(
                     '${appRewards.coins} coins',
@@ -898,44 +897,51 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     }
                     return false;
                   },
-                  child: CustomScrollView(
-                    controller: _scroll,
-                    // A soft, gliding scroll: a flick slows down gently instead of flying.
-                    physics: const BouncingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    // Everything scrolls together, nothing stays fixed at the top.
-                    slivers: [
-                      _headerSliver(),
-                      // Empty room for the floating search bar (it is drawn above).
-                      const SliverToBoxAdapter(child: SizedBox(height: 62)),
-                      SliverToBoxAdapter(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (_search.text.trim().isEmpty &&
-                                !_searchFocus.hasFocus)
-                              _categoryRow(),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                20,
-                                16,
-                                20,
-                                130,
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: _search.text.trim().isNotEmpty
-                                    ? _searchResults()
-                                    : _searchFocus.hasFocus
-                                    ? _searchStart()
-                                    : _animated(_sections()),
-                              ),
-                            ),
-                          ],
-                        ),
+                  child: RefreshIndicator(
+                    onRefresh: () async {
+                      await appData.refresh();
+                      youtubeShorts.load();
+                    },
+                    child: CustomScrollView(
+                      controller: _scroll,
+                      // A soft, gliding scroll: a flick slows down gently instead of flying.
+                      physics: const BouncingScrollPhysics(
+                        parent: AlwaysScrollableScrollPhysics(),
                       ),
-                    ],
+                      // Everything scrolls together, nothing stays fixed at the top.
+                      slivers: [
+                        _headerSliver(),
+                        // Empty room for the floating search bar (it is drawn above).
+                        const SliverToBoxAdapter(child: SizedBox(height: 62)),
+                        SliverToBoxAdapter(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (_search.text.trim().isEmpty &&
+                                  !_searchFocus.hasFocus)
+                                _categoryRow(),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  16,
+                                  20,
+                                  130,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: _search.text.trim().isNotEmpty
+                                      ? _searchResults()
+                                      : _searchFocus.hasFocus
+                                      ? _searchStart()
+                                      : _animated(_sections()),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 // The search bar floats above the page: it follows the banner up,
@@ -1008,6 +1014,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     switch (target) {
       case -1:
         _push(const MeditationSoundScreen());
+      case -5:
+        // Milestones: the calendar shows every milestone date of the journey.
+        widget.onTab(1);
       case -2:
         _joinLive();
       case -3:
@@ -1183,6 +1192,39 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// "Curated Series for You": the programs as big cards, in a row that
   /// slides sideways.
   List<Widget> _curated() {
+    // No programs (all deleted): show a small note instead of a big blank gap.
+    if (programs.isEmpty) {
+      return [
+        _fancyHeader(
+          null,
+          'Popular Programs',
+          () => _push(const ProgramsScreen()),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+          decoration: BoxDecoration(
+            color: AppColors.fill(const Color(0xFFDDF0E1)),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            children: [
+              Icon(LucideIcons.bookOpen, size: 28, color: AppColors.accentDark),
+              const SizedBox(height: 8),
+              Text(
+                tr('No programs yet'),
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.accentDark,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ];
+    }
     return [
       _fancyHeader(
         null,
@@ -1246,7 +1288,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.fill(const Color(0xFFD3ECD9)), AppColors.fill(const Color(0xFFDDF0E1))],
+          colors: [
+            AppColors.fill(const Color(0xFFD3ECD9)),
+            AppColors.fill(const Color(0xFFDDF0E1)),
+          ],
         ),
         borderRadius: BorderRadius.circular(30),
         // A thin edge, so the card shows clearly on the page without a shadow.
@@ -1392,59 +1437,62 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           // tick = attended, dark filled with a ring = today. No attended day
           // yet, no band.
           if (done > 0)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            color: Colors.white.withValues(alpha: 0.4),
-            child: Row(
-              spacing: 10,
-              children: [
-                for (var i = 0; i < week.length; i++)
-                  if (week[i])
-                  Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        padding: i == todayIndex
-                            ? const EdgeInsets.all(3)
-                            : EdgeInsets.zero,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: i == todayIndex
-                              ? Border.all(color: AppColors.accentDark, width: 2)
-                              : null,
-                        ),
-                        child: Container(
-                          width: i == todayIndex ? 34 : 40,
-                          height: i == todayIndex ? 34 : 40,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: i == todayIndex
-                                ? AppColors.greenDark
-                                : AppColors.green,
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              color: Colors.white.withValues(alpha: 0.4),
+              child: Row(
+                spacing: 10,
+                children: [
+                  for (var i = 0; i < week.length; i++)
+                    if (week[i])
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            padding: i == todayIndex
+                                ? const EdgeInsets.all(3)
+                                : EdgeInsets.zero,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: i == todayIndex
+                                  ? Border.all(
+                                      color: AppColors.accentDark,
+                                      width: 2,
+                                    )
+                                  : null,
+                            ),
+                            child: Container(
+                              width: i == todayIndex ? 34 : 40,
+                              height: i == todayIndex ? 34 : 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: i == todayIndex
+                                    ? AppColors.greenDark
+                                    : AppColors.green,
+                              ),
+                              child: i != todayIndex
+                                  ? const Icon(
+                                      LucideIcons.check,
+                                      size: 18,
+                                      color: Colors.white,
+                                    )
+                                  : Text(
+                                      dayNames[i],
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w600,
+                                        color: Colors.white,
+                                      ),
+                                    ),
+                            ),
                           ),
-                          child: i != todayIndex
-                              ? const Icon(
-                                  LucideIcons.check,
-                                  size: 18,
-                                  color: Colors.white,
-                                )
-                              : Text(
-                                  dayNames[i],
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                        ),
+                        ],
                       ),
-                    ],
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -1577,10 +1625,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               ),
             ),
             const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(fontSize: 12, color: AppColors.muted),
-            ),
+            Text(label, style: TextStyle(fontSize: 12, color: AppColors.muted)),
           ],
         ),
       ),
@@ -1782,10 +1827,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   child: Text(
                     label,
                     maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.muted,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ),
               ],
@@ -1930,6 +1972,40 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Same look as the "Curated Series" cards: a photo with labels, the title
     // with the date, the time, and the join button.
     final items = upcomingSlots();
+    // Nothing added yet (or all deleted): a small note, no Join button.
+    if (items.isEmpty) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+        decoration: BoxDecoration(
+          color: AppColors.fill(const Color(0xFFDDF0E1)),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Column(
+          children: [
+            Icon(LucideIcons.video, size: 28, color: AppColors.accentDark),
+            const SizedBox(height: 8),
+            Text(
+              tr('No upcoming live session'),
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.accentDark,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    // A session was removed while the last card was showing: go back to the
+    // last card that is left, so no empty page shows.
+    if (_liveIndex.value >= items.length) {
+      final last = items.length - 1;
+      _liveIndex.value = last;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_liveController.hasClients) _liveController.jumpToPage(last);
+      });
+    }
     final scale = MediaQuery.textScalerOf(context).scale(1.0);
     Widget pill(String text, Color background, Color color, {IconData? icon}) =>
         Container(
@@ -2005,9 +2081,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                       : (i.isEven ? 0.35 : -0.2),
                                 ),
                                 cacheWidth: 900,
-                                errorBuilder: (_, _, _) => ColoredBox(
-                                  color: AppColors.greenLight,
-                                ),
+                                errorBuilder: (_, _, _) =>
+                                    ColoredBox(color: AppColors.greenLight),
                               ),
                               Positioned(
                                 // A session's own photo has its heading on the left.
@@ -2154,11 +2229,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
-                    LucideIcons.quote,
-                    size: 22,
-                    color: AppColors.accent,
-                  ),
+                  Icon(LucideIcons.quote, size: 22, color: AppColors.accent),
                   const SizedBox(height: 8),
                   Expanded(
                     child: Text(
@@ -2260,18 +2331,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               const SizedBox(height: 6),
               Row(
                 children: [
-                  Icon(
-                    LucideIcons.clock,
-                    size: 14,
-                    color: AppColors.muted,
-                  ),
+                  Icon(LucideIcons.clock, size: 14, color: AppColors.muted),
                   const SizedBox(width: 5),
                   Text(
                     '${a.readMin} min read',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: AppColors.muted,
-                    ),
+                    style: TextStyle(fontSize: 12.5, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -2527,6 +2591,45 @@ class _PhotoBannerState extends State<_PhotoBanner> {
                   ),
                 ),
               ),
+              // "Milestones" at the top right of the Continue Your Journey slide.
+              if (slide.$4 == -1)
+                Positioned(
+                  right: 16,
+                  top: 16,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => widget.onTap(-5),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.card,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.star_rounded,
+                            size: 16,
+                            color: Color(0xFFFFB400),
+                          ),
+                          const SizedBox(width: 5),
+                          Text(
+                            tr('Milestones'),
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.accentDark,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
