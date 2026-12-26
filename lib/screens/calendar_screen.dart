@@ -3,18 +3,23 @@ import 'dart:async';
 import '../services/language_service.dart';
 
 import 'package:flutter/material.dart' hide Text;
-
+import 'package:url_launcher/url_launcher.dart';
 
 import '../widgets/app_text.dart';
 
+import '../data/google_calendar.dart';
 import '../data/mock_data.dart';
 import '../data/live_schedule.dart';
 import '../data/special_days.dart';
+import '../services/api_service.dart';
+import '../services/google_calendar_service.dart';
 import '../services/meditation_alarm_service.dart';
+import '../services/profile_service.dart';
 import '../services/remote_data.dart';
 import '../services/rewards_service.dart';
 import '../services/settings_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/design.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -66,16 +71,57 @@ class _CalendarScreenState extends State<CalendarScreen> {
 
   Timer? _refreshTimer;
 
+  /// The member's Google Calendar events of the shown month. Null until
+  /// Google Calendar is connected.
+  List<CalendarEntry>? _google;
+  String? _googleError;
+  static const _googleLabel = 'Google Calendar';
+
+  /// The foundation's events and the member's own Google events.
+  List<EventItem> get _allEvents => [
+    ...events,
+    for (final g in _google ?? const <CalendarEntry>[])
+      EventItem(
+        date: _dateOnly(g.start),
+        title: g.title,
+        subtitle: _googleLabel,
+        time: g.allDay
+            ? ''
+            : '${g.start.hour % 12 == 0 ? 12 : g.start.hour % 12}:'
+                  '${_two(g.start.minute)} ${g.start.hour < 12 ? 'AM' : 'PM'}',
+      ),
+  ];
+
+  Future<void> _loadGoogle({bool ask = false}) async {
+    final month = _month;
+    List<CalendarEntry>? found;
+    String? error;
+    try {
+      found = await GoogleCalendarService.month(month, ask: ask);
+    } on ApiException catch (e) {
+      error = e.message;
+    } catch (_) {
+      error = 'Could not load your Google Calendar';
+    }
+    // The member may have moved to another month while this was loading.
+    if (!mounted || month != _month) return;
+    setState(() {
+      _google = found ?? _google;
+      _googleError = error;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     // Fetch the admin's meditation days and events now, then every minute
     // while the calendar is open, so changes show without restarting.
     appData.refresh();
-    _refreshTimer = Timer.periodic(
-      const Duration(seconds: 60),
-      (_) => appData.refresh(),
-    );
+    _loadGoogle();
+    _refreshTimer = Timer.periodic(const Duration(seconds: 60), (_) {
+      appData.refresh();
+      _loadGoogle();
+    });
   }
 
   @override
@@ -85,7 +131,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 
   List<EventItem> _eventsOn(DateTime day) =>
-      events.where((e) => e.date == day).toList();
+      _allEvents.where((e) => e.date == day).toList();
 
   void _changeMonth(int delta) {
     setState(() {
@@ -94,6 +140,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ? _today
           : _month;
     });
+    _loadGoogle();
   }
 
   void _goToday() {
@@ -188,10 +235,44 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 130),
+              padding: EdgeInsets.fromLTRB(16, 8, 16, navBarClearance(context)),
               children: [
                 _dateCard(),
                 const SizedBox(height: 14),
+                if (_google != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(
+                      children: [
+                        Icon(Icons.check_circle, color: AppColors.greenDark),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            'Google Calendar connected\n${appProfile.email}'
+                                .trim(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                if (_googleError != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(_googleError!),
+                  ),
+                if (_google == null) ...[
+                  FilledButton.icon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.greenDark,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(48),
+                    ),
+                    onPressed: () => _loadGoogle(ask: true),
+                    icon: const Icon(LucideIcons.link),
+                    label: const Text('Connect Google Calendar'),
+                  ),
+                  const SizedBox(height: 14),
+                ],
                 if (_dayOnly)
                   _dayNav()
                 else ...[
@@ -337,6 +418,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                               ? _today
                               : _month;
                         });
+                        _loadGoogle();
                       },
                       child: Container(
                         alignment: Alignment.center,
@@ -576,10 +658,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   Text(
                     reached ? s.about : 'Do your daily practice every day to reach this on this day.',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.muted,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                 ],
               ),
@@ -743,11 +822,28 @@ class _CalendarScreenState extends State<CalendarScreen> {
           showSnack(context, 'Turn on Event Reminders in Settings first');
           return;
         }
+        var at = when;
+        // For an event the member chooses when the alarm rings.
+        if (key.startsWith('event|')) {
+          final picked = await showTimePicker(
+            context: context,
+            helpText: tr('Alarm time'),
+            initialTime: TimeOfDay.fromDateTime(when),
+          );
+          if (picked == null) return;
+          at = DateTime(
+            date.year,
+            date.month,
+            date.day,
+            picked.hour,
+            picked.minute,
+          );
+        }
         final err = await appAlarm.addReminder(
           key: key,
           title: title,
           body: body,
-          when: when,
+          when: at,
         );
         if (!mounted) return;
         showSnack(
@@ -756,12 +852,27 @@ class _CalendarScreenState extends State<CalendarScreen> {
               trWith(
                 'Reminder set for {} at {}',
                 '${date.day} ${tr(_monthNames[date.month - 1])}',
-                _clock(when),
+                _clock(at),
               ),
         );
       },
     );
   }
+
+  /// Opens Google Calendar with this event filled in, ready to save.
+  Widget _addToGoogle(Uri link) => IconButton(
+    tooltip: tr('Add to Google Calendar'),
+    icon: Icon(LucideIcons.calendarPlus, color: AppColors.accentDark),
+    onPressed: () async {
+      var opened = false;
+      try {
+        opened = await launchUrl(link, mode: LaunchMode.externalApplication);
+      } catch (_) {}
+      if (!opened && mounted) {
+        showSnack(context, 'Could not open Google Calendar');
+      }
+    },
+  );
 
   void _showDay(DateTime d) => setState(() {
     _selected = _dateOnly(d);
@@ -961,7 +1072,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
       'Sunday',
     ];
     final d = _today;
-    final monthEvents = events
+    final monthEvents = _allEvents
         .where(
           (e) => e.date.year == _month.year && e.date.month == _month.month,
         )
@@ -1213,7 +1324,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _eventsMonthList() {
     if (_filter != 'Events') return const SizedBox.shrink();
     final list =
-        events
+        _allEvents
             .where(
               (e) => e.date.year == _month.year && e.date.month == _month.month,
             )
@@ -1274,10 +1385,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   if (y.about.isNotEmpty)
                     Text(
                       y.about,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppColors.muted,
-                      ),
+                      style: TextStyle(fontSize: 12, color: AppColors.muted),
                     ),
                 ],
               ),
@@ -1383,10 +1491,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         onTap: () => setState(() => _selected = e.date),
         child: Row(
           children: [
-            IconBadge(
-              icon: LucideIcons.calendarDays,
-              color: Color(0xFFF28C28),
-            ),
+            IconBadge(icon: LucideIcons.calendarDays, color: Color(0xFFF28C28)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -1410,10 +1515,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                   Text(
                     e.subtitle,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: AppColors.muted,
-                    ),
+                    style: TextStyle(fontSize: 12, color: AppColors.muted),
                   ),
                   Text(
                     showDate
@@ -1424,6 +1526,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ],
               ),
             ),
+            if (e.subtitle != _googleLabel)
+              _addToGoogle(
+                googleCalendarLink(
+                  title: e.title,
+                  date: e.date,
+                  time: e.time,
+                  details: e.subtitle,
+                ),
+              ),
             Builder(
               builder: (_) {
                 final start = _startOf(e.date, e.time);

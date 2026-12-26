@@ -2,8 +2,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart' hide Text;
 
+import '../screens/all_shorts_screen.dart';
+import '../screens/articles_screen.dart';
 import '../screens/breathing_screen.dart';
+import '../screens/free_sessions_screen.dart';
+import '../screens/live_sessions_screen.dart';
+import '../screens/meditation_sound_screen.dart';
 import '../services/rewards_service.dart';
+import '../services/youtube_shorts_service.dart';
 import '../theme/app_theme.dart';
 import 'app_text.dart';
 
@@ -1126,13 +1132,83 @@ class _WalkingAvatarState extends State<_WalkingAvatar>
           child: Transform.rotate(angle: sway, child: child),
         );
       },
-      child: _YouAreHere(
-        key: JourneyMap._markerKey,
-        stage: widget.stage,
-        color: widget.color,
-        label: widget.label,
-        running: _walking,
+      // Tapping "Start here" / "You are here" opens today's four activities.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _showToday(context),
+        child: _YouAreHere(
+          key: JourneyMap._markerKey,
+          stage: widget.stage,
+          color: widget.color,
+          label: widget.label,
+          running: _walking,
+        ),
       ),
     );
   }
+}
+
+/// Today's four activities; each one opens its screen.
+void _showToday(BuildContext context) {
+  final tasks = <(String, String, IconData, Widget Function())>[
+    ('attend', 'Attend class', Icons.videocam_rounded,
+        () => const LiveSessionsScreen()),
+    ('shorts', 'Watch shorts', Icons.play_circle_rounded,
+        () => youtubeShorts.items.isEmpty
+            ? const FreeSessionsScreen()
+            : const AllShortsScreen()),
+    ('meditate', 'Meditate & record', Icons.self_improvement_rounded,
+        () => const MeditationSoundScreen()),
+    ('article', 'Read an article', Icons.article_rounded,
+        () => const ArticlesScreen()),
+  ];
+  showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    backgroundColor: AppColors.card,
+    builder: (sheet) => ListenableBuilder(
+      listenable: appRewards,
+      builder: (_, _) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Today's 4 activities",
+              style: TextStyle(
+                fontFamily: 'DMSerifDisplay',
+                fontSize: 22,
+                color: AppColors.accentDark,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Finish all 4 to complete the day.',
+              style: TextStyle(color: AppColors.muted),
+            ),
+            const SizedBox(height: 8),
+            for (final t in tasks)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(t.$3, color: AppColors.greenDark),
+                title: Text(
+                  t.$2,
+                  style: const TextStyle(fontWeight: FontWeight.w700),
+                ),
+                trailing: appRewards.isDone(t.$1)
+                    ? Icon(Icons.check_circle_rounded, color: AppColors.accent)
+                    : const Icon(Icons.chevron_right_rounded),
+                onTap: () {
+                  Navigator.of(sheet).pop();
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => t.$4()),
+                  );
+                },
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }

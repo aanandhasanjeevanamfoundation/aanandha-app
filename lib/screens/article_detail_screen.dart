@@ -26,8 +26,11 @@ class ArticleDetailScreen extends StatefulWidget {
 class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
   bool get _saved => savedArticles.isSaved(widget.article.title);
 
-  /// Reading counts after this long on the page and reaching the end.
-  static const _minRead = Duration(seconds: 20);
+  /// Reading counts after this long on the page and scrolling to the end.
+  static const _minRead = Duration(minutes: 5);
+
+  /// The reading was counted (or found already counted).
+  var _counted = false;
 
   final _scroll = ScrollController();
   Timer? _timer;
@@ -147,11 +150,21 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
     super.initState();
     _setUpSpeech();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      _seconds++;
-      // Once the end has been reached it stays reached.
-      if (_atEnd) _reachedEnd = true;
+      // Only time with the article on screen counts: not while the app is in
+      // the background or another page is on top.
+      final state = WidgetsBinding.instance.lifecycleState;
+      final away =
+          (state != null && state != AppLifecycleState.resumed) ||
+          !(ModalRoute.of(context)?.isCurrent ?? true);
+      if (away) return;
+      setState(() {
+        _seconds++;
+        // Once the end has been reached it stays reached.
+        if (_scroll.hasClients && _atEnd) _reachedEnd = true;
+      });
       if (_seconds >= _minRead.inSeconds && _reachedEnd) {
         _timer?.cancel();
+        _counted = true;
         final earned = appRewards.completeArticle(widget.article.title);
         if (!mounted) return;
         if (earned == null) {
@@ -182,6 +195,36 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
     );
   }
 
+  /// What is still needed before the reading counts.
+  Widget _readStatus() {
+    final left = (_minRead.inSeconds - _seconds).clamp(0, _minRead.inSeconds);
+    final clock = '${left ~/ 60}:${(left % 60).toString().padLeft(2, '0')}';
+    final text = _counted
+        ? 'Reading completed'
+        : left == 0
+        ? 'Scroll to the end to complete'
+        : _reachedEnd
+        ? 'Keep reading: $clock left'
+        : 'Read $clock more and scroll to the end';
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            LinearProgressIndicator(
+              value: _counted ? 1 : _seconds.clamp(0, _minRead.inSeconds) / _minRead.inSeconds,
+              minHeight: 5,
+              color: AppColors.accent,
+            ),
+            const SizedBox(height: 6),
+            Text(text, style: TextStyle(fontSize: 13, color: AppColors.muted)),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final a = widget.article;
@@ -203,6 +246,7 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: _readStatus(),
       body: ListView(
         controller: _scroll,
         padding: const EdgeInsets.all(16),
@@ -226,17 +270,6 @@ class _ArticleDetailScreenState extends State<ArticleDetailScreen> {
           const SizedBox(height: 14),
           _listenCard(),
           const SizedBox(height: 14),
-          const Row(
-            children: [
-              BrandEmblem(size: 40),
-              SizedBox(width: 10),
-              Text(
-                'Aanandha Sanjeevanam\nContent Team',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
           Text(
             a.body,
             style: TextStyle(

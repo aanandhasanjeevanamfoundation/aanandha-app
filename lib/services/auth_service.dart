@@ -8,6 +8,8 @@ import 'api_service.dart';
 import 'error_log_service.dart';
 import 'profile_service.dart';
 import 'push_service.dart';
+import 'social_auth_service.dart';
+import 'website_api.dart';
 
 /// Sign up, login and the saved login token. Talks to /api/auth.
 class AuthService extends ChangeNotifier {
@@ -71,6 +73,23 @@ class AuthService extends ChangeNotifier {
       'password': password,
     });
     await _saveLogin(r);
+    // Same email + password on the website, so one account works on both.
+    // A member who signed up before this was added is not on the website
+    // yet: if the website does not know them, register them now.
+    final u = r['user'] as Map<String, dynamic>;
+    WebsiteApi.quietly('website sync', () async {
+      try {
+        await WebsiteApi.login(email, password);
+      } catch (_) {
+        await WebsiteApi.register(
+          name: '${u['firstName'] ?? ''} ${u['lastName'] ?? ''}'.trim(),
+          email: email,
+          whatsapp: '${u['phone'] ?? ''}',
+          password: password,
+        );
+      }
+      return null;
+    });
     return r['isNew'] == true;
   }
 
@@ -233,8 +252,23 @@ class AuthService extends ChangeNotifier {
     if (!useFirebaseOtp) {
       final phone = _phone;
       if (phone == null) throw ApiException('Send the OTP first');
+      final details = _details;
       final isNew = await verifyOtp(phone, code);
       _details = null;
+      // A new member is also registered on the website (source: app).
+      if (details != null) {
+        final name = '${details['firstName'] ?? ''} ${details['lastName'] ?? ''}'
+            .trim();
+        WebsiteApi.quietly(
+          'website register',
+          () => WebsiteApi.register(
+            name: name,
+            email: details['email'] ?? '',
+            whatsapp: phone,
+            password: details['password'] ?? '',
+          ),
+        );
+      }
       return isNew;
     }
     final id = _verificationId;
@@ -280,12 +314,17 @@ class AuthService extends ChangeNotifier {
   }
 
   Future<void> signOut() async {
-    await appPush.unregister();
+    // Not awaited: a slow or unreachable server must not hold up logout. It
+    // reads the login token before it first waits, so it still has it.
+    unawaited(appPush.unregister());
     try {
       await FirebaseAuth.instance.signOut();
     } catch (_) {}
     _token = null;
     await _prefs?.remove(_tokenKey);
+    // The next member on this phone must not see this Google Calendar.
+    await _prefs?.remove('calendarOffered');
+    unawaited(SocialAuth.signOutGoogle());
     notifyListeners();
   }
 

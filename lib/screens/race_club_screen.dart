@@ -61,7 +61,7 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
     super.dispose();
   }
 
-  int _lastOwn = appRewards.ownCoins;
+  double _lastOwn = appRewards.ownCoins;
   int _lastDays = appRewards.journeyProgress;
 
   void _onCoins() {
@@ -228,7 +228,7 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
                   const SizedBox(width: 10),
                   tile('${r.days}', 'Day'),
                   const SizedBox(width: 10),
-                  tile('${r.coins}', 'Coins'),
+                  tile('${r.coins}', 'Gems'),
                 ],
               ),
               const SizedBox(height: 12),
@@ -253,7 +253,7 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
                       _gift(r);
                     },
                     icon: const Icon(Icons.card_giftcard_rounded),
-                    label: const Text('Gift coins'),
+                    label: const Text('Gift gems'),
                   ),
                 ),
               ],
@@ -270,8 +270,8 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
       showSnack(
         context,
         _coins < 1
-            ? 'You have no coins to send yet.'
-            : 'You have sent your coins for today.',
+            ? 'You have no gems to send yet.'
+            : 'You have sent your gems for today.',
       );
       return;
     }
@@ -289,7 +289,7 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
       }, token: appAuth.token);
       if (!mounted) return;
       setState(() => _take(r));
-      showSnack(context, 'Sent $coins ${coins == 1 ? 'coin' : 'coins'} to ${to.name}');
+      showSnack(context, 'Sent $coins ${coins == 1 ? 'gem' : 'gems'} to ${to.name}');
     } on ApiException catch (e) {
       if (mounted) showSnack(context, e.message);
     } catch (_) {
@@ -479,7 +479,7 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  '$_coins coins  |  can send $_leftToday more today',
+                  '$_coins gems  |  can send $_leftToday more today',
                   style: const TextStyle(fontSize: 13, color: Colors.white70),
                 ),
                 const SizedBox(height: 2),
@@ -487,14 +487,14 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
                 // runner forward.
                 Text(
                   'Day ${appRewards.journeyProgress}  |  today +'
-                  '${appRewards.coinsToday} of $dailyCoinLimit coins',
+                  '${appRewards.coinsToday} of $dailyCoinLimit gems',
                   style: const TextStyle(fontSize: 13, color: Colors.white70),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   appRewards.raceJoinedToday
-                      ? 'Daily race joined  |  +$raceJoinCoins coin earned'
-                      : 'Run the race today to earn +$raceJoinCoins coin',
+                      ? 'Daily race joined  |  +$raceJoinCoins gem earned'
+                      : 'Run the race today to earn +$raceJoinCoins gem',
                   style: const TextStyle(fontSize: 13, color: Colors.white70),
                 ),
               ],
@@ -511,7 +511,7 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
       ShareParams(
         text:
             'Join me in the Race Club on the Aanandha Sanjeevanam app. '
-            'Practise every day, earn coins and race with us!\n\n'
+            'Practise every day, earn gems and race with us!\n\n'
             'Download the app: https://aara-api.aanandhasanjeevanam.com/',
       ),
     );
@@ -670,7 +670,7 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
                         ),
                       ),
                       Text(
-                        '+${t.points} coin',
+                        '+${gems(t.points)} gem',
                         style: TextStyle(fontSize: 13, color: AppColors.muted),
                       ),
                     ],
@@ -729,7 +729,7 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
     if (earned > 0 && mounted) {
       showSnack(
         context,
-        'You joined today\'s race: +$earned ${earned == 1 ? 'coin' : 'coins'}',
+        'You joined today\'s race: +$earned ${earned == 1 ? 'gem' : 'gems'}',
       );
     }
   }
@@ -805,7 +805,7 @@ class _RaceClubScreenState extends State<RaceClubScreen> {
                       ),
                     ),
                     Text(
-                      '${r.coins} coins',
+                      '${r.coins} gems',
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w700,
@@ -913,7 +913,7 @@ class _GiftDialogState extends State<_GiftDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Gift coins to ${widget.name}'),
+      title: Text('Gift gems to ${widget.name}'),
       content: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [

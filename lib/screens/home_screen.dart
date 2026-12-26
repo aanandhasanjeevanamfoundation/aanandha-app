@@ -27,7 +27,6 @@ import '../widgets/short_tile.dart';
 import '../widgets/ui.dart';
 import 'article_detail_screen.dart';
 import 'articles_screen.dart';
-import 'free_sessions_screen.dart';
 import 'live_sessions_screen.dart';
 import 'meditation_sound_screen.dart';
 import 'all_shorts_screen.dart';
@@ -97,9 +96,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       showCoinSnack(context, 'Class attended', earned);
     }
     final program = appRewards.checkProgramCompletion(
-      (title) => programs
-          .firstWhere((p) => p.title == title, orElse: () => programs.first)
-          .weeks,
+      // All programs deleted: nothing to complete yet (.first would crash).
+      (title) => programs.isEmpty
+          ? 5200
+          : programs
+              .firstWhere((p) => p.title == title,
+                  orElse: () => programs.first)
+              .weeks,
     );
     if (program > 0 && mounted) {
       showCoinSnack(context, 'Program completed', program);
@@ -649,11 +652,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _header(
         'Shorts for You',
         () => _push(
-          // The channel's Shorts when connected, otherwise the sample audio
-          // sessions.
-          youtubeShorts.items.isEmpty
-              ? const FreeSessionsScreen()
-              : const AllShortsScreen(),
+          // Always the Shorts page, also while the Shorts are still loading.
+          const AllShortsScreen(),
         ),
       ),
       _shorts(),
@@ -770,7 +770,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   Icon(LucideIcons.coins, color: AppColors.accent, size: 20),
                   const SizedBox(width: 5),
                   Text(
-                    '${appRewards.coins} coins',
+                    '${gems(appRewards.coins)} gems',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
@@ -921,11 +921,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                   !_searchFocus.hasFocus)
                                 _categoryRow(),
                               Padding(
-                                padding: const EdgeInsets.fromLTRB(
+                                padding: EdgeInsets.fromLTRB(
                                   20,
                                   16,
                                   20,
-                                  130,
+                                  navBarClearance(context),
                                 ),
                                 child: Column(
                                   crossAxisAlignment:
@@ -1023,9 +1023,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         _push(const ArticlesScreen());
       case -4:
         _push(
-          youtubeShorts.items.isEmpty
-              ? const FreeSessionsScreen()
-              : const AllShortsScreen(),
+          const AllShortsScreen(),
         );
       default:
         widget.onTab(target);
@@ -1515,9 +1513,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       LucideIcons.circlePlay,
       'Shorts',
       () => _push(
-        youtubeShorts.items.isEmpty
-            ? const FreeSessionsScreen()
-            : const AllShortsScreen(),
+        const AllShortsScreen(),
       ),
     ),
     (LucideIcons.users, 'Community', () => widget.onTab(3)),
@@ -1551,7 +1547,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   borderRadius: BorderRadius.circular(24),
                   onTap: onTap,
                   child: Container(
-                    height: 92,
+                    // Grows with the text size so large text still fits.
+                    height:
+                        92 *
+                        MediaQuery.textScalerOf(context)
+                            .scale(1.0)
+                            .clamp(1.0, 1.5),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: AppColors.pastel(n),
@@ -1603,7 +1604,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// "My coins": the total, what came today and this week, the latest coin
   /// entries with their dates, and what can still be earned today.
   void _showHowToEarn() {
-    final week = appRewards.coinsThisWeek().fold<int>(0, (a, b) => a + b);
+    final week = appRewards.coinsThisWeek().fold<double>(0, (a, b) => a + b);
     final today = appRewards.coinsToday;
     final recent = appRewards.history.take(5).toList();
 
@@ -1649,7 +1650,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 Icon(LucideIcons.coins, color: AppColors.accent, size: 34),
                 const SizedBox(width: 8),
                 Text(
-                  '${appRewards.coins} coins',
+                  '${gems(appRewards.coins)} gems',
                   style: TextStyle(
                     fontFamily: AppFonts.heading,
                     fontSize: 28,
@@ -1660,25 +1661,25 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 4),
             Text(
-              'This is the coins you have now.',
+              'This is the gems you have now.',
               style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
             const SizedBox(height: 14),
             Row(
               children: [
-                box('Today', '+$today'),
+                box('Today', '+${gems(today)}'),
                 const SizedBox(width: 10),
-                box('This week', '+$week'),
+                box('This week', '+${gems(week)}'),
                 const SizedBox(width: 10),
                 box(
                   'To 500',
-                  '${(AppRewards.redeemCoins - appRewards.coins).clamp(0, AppRewards.redeemCoins)}',
+                  '${gems((AppRewards.redeemCoins - appRewards.coins).clamp(0, AppRewards.redeemCoins))}',
                 ),
               ],
             ),
             const SizedBox(height: 22),
             Text(
-              'Where your coins came from',
+              'Where your gems came from',
               style: TextStyle(
                 fontFamily: AppFonts.heading,
                 fontSize: 18,
@@ -1688,8 +1689,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             const SizedBox(height: 8),
             if (recent.isEmpty)
               Text(
-                'No coins yet. Attend the daily class to earn your first '
-                'coins.',
+                'No gems yet. Attend the daily class to earn your first '
+                'gems.',
                 style: TextStyle(color: AppColors.muted),
               )
             else
@@ -1705,7 +1706,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   ),
                   subtitle: Text(ProgressScreen.when(e.time)),
                   trailing: Text(
-                    '${e.points >= 0 ? '+' : ''}${e.points}',
+                    '${e.points >= 0 ? '+' : ''}${gems(e.points)}',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -1736,7 +1737,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 4),
             Text(
-              'Each activity earns coins once a day. Attending the class on '
+              'Each activity earns gems once a day. Attending the class on '
               'consecutive days grows your streak.',
               style: TextStyle(color: AppColors.muted, fontSize: 13),
             ),
@@ -1756,7 +1757,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   appRewards.isDone(t.id) ? 'Done today' : 'Not yet',
                 ),
                 trailing: Text(
-                  '+${t.points}',
+                  '+${gems(t.points)}',
                   style: TextStyle(
                     color: AppColors.accentDark,
                     fontWeight: FontWeight.w800,
@@ -1847,8 +1848,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             // Coins: the total, today's coins and how to earn more.
             tile(
               LucideIcons.coins,
-              '$coins',
-              today > 0 ? 'Coins  +$today' : 'Coins',
+              '${gems(coins)}',
+              today > 0 ? 'Gems  +${gems(today)}' : 'Gems',
               _showHowToEarn,
             ),
             const SizedBox(width: 8),
@@ -1874,14 +1875,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           children: [
             Expanded(
               child: Text(
-                'Coins to join a paid program free',
+                'Gems to join a paid program free',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(fontSize: 12, color: AppColors.muted),
               ),
             ),
             Text(
-              '$coins / $need',
+              '${gems(coins)} / $need',
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w800,
@@ -1934,7 +1935,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 title: s.title,
                 colors: s.colors,
                 badge: s.duration,
-                onTap: () => _push(const FreeSessionsScreen()),
+                onTap: () => _push(const AllShortsScreen()),
               );
             },
           ),

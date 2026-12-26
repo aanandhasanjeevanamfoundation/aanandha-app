@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'calendar_screen.dart';
+import 'google_calendar_screen.dart';
 import 'community_screen.dart';
 import 'daily_quote_screen.dart';
 import 'home_screen.dart';
@@ -32,9 +33,11 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     super.initState();
     appData.refresh();
     WidgetsBinding.instance.addObserver(this);
-    // Today's quote, after the first screen is drawn.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) showDailyQuoteIfNew(context);
+    // Today's quote after the first screen is drawn, then (once) the Google
+    // Calendar question.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted) await showDailyQuoteIfNew(context);
+      if (mounted) await offerGoogleCalendar(context);
     });
   }
 

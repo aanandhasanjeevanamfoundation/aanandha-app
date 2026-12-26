@@ -31,7 +31,7 @@ class CoinsChart extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Coins this week',
+                  'Gems this week',
                   style: TextStyle(
                     fontFamily: AppFonts.heading,
                     fontSize: 18,

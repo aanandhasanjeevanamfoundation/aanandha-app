@@ -4,6 +4,8 @@ import '../services/language_service.dart';
 import '../widgets/app_text.dart';
 
 import '../services/profile_service.dart';
+import '../theme/app_theme.dart';
+import '../widgets/plain_app_bar.dart';
 import '../widgets/ui.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
@@ -50,9 +52,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_hasPassword ? 'Change Password' : 'Set Password'),
-      ),
+      backgroundColor: AppColors.cream,
+      // No green bar: the page colour with a dark green title.
+      appBar: plainAppBar(_hasPassword ? 'Change Password' : 'Set Password'),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(

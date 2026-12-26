@@ -451,7 +451,7 @@ class ProgramDetailScreen extends StatelessWidget {
             const SizedBox(width: 6),
             Expanded(
               child: Text(
-                'Earn $need coins to join free  ·  you have $coins '
+                'Earn $need gems to join free  ·  you have ${gems(coins)} '
                 '(${(coins * 100 / need).round()}%)',
                 style: TextStyle(fontSize: 12.5, color: AppColors.muted),
               ),
@@ -471,7 +471,7 @@ class ProgramDetailScreen extends StatelessWidget {
           ),
         ),
         icon: const Icon(Icons.monetization_on, size: 18),
-        label: Text('Join free with $need coins  (you have $coins)'),
+        label: Text('Join free with $need gems  (you have ${gems(coins)})'),
       ),
     );
   }
@@ -481,10 +481,10 @@ class ProgramDetailScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Join with coins?'),
+        title: const Text('Join with gems?'),
         content: Text(
-          'Use $need coins to join "${program.title}" without paying '
-          '₹${program.price}. You will have ${appRewards.coins - need} coins left.',
+          'Use $need gems to join "${program.title}" without paying '
+          '₹${program.price}. You will have ${gems(appRewards.coins - need)} gems left.',
         ),
         actions: [
           TextButton(
@@ -494,7 +494,7 @@ class ProgramDetailScreen extends StatelessWidget {
           FilledButton(
             style: FilledButton.styleFrom(minimumSize: const Size(110, 44)),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Use coins'),
+            child: const Text('Use gems'),
           ),
         ],
       ),
@@ -504,7 +504,7 @@ class ProgramDetailScreen extends StatelessWidget {
     showSnack(
       context,
       done
-          ? 'You joined ${program.title}. $need coins used.'
+          ? 'You joined ${program.title}. $need gems used.'
           : 'Could not join now',
     );
   }

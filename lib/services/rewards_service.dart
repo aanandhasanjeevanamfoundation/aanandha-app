@@ -11,7 +11,7 @@ class RewardTask {
   const RewardTask(this.id, this.label, this.points);
 
   final String id, label;
-  final int points;
+  final double points;
 }
 
 /// One line of the coin history: when, how many coins (negative when spent)
@@ -20,7 +20,7 @@ class CoinEntry {
   const CoinEntry(this.time, this.points, this.label);
 
   final DateTime time;
-  final int points;
+  final double points;
   final String label;
 
   Map<String, dynamic> toJson() => {
@@ -31,7 +31,7 @@ class CoinEntry {
 
   factory CoinEntry.fromJson(Map<String, dynamic> j) => CoinEntry(
     DateTime.fromMillisecondsSinceEpoch((j['t'] as num).toInt()),
-    (j['p'] as num).toInt(),
+    (j['p'] as num).toDouble(),
     j['l'] as String? ?? '',
   );
 }
@@ -59,18 +59,30 @@ class PaymentEntry {
   );
 }
 
-/// The four daily activities give 1 coin each, 4 coins a day. Whatever the
-/// member does, at most [dailyCoinLimit] coins are added in one day, so
-/// 150 days of following the routine give 600 coins.
+/// Gems for each daily activity, once a day each: the full Zoom class 2, a
+/// whole YouTube Short 0.5, meditate & record 1, a fully read article 1
+/// (5 minutes on the page and scrolled to the end). Whatever the member does,
+/// at most [dailyCoinLimit] gems are added in one day by these activities.
 const rewardTasks = <RewardTask>[
-  RewardTask('attend', 'Attend\nClass', 1),
-  RewardTask('shorts', 'Watch\nShorts', 1),
+  RewardTask('attend', 'Attend\nClass', 2),
+  RewardTask('shorts', 'Watch\nShorts', 0.1),
   RewardTask('meditate', 'Meditate\n& Record', 1),
   RewardTask('article', 'Read\nArticle', 1),
 ];
 
-/// The most coins the daily activities can give in one day.
-const dailyCoinLimit = 4;
+/// The most gems the daily activities can give in one day.
+const dailyCoinLimit = 4.5;
+
+/// Gems for reading a Wisdom quote (once a day): a bonus on top of the daily
+/// activities, like the race. It does not count against [dailyCoinLimit].
+const wisdomCoins = 1.0;
+
+/// How long a Wisdom quote must stay open to count as read.
+const wisdomReadSeconds = 10;
+
+/// 2 -> "2", 0.5 -> "0.5": gems without a useless ".0".
+String gems(num v) =>
+    v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
 
 /// Coins for joining the daily Race Club race (once a day). It is a bonus on
 /// top of the daily activities: it does not count against [dailyCoinLimit] and
@@ -81,7 +93,7 @@ const raceJoinCoins = 1;
 /// the device. Tasks reset every day; the streak grows when the member earns
 /// something on consecutive days.
 class AppRewards extends ChangeNotifier {
-  int coins = 0;
+  double coins = 0;
   int streak = 0;
   int classesAttended = 0;
   final Set<String> doneToday = {};
@@ -92,14 +104,14 @@ class AppRewards extends ChangeNotifier {
   final Set<String> completedPrograms = {};
 
   /// Coins the daily activities gave today (resets with the tasks).
-  int _dailyTaskCoins = 0;
+  double _dailyTaskCoins = 0;
 
   String _lastActive = '';
   String _tasksDay = '';
   SharedPreferences? _prefs;
 
   /// Coins earned on each day (key "year-month-day"), for the weekly graph.
-  final Map<String, int> _daily = {};
+  final Map<String, double> _daily = {};
 
   /// Days the daily class was attended (same key format), for the week dots.
   final Set<String> _attendedDays = {};
@@ -110,6 +122,24 @@ class AppRewards extends ChangeNotifier {
   /// Days the member joined the daily Race Club race (same key format).
   final Set<String> _raceDays = {};
 
+  /// Days a Wisdom quote was read (same key format).
+  final Set<String> _wisdomDays = {};
+
+  /// Has today's Wisdom reading already given its gems?
+  bool get wisdomReadToday => _wisdomDays.contains(_today);
+
+  /// A Wisdom quote was read for [wisdomReadSeconds]. Gives [wisdomCoins] once
+  /// a day. Returns the gems added, or 0 when today's was already counted.
+  double completeWisdom() {
+    if (_wisdomDays.contains(_today)) return 0;
+    _wisdomDays.add(_today);
+    coins += wisdomCoins;
+    _log(wisdomCoins, 'Read Wisdom');
+    _save();
+    scheduleMicrotask(notifyListeners);
+    return wisdomCoins;
+  }
+
   /// Has today's race already given its coins?
   bool get raceJoinedToday => _raceDays.contains(_today);
 
@@ -119,7 +149,7 @@ class AppRewards extends ChangeNotifier {
     if (_raceDays.contains(_today)) return 0;
     _raceDays.add(_today);
     coins += raceJoinCoins;
-    _log(raceJoinCoins, 'Joined the daily race');
+    _log(raceJoinCoins.toDouble(), 'Joined the daily race');
     _save();
     scheduleMicrotask(notifyListeners);
     return raceJoinCoins;
@@ -131,16 +161,16 @@ class AppRewards extends ChangeNotifier {
   int _clubNet = 0;
 
   /// The member's coins without the Race Club gifts.
-  int get ownCoins => coins - _clubNet;
+  double get ownCoins => coins - _clubNet;
 
   /// Takes over the gifts total that the Race Club server holds.
   void applyClubNet(int net) {
     final own = ownCoins;
-    final total = own + net < 0 ? 0 : own + net;
+    final double total = own + net < 0 ? 0 : own + net;
     final change = total - coins;
     if (change == 0) return;
     coins = total;
-    _clubNet = total - own;
+    _clubNet = (total - own).round();
     _log(change, change > 0 ? 'Gift received' : 'Gift sent');
     _save();
     scheduleMicrotask(notifyListeners);
@@ -158,7 +188,7 @@ class AppRewards extends ChangeNotifier {
 
   /// Counts [title] for today's "Read Article" activity. Returns the coins
   /// earned, or null when this article was already counted on another day.
-  int? completeArticle(String title) {
+  double? completeArticle(String title) {
     if (readArticles.contains(title)) return null;
     // Today's activity is already done: this article stays free for later.
     if (isDone('article')) return 0;
@@ -171,6 +201,23 @@ class AppRewards extends ChangeNotifier {
   bool breathingDone = false;
 
   static const breathingStopDay = 5;
+
+  /// The first day of the current journey; null counts every finished day.
+  DateTime? _journeyStart;
+
+  /// Starts the journey again from Day 1. Gems, streak and the calendar stay.
+  /// When today is already finished, the new journey starts tomorrow.
+  void startNewJourney() {
+    final now = DateTime.now();
+    _journeyStart = DateTime(
+      now.year,
+      now.month,
+      now.day + (practicedOn(now) ? 1 : 0),
+    );
+    breathingDone = false;
+    _save();
+    scheduleMicrotask(notifyListeners);
+  }
 
   /// Journey days that count: stops at the breathing milestone until the
   /// breathing session has been completed.
@@ -210,7 +257,7 @@ class AppRewards extends ChangeNotifier {
   }
 
   /// Coins that pay for one program instead of the fee.
-  static const redeemCoins = 600;
+  static const redeemCoins = 1000;
 
   /// The class the member joined: when it runs and when they joined.
   DateTime? _classStartsAt;
@@ -302,7 +349,7 @@ class AppRewards extends ChangeNotifier {
   Future<void> load() async {
     try {
       final p = _prefs = await SharedPreferences.getInstance();
-      coins = p.getInt('coins') ?? 0;
+      coins = (p.get('coins') as num?)?.toDouble() ?? 0;
       _clubNet = p.getInt('clubNet') ?? 0;
       streak = p.getInt('streak') ?? 0;
       classesAttended = p.getInt('classes') ?? 0;
@@ -329,10 +376,11 @@ class AppRewards extends ChangeNotifier {
       final daily = p.getString('coinDaily');
       if (daily != null) {
         final map = jsonDecode(daily) as Map<String, dynamic>;
-        _daily.addAll(map.map((k, v) => MapEntry(k, (v as num).toInt())));
+        _daily.addAll(map.map((k, v) => MapEntry(k, (v as num).toDouble())));
       }
       _attendedDays.addAll(p.getStringList('attendedDays') ?? const []);
       _raceDays.addAll(p.getStringList('raceDays') ?? const []);
+      _wisdomDays.addAll(p.getStringList('wisdomDays') ?? const []);
       final pd = p.getString('practiceDays');
       if (pd != null) {
         (jsonDecode(pd) as Map<String, dynamic>).forEach(
@@ -348,7 +396,9 @@ class AppRewards extends ChangeNotifier {
         ]);
       }
       breathingDone = p.getBool('breathingDone') ?? false;
+      _journeyStart = DateTime.tryParse(p.getString('journeyStart') ?? '');
       readArticles.addAll(p.getStringList('readArticles') ?? const []);
+      _paidShorts.addAll(p.getStringList('paidShorts') ?? const []);
       final pays = p.getString('payments');
       if (pays != null) {
         payments.addAll([
@@ -367,7 +417,7 @@ class AppRewards extends ChangeNotifier {
       }
       if (_tasksDay == _today) {
         doneToday.addAll(p.getStringList('doneToday') ?? const []);
-        _dailyTaskCoins = p.getInt('dailyTaskCoins') ?? 0;
+        _dailyTaskCoins = (p.get('dailyTaskCoins') as num?)?.toDouble() ?? 0;
       }
       // Two missed class days in a row break the streak.
       if (_lastActive != _today && !_streakAlive(_lastActive)) streak = 0;
@@ -377,9 +427,36 @@ class AppRewards extends ChangeNotifier {
     }
   }
 
+  /// Shorts already paid for today, as "day|video id".
+  final Set<String> _paidShorts = {};
+
+  /// Gems are counted to two places, so 0.1 + 0.2 shows as 0.3.
+  static double _round(double v) => (v * 100).round() / 100;
+
+  /// A Short watched to the end: 0.1 gems for every different Short, within the
+  /// daily limit. The first one of the day also completes "Watch Shorts".
+  double watchShort(String videoId) {
+    _rollDay();
+    final key = '$_today|$videoId';
+    if (_paidShorts.contains(key)) return 0;
+    _paidShorts.removeWhere((k) => !k.startsWith('$_today|'));
+    _paidShorts.add(key);
+    if (!isDone('shorts')) return complete('shorts');
+    final task = rewardTasks.firstWhere((t) => t.id == 'shorts');
+    final points = _round(task.points.clamp(0, _room).toDouble());
+    if (points > 0) {
+      coins = _round(coins + points);
+      _daily[_today] = _round((_daily[_today] ?? 0) + points);
+      _log(points, 'Watched a Short');
+    }
+    _save();
+    scheduleMicrotask(notifyListeners);
+    return points;
+  }
+
   /// Awards the task's coins once per day. Returns the coins earned, or 0 if
   /// it was already done today.
-  int complete(String id) {
+  double complete(String id) {
     _rollDay();
     if (doneToday.contains(id)) return 0;
     final task = rewardTasks.firstWhere((t) => t.id == id);
@@ -403,10 +480,10 @@ class AppRewards extends ChangeNotifier {
           : '$label: day $streak streak';
     }
     // Never more than the daily limit in one day, whatever the member does.
-    points = points.clamp(0, _room).toInt();
+    points = _round(points.clamp(0, _room).toDouble());
     _dailyTaskCoins += points;
-    coins += points;
-    _daily[_today] = (_daily[_today] ?? 0) + points;
+    coins = _round(coins + points);
+    _daily[_today] = _round((_daily[_today] ?? 0) + points);
     _log(points, label);
     final earnedPoints = points;
     _save();
@@ -467,7 +544,7 @@ class AppRewards extends ChangeNotifier {
   /// member left it: more than [maxAway] back in this app while it was on.
   /// Returns the coins earned (0 if nothing was due). Call it when the app
   /// opens and on a timer while it is open.
-  int checkClassAttendance([DateTime? at]) {
+  double checkClassAttendance([DateTime? at]) {
     final ends = _classEndsAt;
     if (_classJoinedAt == null || ends == null) return 0;
     final now = at ?? DateTime.now();
@@ -488,10 +565,11 @@ class AppRewards extends ChangeNotifier {
   bool get dailyLimitReached => coinsToday >= dailyCoinLimit;
 
   /// Coins that can still be added today before the daily limit.
-  int get _room => (dailyCoinLimit - coinsToday).clamp(0, dailyCoinLimit);
+  double get _room =>
+      (dailyCoinLimit - coinsToday).clamp(0, dailyCoinLimit).toDouble();
 
   /// Coins earned today.
-  int get coinsToday => _daily[_today] ?? 0;
+  double get coinsToday => _daily[_today] ?? 0;
 
   /// For Monday to Saturday of this week: was the class attended that day?
   List<bool> weekAttendance() {
@@ -509,7 +587,7 @@ class AppRewards extends ChangeNotifier {
 
   /// Coins earned on each class day (Monday to Saturday) of this week.
   /// Days that have not come yet are 0.
-  List<int> coinsThisWeek() {
+  List<double> coinsThisWeek() {
     final now = DateTime.now();
     final monday = DateTime(
       now.year,
@@ -518,7 +596,7 @@ class AppRewards extends ChangeNotifier {
     ).subtract(Duration(days: now.weekday - 1));
     return [
       for (var i = 0; i < classWeekdays.length; i++)
-        _daily[_key(monday.add(Duration(days: i)))] ?? 0,
+        _daily[_key(monday.add(Duration(days: i)))] ?? 0.0,
     ];
   }
 
@@ -532,7 +610,7 @@ class AppRewards extends ChangeNotifier {
     return true;
   }
 
-  static const programCoins = 20;
+  static const programCoins = 20.0;
 
   /// The day of a registered program the member is on (1 on the day of
   /// registering), or null when not registered.
@@ -547,9 +625,9 @@ class AppRewards extends ChangeNotifier {
 
   /// A program is completed once its weeks have passed since registering.
   /// Adds the coins for each newly completed program and returns the total.
-  int checkProgramCompletion(int Function(String title) weeksOf) {
+  double checkProgramCompletion(int Function(String title) weeksOf) {
     _rollDay();
-    var earned = 0;
+    var earned = 0.0;
     final now = DateTime.now();
     for (final title in registered) {
       if (completedPrograms.contains(title)) continue;
@@ -559,7 +637,7 @@ class AppRewards extends ChangeNotifier {
           .add(Duration(days: weeksOf(title) * 7));
       if (now.isBefore(due)) continue;
       // Stays pending until a day with room left, so the coins are not lost.
-      final give = programCoins.clamp(0, _room - earned).toInt();
+      final give = programCoins.clamp(0, _room - earned).toDouble();
       if (give <= 0) continue;
       completedPrograms.add(title);
       earned += give;
@@ -575,7 +653,7 @@ class AppRewards extends ChangeNotifier {
     return earned;
   }
 
-  void _log(int points, String label) {
+  void _log(double points, String label) {
     history.insert(0, CoinEntry(DateTime.now(), points, label));
     if (history.length > _maxHistory) {
       history.removeRange(_maxHistory, history.length);
@@ -599,6 +677,8 @@ class AppRewards extends ChangeNotifier {
     final run = <DateTime>[];
     for (var i = 0; i < 400; i++) {
       final d = today.subtract(Duration(days: i));
+      final start = _journeyStart;
+      if (start != null && d.isBefore(start)) break;
       if (practicedOn(d)) run.add(d);
     }
     return run.reversed.toList();
@@ -630,7 +710,7 @@ class AppRewards extends ChangeNotifier {
   bool redeemProgram(String title) {
     if (coins < redeemCoins || registered.contains(title)) return false;
     coins -= redeemCoins;
-    _log(-redeemCoins, 'Joined program with coins: $title');
+    _log(-redeemCoins.toDouble(), 'Joined program with gems: $title');
     registered.add(title);
     _registeredAt[title] = DateTime.now().millisecondsSinceEpoch;
     _save();
@@ -679,14 +759,14 @@ class AppRewards extends ChangeNotifier {
     if (p == null) return;
     _scheduleSync();
     _tasksDay = _today;
-    p.setInt('coins', coins);
+    p.setDouble('coins', coins);
     p.setInt('clubNet', _clubNet);
     p.setInt('streak', streak);
     p.setInt('classes', classesAttended);
     p.setString('lastActive', _lastActive);
     p.setString('tasksDay', _tasksDay);
     p.setStringList('doneToday', doneToday.toList());
-    p.setInt('dailyTaskCoins', _dailyTaskCoins);
+    p.setDouble('dailyTaskCoins', _dailyTaskCoins);
     p.setStringList('registered', registered.toList());
     p.setStringList('completedPrograms', completedPrograms.toList());
     p.setString('registeredAt', jsonEncode(_registeredAt));
@@ -705,6 +785,8 @@ class AppRewards extends ChangeNotifier {
     p.setStringList('attendedDays', _attendedDays.toList());
     _raceDays.removeWhere((k) => !keepAttended.contains(k));
     p.setStringList('raceDays', _raceDays.toList());
+    _wisdomDays.removeWhere((k) => !keepAttended.contains(k));
+    p.setStringList('wisdomDays', _wisdomDays.toList());
     _practiceDays.removeWhere((k, _) => !keepAttended.contains(k));
     p.setString(
       'practiceDays',
@@ -717,7 +799,12 @@ class AppRewards extends ChangeNotifier {
       jsonEncode([for (final e in history) e.toJson()]),
     );
     p.setBool('breathingDone', breathingDone);
+    final journeyStart = _journeyStart;
+    if (journeyStart != null) {
+      p.setString('journeyStart', journeyStart.toIso8601String());
+    }
     p.setStringList('readArticles', readArticles.toList());
+    p.setStringList('paidShorts', _paidShorts.toList());
     p.setString('payments', jsonEncode([for (final e in payments) e.toJson()]));
     final starts = _classStartsAt;
     final joined = _classJoinedAt;

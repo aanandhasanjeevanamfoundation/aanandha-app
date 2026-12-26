@@ -2,15 +2,30 @@ import 'package:flutter/material.dart' hide Text;
 
 import '../widgets/app_text.dart';
 
+import '../services/rewards_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/plain_app_bar.dart';
 import '../widgets/ui.dart';
+import 'my_programs_screen.dart';
+import 'programs_screen.dart';
 
+/// Premium content. A member becomes Premium by paying for a program (the
+/// payment is done in the Programs page with Razorpay); from then on the live
+/// and recorded sessions are open. The page follows the member status, so it
+/// changes by itself as soon as the payment has gone through.
 class PremiumScreen extends StatelessWidget {
   const PremiumScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: appRewards,
+      builder: (context, _) => _page(context),
+    );
+  }
+
+  Widget _page(BuildContext context) {
+    final premium = appRewards.isMember;
     return Scaffold(
       appBar: plainAppBar('Premium Content'),
       body: Column(
@@ -18,7 +33,10 @@ class PremiumScreen extends StatelessWidget {
           NatureArt(
             height: 230,
             radius: 0,
-            colors: [AppColors.fill(const Color(0xFFF6D9A0)), AppColors.tint(const Color(0xFF5E9B6E))],
+            colors: [
+              AppColors.fill(const Color(0xFFF6D9A0)),
+              AppColors.tint(const Color(0xFF5E9B6E)),
+            ],
           ),
           Expanded(
             child: Container(
@@ -50,36 +68,54 @@ class PremiumScreen extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.lock, color: AppColors.gold, size: 18),
-                        SizedBox(width: 8),
+                        Icon(
+                          premium ? Icons.verified_rounded : Icons.lock,
+                          color: AppColors.gold,
+                          size: 18,
+                        ),
+                        const SizedBox(width: 8),
                         Text(
-                          'Premium Only',
-                          style: TextStyle(color: Colors.white),
+                          premium ? 'Premium Member' : 'Premium Only',
+                          style: const TextStyle(color: Colors.white),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const Text(
-                    'This content is available for Premium Members only. '
-                    'Upgrade now to access this and more exclusive content.',
+                  Text(
+                    premium
+                        ? 'You are a Premium Member. Live and recorded '
+                              'sessions and class recordings are open for you.'
+                        : 'This content is available for Premium Members only. '
+                              'Join a program to become a Premium Member and '
+                              'open this and more exclusive content.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.white70, height: 1.5),
+                    style: const TextStyle(color: Colors.white70, height: 1.5),
                   ),
                   const Spacer(),
                   FilledButton(
-                    onPressed: () => showSnack(context, 'Upgrade coming soon'),
+                    // Not yet premium: the Programs page, where the payment
+                    // is made. Already premium: the member's own programs.
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => premium
+                            ? const MyProgramsScreen()
+                            : const ProgramsScreen(),
+                      ),
+                    ),
                     style: FilledButton.styleFrom(
                       backgroundColor: AppColors.gold,
                       foregroundColor: AppColors.accentDark,
                     ),
-                    child: const Text('Upgrade to Premium'),
+                    child: Text(
+                      premium ? 'My programs' : 'Upgrade to Premium',
+                    ),
                   ),
                   TextButton(
                     onPressed: () => Navigator.of(context).pop(),
-                    child: const Text(
-                      'Maybe Later',
-                      style: TextStyle(
+                    child: Text(
+                      premium ? 'Back' : 'Maybe Later',
+                      style: const TextStyle(
                         color: Colors.white,
                         decoration: TextDecoration.underline,
                       ),

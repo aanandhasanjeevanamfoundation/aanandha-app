@@ -15,7 +15,7 @@ void showSnack(BuildContext context, String message) {
 
 /// Tells the member how many coins an activity added and the new total, or
 /// that the coins of that activity were already earned today.
-void showCoinSnack(BuildContext context, String what, int earned) {
+void showCoinSnack(BuildContext context, String what, num earned) {
   if (earned > 0) {
     showDialog<void>(
       context: context,
@@ -25,9 +25,9 @@ void showCoinSnack(BuildContext context, String what, int earned) {
           color: AppColors.accent,
           size: 52,
         ),
-        title: Text('+$earned coins added'),
+        title: Text('+${gems(earned)} gems added'),
         content: Text(
-          '$what\nTotal: ${appRewards.coins} coins'
+          '$what\nTotal: ${gems(appRewards.coins)} gems'
           '${appRewards.currentStreak > 0 ? '\nDay ${appRewards.currentStreak} streak' : ''}',
           textAlign: TextAlign.center,
         ),
@@ -44,8 +44,8 @@ void showCoinSnack(BuildContext context, String what, int earned) {
   showSnack(
     context,
     appRewards.dailyLimitReached
-        ? '$what. Daily limit of $dailyCoinLimit coins reached  |  Total: ${appRewards.coins} coins'
-        : '$what. Coins for this were already added today  |  Total: ${appRewards.coins} coins',
+        ? '$what. Daily limit of ${gems(dailyCoinLimit)} gems reached  |  Total: ${gems(appRewards.coins)} gems'
+        : '$what. Gems for this were already added today  |  Total: ${gems(appRewards.coins)} gems',
   );
 }
 

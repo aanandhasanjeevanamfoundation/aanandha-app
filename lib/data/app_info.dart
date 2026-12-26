@@ -1,7 +1,7 @@
 /// Contact address used by the Contact Us screen.
 const supportEmail = 'support@femi9.in';
 
-const appVersion = '1.7.1';
+const appVersion = '1.7.2';
 
 class Faq {
   const Faq(this.question, this.answer);

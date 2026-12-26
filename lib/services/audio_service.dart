@@ -31,14 +31,6 @@ class SoundTrack {
 
 const soundTracks = <SoundTrack>[
   SoundTrack(
-    id: 'bowl',
-    title: 'Singing Bowl',
-    subtitle: 'Slow bowl strikes for focus',
-    asset: 'https://github.com/aanandhasanjeevanamfoundation/aanandha-app/releases/download/media-v1/singing_bowl.wav',
-    icon: Icons.notifications_active_outlined,
-    image: 'assets/images/sounds/singing_bowl.webp',
-  ),
-  SoundTrack(
     id: 'flute1',
     title: 'Krishna Flute 1',
     subtitle: 'Soothing flute music for meditation',
@@ -51,6 +43,14 @@ const soundTracks = <SoundTrack>[
     subtitle: 'Gentle flute music to relax',
     asset: 'audio/echoes_of_lumen-krishna-flute-music-597586.mp3',
     icon: Icons.music_note,
+  ),
+  SoundTrack(
+    id: 'bowl',
+    title: 'Singing Bowl',
+    subtitle: 'Slow bowl strikes for focus',
+    asset: 'https://github.com/aanandhasanjeevanamfoundation/aanandha-app/releases/download/media-v1/singing_bowl.wav',
+    icon: Icons.notifications_active_outlined,
+    image: 'assets/images/sounds/singing_bowl.webp',
   ),
 ];
 
@@ -78,6 +78,12 @@ class AudioService extends ChangeNotifier {
     final existing = _player;
     if (existing != null) return existing;
     final player = _player = AudioPlayer();
+    // Keeps the phone awake enough to go on playing with the screen off.
+    player
+        .setAudioContext(
+          AudioContext(android: const AudioContextAndroid(stayAwake: true)),
+        )
+        .catchError((_) {});
     _subs
       ..add(
         player.onPlayerStateChanged.listen((state) {
@@ -167,39 +173,6 @@ class AudioService extends ChangeNotifier {
     await player.play(DeviceFileSource(path), volume: volume);
     playing = true;
     notifyListeners();
-  }
-
-  /// The loud bell that marks the start of a meditation session. It plays
-  /// through the phone speaker at full volume on its own player, so it does not
-  /// disturb the calm sound. Returns when the bell ends (or after 12 seconds).
-  Future<void> playStartBell() async {
-    final bell = AudioPlayer();
-    try {
-      await bell.setAudioContext(
-        AudioContextConfig(
-          route: AudioContextConfigRoute.speaker,
-          focus: AudioContextConfigFocus.mixWithOthers,
-        ).build(),
-      );
-      await bell.setReleaseMode(ReleaseMode.stop);
-      // If the bell cannot play, the player is disposed and this stream closes
-      // with no event; that must not become an uncaught error.
-      final ended = bell.onPlayerComplete.first.then<void>(
-        (_) {},
-        onError: (_) {},
-      );
-      await bell.play(
-        UrlSource(
-          'https://github.com/aanandhasanjeevanamfoundation/aanandha-app/releases/download/media-v1/singing_bowl.wav',
-        ),
-        volume: 1.0,
-      );
-      await ended.timeout(const Duration(seconds: 12), onTimeout: () {});
-    } catch (_) {
-      // A sound problem must never stop the meditation from starting.
-    } finally {
-      await bell.dispose();
-    }
   }
 
   /// Starts [track]. Ambient sounds loop; sessions play once.

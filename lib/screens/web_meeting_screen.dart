@@ -177,8 +177,8 @@ class _WebMeetingScreenState extends State<WebMeetingScreen> {
     // Leaves the meeting, so the camera and microphone stop.
     _web.loadRequest(Uri.parse('about:blank'));
     ZoomService.keepScreenOn(false);
-    // The rest of the app turns the way the phone is set to again.
-    SystemChrome.setPreferredOrientations([]);
+    // Back to the upright screen the rest of the app is made for.
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     super.dispose();
   }
 

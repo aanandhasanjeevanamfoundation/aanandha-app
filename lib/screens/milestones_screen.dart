@@ -5,8 +5,8 @@ import '../theme/app_theme.dart';
 import '../widgets/app_text.dart';
 import '../widgets/journey_map.dart';
 import '../widgets/plain_app_bar.dart';
+import '../widgets/wallet_button.dart';
 import 'breathing_screen.dart';
-import 'race_club_screen.dart';
 
 /// The milestones as a race: a winding road from day 1 to day 365 with a badge
 /// at every milestone. The runner starts at the start line and runs to where
@@ -26,9 +26,31 @@ class _MilestonesScreenState extends State<MilestonesScreen> {
     JourneyMap.restart();
   }
 
-  void _openClub(BuildContext context) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute<void>(builder: (_) => const RaceClubScreen()));
+  Future<void> _newJourney() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Start a new journey?'),
+        content: const Text(
+          'Your journey goes back to Day 1. Your gems and streak stay. '
+          'This cannot be undone.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Start'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    JourneyMap.restart();
+    appRewards.startNewJourney();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,17 +58,7 @@ class _MilestonesScreenState extends State<MilestonesScreen> {
       backgroundColor: AppColors.cream,
       appBar: plainAppBar(
         'Milestones',
-        actions: [
-          // Always in view, even when the page has scrolled to the runner.
-          IconButton(
-            tooltip: 'Race Club',
-            icon: const Icon(
-              Icons.emoji_events_rounded,
-              color: Color(0xFFE0A100),
-            ),
-            onPressed: () => _openClub(context),
-          ),
-        ],
+        actions: [const Center(child: WalletButton())],
       ),
       body: ListenableBuilder(
         listenable: appRewards,
@@ -85,24 +97,18 @@ class _MilestonesScreenState extends State<MilestonesScreen> {
                   ),
                 ),
               ),
-              // The Race Club: every member runs on a lane.
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: FilledButton.icon(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.greenDark,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(50),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
+                child: TextButton.icon(
+                  onPressed: _newJourney,
+                  icon: Icon(
+                    Icons.restart_alt_rounded,
+                    color: AppColors.greenDark,
                   ),
-                  onPressed: () => _openClub(context),
-                  icon: const Icon(
-                    Icons.emoji_events_rounded,
-                    color: Color(0xFFFFD257),
+                  label: Text(
+                    'Start New Journey',
+                    style: TextStyle(color: AppColors.greenDark),
                   ),
-                  label: const Text('Race Club: run with members'),
                 ),
               ),
               JourneyMap(

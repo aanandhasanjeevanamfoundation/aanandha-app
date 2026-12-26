@@ -9,6 +9,7 @@ import '../services/notification_service.dart';
 import '../services/profile_service.dart';
 import '../services/saved_articles.dart';
 import '../theme/app_theme.dart';
+import '../widgets/design.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/ui.dart';
 import 'edit_profile_screen.dart';
@@ -20,6 +21,7 @@ import 'membership_screen.dart';
 import 'my_programs_screen.dart';
 import 'notifications_screen.dart';
 import 'payment_history_screen.dart';
+import 'progress_screen.dart';
 import 'saved_articles_screen.dart';
 import 'settings_screen.dart';
 
@@ -49,6 +51,7 @@ class ProfileScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: Listenable.merge([
           appProfile,
+          appRewards,
           savedArticles,
           appNotifications,
         ]),
@@ -60,7 +63,7 @@ class ProfileScreen extends StatelessWidget {
               16,
               MediaQuery.paddingOf(context).top + 12,
               16,
-              130,
+              navBarClearance(context),
             ),
             children: [
               // Top of the page: the title with an edit button, then one flat
@@ -227,6 +230,12 @@ class ProfileScreen extends StatelessWidget {
               _Group(
                 title: 'Account',
                 children: [
+                  _Option(
+                    icon: Icons.account_balance_wallet_outlined,
+                    label: 'Wallet',
+                    detail: '${gems(appRewards.coins)} gems',
+                    onTap: () => _open(context, const ProgressScreen()),
+                  ),
                   _Option(
                     icon: Icons.person_outline,
                     label: 'Personal Details',

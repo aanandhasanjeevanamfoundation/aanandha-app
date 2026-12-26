@@ -123,7 +123,7 @@ class _SessionCountdownScreenState extends State<SessionCountdownScreen> {
     // ends, there is nothing to tap afterwards.
     if (widget.awardsAttendance && _canJoin) {
       if (appRewards.isDone('attend')) {
-        showSnack(context, "Today's class coins are already added");
+        showSnack(context, "Today's class gems are already added");
         return;
       }
       final counted = appRewards.recordClassJoin(
@@ -133,8 +133,8 @@ class _SessionCountdownScreenState extends State<SessionCountdownScreen> {
       showSnack(
         context,
         counted
-            ? 'Stay till the class ends to get your coins'
-            : 'Joined late: no coins for this class',
+            ? 'Stay till the class ends to get your gems'
+            : 'Joined late: no gems for this class',
       );
     }
   }

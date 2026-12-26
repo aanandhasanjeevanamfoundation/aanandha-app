@@ -11,6 +11,25 @@ import 'auth_service.dart';
 class SocialAuth {
   static bool _googleReady = false;
 
+  /// Sets up Google sign in once; also used for Google Calendar access.
+  static Future<void> ensureGoogle() async {
+    if (_googleReady) return;
+    await GoogleSignIn.instance.initialize(
+      serverClientId: googleServerClientId,
+    );
+    _googleReady = true;
+  }
+
+  /// Forgets the Google account, so its calendar is no longer read.
+  static Future<void> signOutGoogle() async {
+    try {
+      await ensureGoogle();
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {
+      // Google was never used here, or is not available.
+    }
+  }
+
   static Future<bool> google() async {
     if (googleServerClientId.isEmpty) {
       throw ApiException(
@@ -19,12 +38,7 @@ class SocialAuth {
       );
     }
     try {
-      if (!_googleReady) {
-        await GoogleSignIn.instance.initialize(
-          serverClientId: googleServerClientId,
-        );
-        _googleReady = true;
-      }
+      await ensureGoogle();
       final account = await GoogleSignIn.instance.authenticate();
       final idToken = account.authentication.idToken;
       if (idToken == null) {

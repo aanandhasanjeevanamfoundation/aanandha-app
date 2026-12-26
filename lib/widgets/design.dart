@@ -292,6 +292,12 @@ class NavItem {
 /// Bottom bar: five equal tabs on a white bar with rounded top corners. The
 /// selected tab is a dark green circle with a white icon; every tab has its
 /// name under the icon.
+/// Empty room a tab page leaves at its bottom so its last row stays above the
+/// floating bottom bar (76 high, 18 off the edge) and the phone's own
+/// navigation buttons, whatever their height.
+double navBarClearance(BuildContext context) =>
+    76 + 18 + MediaQuery.viewPaddingOf(context).bottom + 24;
+
 class FloatingNavBar extends StatelessWidget {
   const FloatingNavBar({
     super.key,

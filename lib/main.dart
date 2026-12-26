@@ -4,8 +4,11 @@ import 'dart:ui';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'firebase_web_options.dart';
+import 'services/remote_data.dart';
+import 'screens/live_sessions_screen.dart';
 import 'screens/daily_quote_screen.dart';
 import 'screens/intro_video_screen.dart';
 import 'screens/login_screen.dart';
@@ -27,6 +30,10 @@ import 'theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // The screens are made for an upright phone; turning the phone sideways
+  // would stretch and misalign them. Only the Zoom class page may go wide
+  // (it sets its own orientation and comes back here).
+  SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   // Draw the first screen at once; the saved data loads behind it.
   runApp(const _Boot());
 }
@@ -104,6 +111,9 @@ class _BootState extends State<_Boot> with WidgetsBindingObserver {
     appAlarm.onOpenMeditation = () => _navKey.currentState?.push(
       MaterialPageRoute<void>(builder: (_) => const MeditationSoundScreen()),
     );
+    MeditationSoundScreen.onNotificationTap(
+      () => appAlarm.onOpenMeditation?.call(),
+    );
     // Tapping the morning class reminder opens the live class page.
     appAlarm.onOpenLive = () {
       if (!appAuth.isLoggedIn) return;
@@ -125,6 +135,35 @@ class _BootState extends State<_Boot> with WidgetsBindingObserver {
             zoomUrl: slot.zoomUrl,
             autoJoin: true,
           ),
+        ),
+      );
+    };
+    // Tapping a "New session" notification opens that class and joins it as
+    // soon as joining is open (10 minutes before it starts).
+    appAlarm.onOpenSession = (title) async {
+      if (!appAuth.isLoggedIn) return;
+      (LiveSlot, DateTime)? find() => upcomingSlots()
+          .where((e) => e.$1.title == title)
+          .firstOrNull;
+      var found = find();
+      if (found == null) {
+        // Just added: ask the server for it.
+        await appData.refresh();
+        found = find();
+      }
+      final match = found;
+      _navKey.currentState?.push(
+        MaterialPageRoute<void>(
+          builder: (_) => match == null
+              ? const LiveSessionsScreen()
+              : SessionCountdownScreen(
+                  title: match.$1.title,
+                  startsAt: match.$2,
+                  awardsAttendance: match.$1.awardsAttendance,
+                  classLength: Duration(minutes: match.$1.minutes),
+                  zoomUrl: match.$1.zoomUrl,
+                  autoJoin: true,
+                ),
         ),
       );
     };

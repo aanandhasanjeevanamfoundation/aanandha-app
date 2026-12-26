@@ -8,9 +8,15 @@ import '../services/rewards_service.dart';
 import '../theme/app_theme.dart';
 import '../widgets/design.dart';
 import '../widgets/ui.dart';
+import '../services/youtube_shorts_service.dart';
+import 'all_shorts_screen.dart';
+import 'articles_screen.dart';
+import 'free_sessions_screen.dart';
+import 'live_sessions_screen.dart';
+import 'meditation_sound_screen.dart';
 
 /// Everything about the member's progress in one place: percentages, the days
-/// the class was attended, the 600 coin goal for a free program, and every
+/// the class was attended, the 1000 gem goal for a free program, and every
 /// coin that was added or spent, with its date.
 class ProgressScreen extends StatelessWidget {
   const ProgressScreen({super.key});
@@ -61,20 +67,23 @@ class ProgressScreen extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
           children: [
             _hero(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 26),
+            const SectionHeader('How to earn gems'),
+            _howToEarn(context),
+            const SizedBox(height: 26),
+            const SectionHeader('Daily and weekly plan'),
+            _plan(),
+            const SizedBox(height: 26),
+            const SectionHeader('Free program with gems'),
+            _redeem(context),
+            const SizedBox(height: 26),
             _percentRow(),
             const SizedBox(height: 26),
             const SectionHeader('Attendance'),
             _calendar(),
             const SizedBox(height: 26),
-            const SectionHeader('Free program with coins'),
-            _redeem(context),
-            const SizedBox(height: 26),
-            const SectionHeader('Coin history'),
+            const SectionHeader('Gem history'),
             _history(),
-            const SizedBox(height: 26),
-            const SectionHeader('How to earn coins'),
-            _howToEarn(),
           ],
         ),
       ),
@@ -150,14 +159,10 @@ class ProgressScreen extends StatelessWidget {
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      LucideIcons.coins,
-                      size: 26,
-                      color: AppColors.accent,
-                    ),
+                    Icon(LucideIcons.coins, size: 26, color: AppColors.accent),
                     const SizedBox(height: 4),
                     Text(
-                      '$coins',
+                      '${gems(coins)}',
                       style: TextStyle(
                         fontFamily: AppFonts.heading,
                         fontSize: 46,
@@ -167,11 +172,8 @@ class ProgressScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      today > 0 ? 'coins  ·  +$today today' : 'coins',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.muted,
-                      ),
+                      today > 0 ? 'gems  ·  +${gems(today)} today' : 'gems',
+                      style: TextStyle(fontSize: 13, color: AppColors.muted),
                     ),
                   ],
                 ),
@@ -182,7 +184,7 @@ class ProgressScreen extends StatelessWidget {
           Text(
             coins >= need
                 ? 'You can join a paid program free'
-                : '${need - coins} more coins to join a paid program free',
+                : '${gems(need - coins)} more gems to join a paid program free',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 14,
@@ -332,10 +334,7 @@ class ProgressScreen extends StatelessWidget {
       children: [
         dot,
         const SizedBox(width: 6),
-        Text(
-          text,
-          style: TextStyle(fontSize: 12, color: AppColors.muted),
-        ),
+        Text(text, style: TextStyle(fontSize: 12, color: AppColors.muted)),
       ],
     );
 
@@ -414,7 +413,7 @@ class ProgressScreen extends StatelessWidget {
     );
   }
 
-  // ---- 600 coins for a paid program -------------------------------------
+  // ---- Gems for a paid program ------------------------------------------
 
   Widget _redeem(BuildContext context) {
     const goal = AppRewards.redeemCoins;
@@ -426,10 +425,10 @@ class ProgressScreen extends StatelessWidget {
       final ok = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
-          title: const Text('Join with coins?'),
+          title: const Text('Join with gems?'),
           content: Text(
-            'Use $goal coins to join "${p.title}" without paying ₹${p.price}. '
-            'You will have ${coins - goal} coins left.',
+            'Use $goal gems to join "${p.title}" without paying ₹${p.price}. '
+            'You will have ${coins - goal} gems left.',
           ),
           actions: [
             TextButton(
@@ -439,7 +438,7 @@ class ProgressScreen extends StatelessWidget {
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(110, 44)),
               onPressed: () => Navigator.pop(context, true),
-              child: const Text('Use coins'),
+              child: const Text('Use gems'),
             ),
           ],
         ),
@@ -448,9 +447,7 @@ class ProgressScreen extends StatelessWidget {
       final done = appRewards.redeemProgram(p.title);
       showSnack(
         context,
-        done
-            ? 'You joined ${p.title}. $goal coins used.'
-            : 'Could not join now',
+        done ? 'You joined ${p.title}. $goal gems used.' : 'Could not join now',
       );
     }
 
@@ -465,7 +462,7 @@ class ProgressScreen extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  '$coins / $goal coins',
+                  '${gems(coins)} / $goal gems',
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w800,
@@ -496,8 +493,8 @@ class ProgressScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             appRewards.canRedeem
-                ? 'You have enough coins. Pick a paid program below to join it free.'
-                : 'Earn $more more coins to join a paid program for free.',
+                ? 'You have enough gems. Pick a paid program below to join it free.'
+                : 'Earn $more more gems to join a paid program for free.',
             style: TextStyle(fontSize: 13, color: AppColors.muted),
           ),
           const SizedBox(height: 12),
@@ -545,7 +542,7 @@ class ProgressScreen extends StatelessWidget {
                         minimumSize: const Size(0, 38),
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                       ),
-                      child: Text('Use ${AppRewards.redeemCoins} coins'),
+                      child: Text('Use ${AppRewards.redeemCoins} gems'),
                     ),
                 ],
               ),
@@ -562,7 +559,7 @@ class ProgressScreen extends StatelessWidget {
     if (items.isEmpty) {
       return RoundCard(
         child: Text(
-          'No coins yet. Attend the daily class to earn your first coins.',
+          'No gems yet. Attend the daily class to earn your first gems.',
           style: TextStyle(color: AppColors.muted),
         ),
       );
@@ -617,7 +614,7 @@ class ProgressScreen extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${items[i].points >= 0 ? '+' : ''}${items[i].points}',
+                    '${items[i].points >= 0 ? '+' : ''}${gems(items[i].points)}',
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
@@ -635,39 +632,152 @@ class ProgressScreen extends StatelessWidget {
     );
   }
 
+  // ---- Daily and weekly plan --------------------------------------------
+
+  /// What a full day and a full week give, and how long the goal takes.
+  Widget _plan() {
+    double gemsOf(String id) =>
+        rewardTasks.firstWhere((t) => t.id == id).points;
+    // Name, gems in one day, days in a week (the class is Monday to Saturday).
+    // Five Shorts a day is the plan.
+    final rows = <(String, double, int)>[
+      ('Class', gemsOf('attend'), 6),
+      ('Meditation', gemsOf('meditate'), 7),
+      ('Article', gemsOf('article'), 7),
+      ('5 Shorts', gemsOf('shorts') * 5, 7),
+      ('Daily race', raceJoinCoins.toDouble(), 7),
+    ];
+    final day = rows.fold(0.0, (sum, r) => sum + r.$2);
+    final week = rows.fold(0.0, (sum, r) => sum + r.$2 * r.$3);
+    final left = (AppRewards.redeemCoins - appRewards.coins).clamp(
+      0,
+      AppRewards.redeemCoins,
+    );
+    final weeks = (left / week).ceil();
+
+    Widget line(String name, String daily, String weekly, {bool bold = false}) {
+      final style = TextStyle(
+        fontSize: 13.5,
+        fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
+        color: AppColors.text,
+      );
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 5),
+        child: Row(
+          children: [
+            Expanded(flex: 2, child: Text(name, style: style)),
+            Expanded(
+              child: Text(daily, textAlign: TextAlign.right, style: style),
+            ),
+            Expanded(
+              child: Text(weekly, textAlign: TextAlign.right, style: style),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return RoundCard(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          line('Activity', 'Daily', 'Weekly', bold: true),
+          const Divider(),
+          for (final r in rows) line(r.$1, gems(r.$2), gems(r.$2 * r.$3)),
+          const Divider(),
+          line('Total', gems(day), gems(week), bold: true),
+          const SizedBox(height: 8),
+          Text(
+            left == 0
+                ? 'You have reached ${AppRewards.redeemCoins} gems. Register below.'
+                : 'Follow this plan for about $weeks weeks to reach ${AppRewards.redeemCoins} gems.',
+            style: TextStyle(fontSize: 13, color: AppColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+
   // ---- How to earn ------------------------------------------------------
 
-  Widget _howToEarn() {
+  /// Every way to earn gems, with what to do. A tap opens that page.
+  Widget _howToEarn(BuildContext context) {
+    double gemsOf(String id) =>
+        rewardTasks.firstWhere((t) => t.id == id).points;
+    final ways = <(String, String, String, bool, Widget Function())>[
+      (
+        'Attend the class',
+        'Join the live class and stay till it ends',
+        '+${gems(gemsOf('attend'))}',
+        appRewards.isDone('attend'),
+        () => const LiveSessionsScreen(),
+      ),
+      (
+        'Meditate',
+        'Start a meditation and finish the full time',
+        '+${gems(gemsOf('meditate'))}',
+        appRewards.isDone('meditate'),
+        () => const MeditationSoundScreen(),
+      ),
+      (
+        'Read an article',
+        'Read for 5 minutes and scroll to the end',
+        '+${gems(gemsOf('article'))}',
+        appRewards.isDone('article'),
+        () => const ArticlesScreen(),
+      ),
+      (
+        'Watch Shorts',
+        'Watch to the end. Every different Short counts',
+        '+${gems(gemsOf('shorts'))} each',
+        appRewards.isDone('shorts'),
+        () => youtubeShorts.items.isEmpty
+            ? const FreeSessionsScreen()
+            : const AllShortsScreen(),
+      ),
+    ];
     return RoundCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       child: Column(
         children: [
           Padding(
-            padding: EdgeInsets.only(top: 8, bottom: 4),
+            padding: const EdgeInsets.only(top: 8, bottom: 4),
             child: Text(
-              'Each activity earns 1 coin once a day, so you can earn at most 4 coins a day. '
-              'Follow every day for 5 months to reach 600 coins.',
+              'Tap an activity to do it. Collect ${AppRewards.redeemCoins} gems '
+              'to register for a paid program free.',
               style: TextStyle(fontSize: 13, color: AppColors.muted),
             ),
           ),
-          for (final t in rewardTasks)
+          for (final (title, how, points, done, page) in ways)
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
               leading: Icon(
-                appRewards.isDone(t.id)
-                    ? LucideIcons.circleCheck
-                    : LucideIcons.circle,
+                done ? LucideIcons.circleCheck : LucideIcons.circle,
                 color: AppColors.accent,
               ),
-              title: Text(t.label.replaceAll('\n', ' ')),
-              trailing: Text(
-                '+${t.points}',
-                style: TextStyle(
-                  color: AppColors.accentDark,
-                  fontWeight: FontWeight.w800,
-                ),
+              title: Text(title),
+              subtitle: Text(how),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    points,
+                    style: TextStyle(
+                      color: AppColors.accentDark,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  Icon(
+                    LucideIcons.chevronRight,
+                    size: 16,
+                    color: AppColors.muted,
+                  ),
+                ],
               ),
+              onTap: () =>
+                  Navigator.of(context)
+                      .push(MaterialPageRoute<void>(builder: (_) => page())),
             ),
         ],
       ),

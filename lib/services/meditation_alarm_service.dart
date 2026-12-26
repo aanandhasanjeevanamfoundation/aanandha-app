@@ -118,6 +118,10 @@ class MeditationAlarm extends ChangeNotifier {
   /// Set by the app: opens the live class page when its reminder is tapped.
   VoidCallback? onOpenLive;
 
+  /// Set by the app: opens the class a "New session" notification is about.
+  void Function(String title)? onOpenSession;
+  static const sessionPayload = 'session:'; // then the class title
+
   static const _alarmPayload = 'alarm:'; // then [name, kind, value, sound]
   static const _snoozeId = 4500;
   static const snoozeMinutes = 10;
@@ -131,6 +135,9 @@ class MeditationAlarm extends ChangeNotifier {
     if (response?.actionId == 'stop') return;
     if (payload == _payload) onOpenMeditation?.call();
     if (payload == _classPayload) onOpenLive?.call();
+    if (payload != null && payload.startsWith(sessionPayload)) {
+      onOpenSession?.call(payload.substring(sessionPayload.length));
+    }
   }
 
   /// Rings the same alarm once more after [snoozeMinutes].
@@ -693,15 +700,27 @@ class MeditationAlarm extends ChangeNotifier {
       tz.local,
       (r['at'] as num).toInt(),
     );
+    // An event rings like an alarm, with Stop and Snooze. Other dates only
+    // show a notification.
+    final ring = key.startsWith('event|');
+    final sound = mainSound;
     await _plugin.zonedSchedule(
       id: _reminderId(key),
       title: r['title'] as String,
       body: r['body'] as String,
       scheduledDate: when,
-      notificationDetails: _details(_reminderChannel, 'Date reminders'),
-      androidScheduleMode: exact
-          ? AndroidScheduleMode.exactAllowWhileIdle
-          : AndroidScheduleMode.inexactAllowWhileIdle,
+      payload: ring
+          ? '$_alarmPayload'
+                '${jsonEncode([r['title'], sound.kind, sound.value, sound.name])}'
+          : null,
+      notificationDetails: ring
+          ? _details(_channelId, 'Alarm: ${sound.name}', alarm: true)
+          : _details(_reminderChannel, 'Date reminders'),
+      androidScheduleMode: !exact
+          ? AndroidScheduleMode.inexactAllowWhileIdle
+          : ring
+          ? AndroidScheduleMode.alarmClock
+          : AndroidScheduleMode.exactAllowWhileIdle,
     );
   }
 
@@ -720,6 +739,10 @@ class MeditationAlarm extends ChangeNotifier {
       await _init();
       final allowed = await _android?.requestNotificationsPermission() ?? true;
       if (!allowed) return 'Allow notifications to get reminders';
+      // Without this Android may ring an event alarm late.
+      if (key.startsWith('event|')) {
+        await _android?.requestExactAlarmsPermission();
+      }
       final r = {
         'title': title,
         'body': body,
@@ -921,6 +944,8 @@ class MeditationAlarm extends ChangeNotifier {
       await p.setString('alarmSoundName', name);
     }
     await _scheduleMeditation();
+    // Event alarms ring with the same sound.
+    await _restoreReminders();
     notifyListeners();
   }
 

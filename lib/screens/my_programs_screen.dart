@@ -67,12 +67,12 @@ class MyProgramsScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          'My Coins',
+                          'My Gems',
                           style: TextStyle(color: Colors.white70, fontSize: 14),
                         ),
                         const SizedBox(height: 5),
                         Text(
-                          '${appRewards.coins} Coins',
+                          '${gems(appRewards.coins)} Gems',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 26,
@@ -124,7 +124,7 @@ class MyProgramsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'Earn up to $dailyCoinLimit coins every day',
+                  'Earn up to $dailyCoinLimit gems every day',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
@@ -148,7 +148,7 @@ class MyProgramsScreen extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          '+${t.points}',
+                          '+${gems(t.points)}',
                           style: TextStyle(
                             color: AppColors.accent,
                             fontWeight: FontWeight.bold,

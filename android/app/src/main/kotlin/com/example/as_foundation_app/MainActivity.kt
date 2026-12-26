@@ -20,6 +20,7 @@ class MainActivity : FlutterActivity() {
     private var contacts: ContactsChannel? = null
     private var zoom: ZoomChannel? = null
     private var steps: StepChannel? = null
+    private var meditation: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -27,6 +28,26 @@ class MainActivity : FlutterActivity() {
         contacts = ContactsChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         zoom = ZoomChannel(this, flutterEngine.dartExecutor.binaryMessenger)
         steps = StepChannel(this, flutterEngine.dartExecutor.binaryMessenger)
+        // Keeps the app alive while a meditation session runs.
+        meditation = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "asf/meditation")
+        meditation?.setMethodCallHandler { call, result ->
+                val service = Intent(this, MeditationService::class.java)
+                try {
+                    when (call.method) {
+                        "start" ->
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                startForegroundService(service)
+                            } else {
+                                startService(service)
+                            }
+                        "stop" -> stopService(service)
+                        else -> return@setMethodCallHandler result.notImplemented()
+                    }
+                    result.success(true)
+                } catch (e: Exception) {
+                    result.success(false)
+                }
+            }
         // Opens the phone's own settings pages that decide whether
         // notifications really arrive.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "asf/system")
@@ -94,7 +115,17 @@ class MainActivity : FlutterActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
     }
 
+    // The "Meditation is running" notification was tapped.
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(MeditationService.OPEN_EXTRA, false)) {
+            meditation?.invokeMethod("open", null)
+        }
+    }
+
     override fun onDestroy() {
+        // The session lives in this screen: without it, drop the notification.
+        if (isFinishing) stopService(Intent(this, MeditationService::class.java))
         speech?.shutdown()
         steps?.stop()
         super.onDestroy()

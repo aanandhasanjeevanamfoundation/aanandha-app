@@ -11,6 +11,7 @@ import '../services/meditation_alarm_service.dart';
 import '../services/rewards_service.dart';
 import '../services/step_service.dart';
 import '../theme/app_theme.dart';
+import '../widgets/design.dart';
 import '../widgets/app_text.dart';
 import '../widgets/health_art.dart';
 import 'health_activity_screen.dart';
@@ -18,6 +19,7 @@ import 'health_food_screen.dart';
 import 'health_water_screen.dart';
 import 'meditation_sound_screen.dart';
 import 'milestones_screen.dart';
+import '../widgets/wallet_button.dart';
 
 /// The Health tab, "My Daily Health": the daily routine in four parts (water,
 /// food, activity, meditation) and how much of it is done today.
@@ -180,7 +182,7 @@ class _HealthScreenState extends State<HealthScreen>
             final top = MediaQuery.paddingOf(context).top;
             final parts = _parts();
             return ListView(
-              padding: EdgeInsets.fromLTRB(side, top + 14, side, 120),
+              padding: EdgeInsets.fromLTRB(side, top + 14, side, navBarClearance(context)),
               children: [
                 _header(),
                 const SizedBox(height: 18),
@@ -228,8 +230,11 @@ class _HealthScreenState extends State<HealthScreen>
       children: [
         Expanded(child: title),
         const SizedBox(width: 10),
-        // Milestones button, top right.
-        Material(
+        // Milestones button, top right, with the wallet under it.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Material(
           color: AppColors.greenDark,
           borderRadius: BorderRadius.circular(22),
           clipBehavior: Clip.antiAlias,
@@ -258,6 +263,10 @@ class _HealthScreenState extends State<HealthScreen>
               ),
             ),
           ),
+        ),
+            const SizedBox(height: 8),
+            const WalletButton(),
+          ],
         ),
       ],
     );

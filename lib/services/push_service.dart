@@ -8,6 +8,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'api_service.dart';
 import 'auth_service.dart';
 import 'error_log_service.dart';
+import 'meditation_alarm_service.dart';
 import 'notification_service.dart';
 import 'settings_service.dart';
 
@@ -31,6 +32,10 @@ class PushService {
     _started = true;
     try {
       final fm = FirebaseMessaging.instance;
+      // A tap on a push, with the app in the background or closed.
+      FirebaseMessaging.onMessageOpenedApp.listen(_opened);
+      final first = await fm.getInitialMessage();
+      if (first != null) _opened(first);
       // Android 13+ and iPhone ask the member here.
       await fm.requestPermission();
       await _createChannel();
@@ -155,6 +160,12 @@ class PushService {
     }
   }
 
+  /// A "New session" push carries the class title as its text.
+  void _opened(RemoteMessage m) {
+    if (m.data['type'] != 'session') return;
+    appAlarm.onOpenSession?.call(m.notification?.body ?? '');
+  }
+
   Future<void> _showInApp(RemoteMessage m) async {
     if (!appSettings.pushNotifications) return;
     final n = m.notification;
@@ -173,6 +184,9 @@ class PushService {
       id: m.hashCode & 0x3fffffff,
       title: title,
       body: body,
+      payload: type == 'session'
+          ? '${MeditationAlarm.sessionPayload}$body'
+          : null,
       notificationDetails: const NotificationDetails(
         android: AndroidNotificationDetails(
           _channelId,

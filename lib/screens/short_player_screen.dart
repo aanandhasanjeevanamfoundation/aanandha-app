@@ -11,8 +11,8 @@ import '../services/rewards_service.dart';
 import '../services/youtube_shorts_service.dart';
 import '../theme/app_theme.dart';
 
-/// Plays one YouTube Short inside the app. Watching it for a while earns the
-/// "Watch Shorts" coins once a day.
+/// Plays one YouTube Short inside the app. Every Short watched to the end earns
+/// 0.1 gems (the same Short once a day).
 class ShortPlayerScreen extends StatefulWidget {
   const ShortPlayerScreen({super.key, required this.short});
 
@@ -88,7 +88,7 @@ class _ShortPlayerScreenState extends State<ShortPlayerScreen> {
     if (_rewarded || !mounted) return;
     _rewarded = true;
     _timer?.cancel();
-    final earned = appRewards.complete('shorts');
+    final earned = appRewards.watchShort(widget.short.id);
     setState(() => _progress = 1);
     await showDialog<void>(
       context: context,
@@ -98,12 +98,12 @@ class _ShortPlayerScreenState extends State<ShortPlayerScreen> {
           color: AppColors.accent,
           size: 44,
         ),
-        title: Text(earned > 0 ? '+$earned coins added' : 'Short watched'),
+        title: Text(earned > 0 ? '+$earned gems added' : 'Short watched'),
         content: Text(
           earned > 0
-              ? 'You watched the whole Short.\nTotal: ${appRewards.coins} coins'
-              : 'You already earned the Shorts coins today.\n'
-                    'Total: ${appRewards.coins} coins',
+              ? 'You watched the whole Short.\nTotal: ${appRewards.coins} gems'
+              : 'No new gems: already counted today,\nor today\'s limit is reached.\n'
+                    'Total: ${appRewards.coins} gems',
           textAlign: TextAlign.center,
         ),
         actions: [
@@ -152,8 +152,8 @@ class _ShortPlayerScreenState extends State<ShortPlayerScreen> {
               const SizedBox(height: 8),
               Text(
                 _rewarded
-                    ? 'Total: ${appRewards.coins} coins'
-                    : 'Watch the whole Short to earn coins',
+                    ? 'Total: ${appRewards.coins} gems'
+                    : 'Watch the whole Short to earn gems',
                 style: const TextStyle(color: Colors.white70, fontSize: 13),
               ),
             ],

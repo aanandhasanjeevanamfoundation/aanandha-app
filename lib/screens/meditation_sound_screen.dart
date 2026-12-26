@@ -19,6 +19,19 @@ import '../widgets/ui.dart';
 class MeditationSoundScreen extends StatelessWidget {
   const MeditationSoundScreen({super.key});
 
+  /// Calls [open] when the "Meditation is running" notification is tapped
+  /// while the member is on some other page.
+  static void onNotificationTap(VoidCallback open) {
+    _MeditationRun._service.setMethodCallHandler((call) async {
+      if (call.method != 'open') return;
+      final card = _SessionCardState.shown;
+      if (card != null && (ModalRoute.of(card.context)?.isCurrent ?? false)) {
+        return; // already looking at it
+      }
+      open();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -69,18 +82,6 @@ class MeditationSoundScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (appAudio.current != null) ...[
-                  const SizedBox(height: 14),
-                  OutlinedButton.icon(
-                    onPressed: appAudio.stop,
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
-                      foregroundColor: AppColors.accentDark,
-                    ),
-                    icon: const Icon(LucideIcons.square),
-                    label: const Text('Stop'),
-                  ),
-                ],
               ],
             ),
           ),
@@ -208,7 +209,7 @@ class _Header extends StatelessWidget {
             const SizedBox(height: 16),
             Row(
               children: [
-                tile(LucideIcons.coins, '${appRewards.coins}', 'coins'),
+                tile(LucideIcons.coins, '${gems(appRewards.coins)}', 'gems'),
                 const SizedBox(width: 10),
                 tile(
                   LucideIcons.flame,
@@ -799,8 +800,106 @@ class _SessionCard extends StatefulWidget {
   State<_SessionCard> createState() => _SessionCardState();
 }
 
+/// The running meditation. It lives outside the page, so leaving the page or
+/// the app does not end it: only "End session" or the time running out does.
+class _MeditationRun extends ChangeNotifier with WidgetsBindingObserver {
+  /// A call or another app's sound pauses ours: it goes on again when the
+  /// member is back in the app.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && running) appAudio.resume();
+  }
+
+  Timer? _timer;
+
+  /// The time left is worked out from this, so the clock stays right even if
+  /// the phone is locked for a while.
+  DateTime? _endsAt;
+
+  Duration left = Duration.zero;
+
+  /// The full length of the session (the ring fills up against it).
+  Duration total = Duration.zero;
+
+  /// Coins of a session that finished and was not announced yet.
+  double? earned;
+
+  bool get running => _timer != null;
+
+  static const _service = MethodChannel('asf/meditation');
+
+  /// Starts or stops the "Meditation is running" notification (Android), which
+  /// keeps the app alive in the background.
+  void _keepAlive(String method) =>
+      _service.invokeMethod<void>(method).catchError((_) {});
+
+  Future<void> start(int minutes, {required bool useSong}) async {
+    total = Duration(minutes: minutes);
+    left = total;
+    earned = null;
+    _endsAt = DateTime.now().add(total);
+    _timer?.cancel();
+    final timer = _timer = Timer.periodic(
+      const Duration(milliseconds: 500),
+      (_) => _tick(),
+    );
+    notifyListeners();
+    _keepAlive('start');
+    WidgetsBinding.instance.removeObserver(this);
+    WidgetsBinding.instance.addObserver(this);
+    // Only one sound is heard. "Calm sound" is the one the member last tapped
+    // in the list below, or the first of the list when none was tapped.
+    final track = soundTracks.firstWhere(
+      appAudio.isCurrent,
+      orElse: () => soundTracks.first,
+    );
+    await appAudio.stop();
+    if (_timer != timer) return;
+    if (useSong && appAudio.sessionSongPath != null) {
+      await appAudio.playSessionSong();
+    } else {
+      await appAudio.play(track);
+    }
+    // Ended while the sound was still loading.
+    if (!running) await appAudio.stop();
+  }
+
+  void _tick() {
+    final next = _endsAt!.difference(DateTime.now());
+    if (next <= Duration.zero) {
+      _stop();
+      earned = appRewards.complete('meditate');
+      notifyListeners();
+    } else if (next.inSeconds != left.inSeconds) {
+      left = next;
+      notifyListeners();
+    }
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    _timer = null;
+    _endsAt = null;
+    left = Duration.zero;
+    appAudio.stop();
+    _keepAlive('stop');
+    WidgetsBinding.instance.removeObserver(this);
+  }
+
+  /// The member pressed "End session".
+  void end() {
+    _stop();
+    notifyListeners();
+  }
+}
+
+final _run = _MeditationRun();
+
 class _SessionCardState extends State<_SessionCard>
     with SingleTickerProviderStateMixin {
+  /// The session card on screen, if any.
+  static _SessionCardState? shown;
+
   int _minutes = 10;
 
   /// Drives the breathing glow: 4 seconds in, 4 seconds out.
@@ -808,30 +907,38 @@ class _SessionCardState extends State<_SessionCard>
     vsync: this,
     duration: const Duration(seconds: 4),
   );
-  Timer? _timer;
-  Duration _left = Duration.zero;
-
-  /// The full length of the running session (the ring fills up against it).
-  Duration _total = Duration.zero;
-
-  /// When the session ends. The time left is worked out from this, so the
-  /// clock stays right even if the phone is locked for a while.
-  DateTime? _endsAt;
-  bool _startedSound = false;
-
   /// Play the member's own song for the session instead of the calm sound.
   bool _useSong = false;
 
-  bool get _running => _timer != null;
+  bool get _running => _run.running;
+  Duration get _left => _run.left;
+  Duration get _total => _run.total;
 
   @override
   void initState() {
     super.initState();
+    shown = this;
+    _run.addListener(_onRun);
+    // Back on the page while a session is running, or after one finished.
+    if (_running) _breath.repeat(reverse: true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _onRun());
     appAudio.loadSessionSong().then((_) {
       if (mounted && appAudio.sessionSongPath != null) {
         setState(() => _useSong = true);
       }
     });
+  }
+
+  /// Redraws the clock, and announces a session that reached its end.
+  void _onRun() {
+    if (!mounted) return;
+    if (!_running) _breath.stop();
+    final earned = _run.earned;
+    if (earned != null) {
+      _run.earned = null;
+      showCoinSnack(context, 'Meditation complete', earned);
+    }
+    setState(() {});
   }
 
   /// Opens the phone's file chooser and uses the chosen song.
@@ -863,56 +970,29 @@ class _SessionCardState extends State<_SessionCard>
 
   @override
   void dispose() {
-    _timer?.cancel();
+    if (shown == this) shown = null;
+    _run.removeListener(_onRun);
     _breath.dispose();
-    // Leaving the page must not leave the session sound playing.
-    if (_startedSound) appAudio.stop();
     super.dispose();
   }
 
   Future<void> _start() async {
     HapticFeedback.mediumImpact();
-    _total = Duration(minutes: _minutes);
-    _endsAt = DateTime.now().add(_total);
-    setState(() => _left = _total);
     _breath.repeat(reverse: true);
-    _timer = Timer.periodic(const Duration(milliseconds: 500), (_) {
-      final next = _endsAt!.difference(DateTime.now());
-      if (next <= Duration.zero) {
-        _finish(completed: true);
-      } else if (next.inSeconds != _left.inSeconds) {
-        setState(() => _left = next);
-      }
-    });
-    // A loud start bell through the speaker, then the soft sound for the
-    // session (unless something is already playing).
-    await appAudio.playStartBell();
-    if (!mounted || !_running) return; // ended while the bell was ringing
-    if (!appAudio.playing) {
-      _startedSound = true;
-      if (_useSong && appAudio.sessionSongPath != null) {
-        await appAudio.playSessionSong();
-      } else {
-        await appAudio.play(soundTracks.first);
-      }
-    }
+    await _run.start(_minutes, useSong: _useSong);
   }
 
-  void _finish({required bool completed}) {
-    _timer?.cancel();
-    _timer = null;
-    _endsAt = null;
-    _breath.stop();
-    if (_startedSound) appAudio.stop();
-    _startedSound = false;
-    if (!mounted) return;
-    setState(() => _left = Duration.zero);
-    if (!completed) {
-      showSnack(context, 'Session ended early. No coins this time.');
-      return;
+  void _endSession() {
+    // Leave at once, without first redrawing the session list.
+    _run.removeListener(_onRun);
+    _run.end();
+    showSnack(context, 'Session ended early. No gems this time.');
+    if (Navigator.of(context).canPop()) {
+      Navigator.of(context).pop();
+    } else {
+      _run.addListener(_onRun);
+      _onRun();
     }
-    final earned = appRewards.complete('meditate');
-    showCoinSnack(context, 'Meditation complete', earned);
   }
 
   String _clock(Duration d) {
@@ -1201,7 +1281,7 @@ class _SessionCardState extends State<_SessionCard>
                 foregroundColor: AppColors.accent,
                 shape: const StadiumBorder(),
               ),
-              onPressed: () => _finish(completed: false),
+              onPressed: _endSession,
               icon: const Icon(LucideIcons.square, size: 18),
               label: const Text('End session'),
             ),
