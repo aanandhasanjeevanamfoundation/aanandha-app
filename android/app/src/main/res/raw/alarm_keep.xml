@@ -2,4 +2,4 @@
 <!-- The alarm sounds are looked up by name, so the release build must not
      remove them as unused. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/singing_bowl,@raw/peaceful_pad,@raw/gentle_rain" />
+    tools:keep="@raw/singing_bowl,@raw/krishna_flute,@raw/krishna_flute_2,@raw/peaceful_pad,@raw/gentle_rain" />

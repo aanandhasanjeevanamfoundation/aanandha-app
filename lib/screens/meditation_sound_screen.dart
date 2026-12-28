@@ -259,7 +259,7 @@ class _AlarmPage extends StatelessWidget {
   }
 }
 
-/// The sounds an alarm can ring with: app sounds, the phone sound, or any song
+/// The sounds an alarm can ring with: app sounds or any song
 /// from the phone. [onPick] is given the one that was tapped.
 Future<void> _chooseAlarmSound(
   BuildContext context,
@@ -275,6 +275,7 @@ Future<void> _chooseAlarmSound(
     builder: (sheet) => StatefulBuilder(
       builder: (_, setSheet) {
         Future<void> pick(AlarmSound sound) async {
+          await appAlarm.preview(sound);
           await onPick(sound);
           if (sheet.mounted) setSheet(() => chosen = sound);
         }
@@ -300,15 +301,6 @@ Future<void> _chooseAlarmSound(
                   () => pick((kind: 'app', value: e.value, name: e.key)),
                 ),
               option(
-                chosen.kind == 'phone',
-                'Phone default',
-                () => pick((
-                  kind: 'phone',
-                  value: 'phone',
-                  name: 'Phone default',
-                )),
-              ),
-              option(
                 chosen.kind == 'file',
                 chosen.kind == 'file' ? chosen.name : 'My song',
                 () async {
@@ -325,6 +317,7 @@ Future<void> _chooseAlarmSound(
       },
     ),
   );
+  await appAlarm.stopPreview();
 }
 
 /// "+": first the time, then the days and the name.
@@ -373,6 +366,7 @@ class _AlarmEditorState extends State<_AlarmEditor> {
 
   @override
   void dispose() {
+    appAlarm.stopPreview();
     _name.dispose();
     super.dispose();
   }
@@ -384,6 +378,35 @@ class _AlarmEditorState extends State<_AlarmEditor> {
       helpText: 'Alarm time',
     );
     if (picked != null && mounted) setState(() => _time = picked);
+  }
+
+  Widget _soundChip(String name, bool chosen, VoidCallback onTap) => ChoiceChip(
+    label: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),
+    labelStyle: TextStyle(color: chosen ? Colors.white : AppColors.text),
+    checkmarkColor: Colors.white,
+    selected: chosen,
+    onSelected: (_) => onTap(),
+  );
+
+  /// Chooses [sound] and plays it.
+  void _choose(AlarmSound sound) {
+    setState(() => _sound = sound);
+    appAlarm.preview(sound);
+  }
+
+  /// A song from the member's own phone.
+  Future<void> _pickOwnSong() async {
+    final song = await appAlarm.pickSong();
+    if (!mounted) return;
+    setState(() {
+      if (song == null) {
+        _problem = 'No song chosen';
+      } else {
+        _sound = song;
+        _problem = null;
+      }
+    });
+    if (song != null) await appAlarm.preview(song);
   }
 
   Future<void> _save() async {
@@ -451,6 +474,13 @@ class _AlarmEditorState extends State<_AlarmEditor> {
                 ].indexed)
                   FilterChip(
                     label: Text(day),
+                    // White on the dark green of a chosen day, so it can be read.
+                    labelStyle: TextStyle(
+                      color: _days.contains(i + 1)
+                          ? Colors.white
+                          : AppColors.text,
+                    ),
+                    checkmarkColor: Colors.white,
                     selected: _days.contains(i + 1),
                     onSelected: (on) => setState(
                       () => on ? _days.add(i + 1) : _days.remove(i + 1),
@@ -464,20 +494,35 @@ class _AlarmEditorState extends State<_AlarmEditor> {
               maxLength: 30,
               decoration: InputDecoration(labelText: tr('Alarm name')),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: Icon(LucideIcons.music, color: AppColors.accent),
-              title: const Text('Music'),
-              subtitle: Text(
-                _sound.name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: const Icon(LucideIcons.chevronRight),
-              onTap: () => _chooseAlarmSound(context, _sound, (s) async {
-                if (mounted) setState(() => _sound = s);
-              }),
+            // Every song is right here: one tap chooses it.
+            Row(
+              children: [
+                Icon(LucideIcons.music, color: AppColors.accent),
+                const SizedBox(width: 8),
+                const Text(
+                  'Music',
+                  style: TextStyle(fontWeight: FontWeight.w700),
+                ),
+              ],
             ),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final e in MeditationAlarm.appSounds.entries)
+                  _soundChip(
+                    e.key,
+                    _sound.kind == 'app' && _sound.value == e.value,
+                    () => _choose((kind: 'app', value: e.value, name: e.key)),
+                  ),
+                _soundChip(
+                  _sound.kind == 'file' ? _sound.name : 'My song',
+                  _sound.kind == 'file',
+                  _pickOwnSong,
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             if (_problem != null)
               Text(
                 _problem!,
@@ -496,7 +541,15 @@ class _AlarmEditorState extends State<_AlarmEditor> {
                     label: const Text('Delete'),
                   ),
                 const Spacer(),
-                FilledButton(onPressed: _save, child: const Text('Save')),
+                // The theme makes filled buttons full width, which cannot be
+                // laid out inside a Row: give this one its own size.
+                FilledButton(
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(110, 48),
+                  ),
+                  onPressed: _save,
+                  child: const Text('Save'),
+                ),
               ],
             ),
           ],
@@ -907,6 +960,7 @@ class _SessionCardState extends State<_SessionCard>
     vsync: this,
     duration: const Duration(seconds: 4),
   );
+
   /// Play the member's own song for the session instead of the calm sound.
   bool _useSong = false;
 

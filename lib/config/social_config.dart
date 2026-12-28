@@ -3,7 +3,7 @@
 /// as_backend/.env. Leave empty while Google login is not set up.
 const googleServerClientId = String.fromEnvironment(
   'GOOGLE_CLIENT_ID',
-  defaultValue: '246314210446-noetv27jati2g8cq5ars7ecpsu4bice8.apps.googleusercontent.com',
+  defaultValue: '57053079077-gavifo2ubffpfusuqltfjtpgtr9fd2nl.apps.googleusercontent.com',
 );
 
 /// Facebook login is set in android/app/src/main/res/values/strings.xml

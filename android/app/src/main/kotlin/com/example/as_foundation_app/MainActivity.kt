@@ -2,6 +2,8 @@ package com.example.as_foundation_app
 
 import android.content.ContentValues
 import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -21,6 +23,7 @@ class MainActivity : FlutterActivity() {
     private var zoom: ZoomChannel? = null
     private var steps: StepChannel? = null
     private var meditation: MethodChannel? = null
+    private var preview: MediaPlayer? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
@@ -86,6 +89,18 @@ class MainActivity : FlutterActivity() {
         // Lets the member pick a song from the phone to use as the alarm sound.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "asf/alarm_sound")
             .setMethodCallHandler { call, result ->
+                // Plays a sound once, so it can be heard before it is chosen.
+                if (call.method == "preview") {
+                    result.success(
+                        playPreview(call.argument<String>("kind"), call.argument<String>("value"))
+                    )
+                    return@setMethodCallHandler
+                }
+                if (call.method == "stopPreview") {
+                    stopPreview()
+                    result.success(true)
+                    return@setMethodCallHandler
+                }
                 if (call.method != "pick" && call.method != "pickSession") {
                     result.notImplemented()
                     return@setMethodCallHandler
@@ -102,6 +117,38 @@ class MainActivity : FlutterActivity() {
                 }
                 startActivityForResult(intent, PICK_SOUND)
             }
+    }
+
+    private fun playPreview(kind: String?, value: String?): Boolean {
+        stopPreview()
+        return try {
+            val uri = Uri.parse(
+                if (kind == "app") "android.resource://$packageName/raw/$value" else value
+            )
+            preview = MediaPlayer().apply {
+                // The alarm volume, the same one the alarm will ring with.
+                setAudioAttributes(
+                    AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+                )
+                setDataSource(this@MainActivity, uri)
+                prepare()
+                start()
+            }
+            true
+        } catch (e: Exception) {
+            stopPreview()
+            false
+        }
+    }
+
+    private fun stopPreview() {
+        preview?.release()
+        preview = null
+    }
+
+    override fun onPause() {
+        stopPreview()
+        super.onPause()
     }
 
     override fun onRequestPermissionsResult(

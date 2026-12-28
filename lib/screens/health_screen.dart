@@ -251,13 +251,28 @@ class _HealthScreenState extends State<HealthScreen>
                     color: Color(0xFFFFD257),
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    'Milestones',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Milestones',
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Colors.white,
+                        ),
+                      ),
+                      // Total finished days, and today's activities.
+                      Text(
+                        'Total ${appRewards.journeyProgress} days  |  Today '
+                        '${rewardTasks.where((t) => appRewards.isDone(t.id)).length}'
+                        '/${rewardTasks.length}',
+                        style: const TextStyle(
+                          fontSize: 10.5,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

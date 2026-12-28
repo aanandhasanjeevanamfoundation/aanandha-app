@@ -2457,11 +2457,8 @@ class _PhotoBannerState extends State<_PhotoBanner> {
                 dotsInside: true,
                 onPageChanged: (i) => setState(() => _page = i),
                 children: [
-                  // One page for each slide; the pictures take turns.
-                  for (final (path, focus) in [
-                    for (var i = 0; i < _slides.length; i++)
-                      topBannerImages[i % topBannerImages.length],
-                  ])
+                  // One page for each picture; the slide texts take turns.
+                  for (final (path, focus) in topBannerImages)
                     Image.asset(
                       path,
                       cacheWidth: 1080,

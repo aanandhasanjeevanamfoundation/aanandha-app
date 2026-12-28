@@ -92,12 +92,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
       ),
   ];
 
-  Future<void> _loadGoogle({bool ask = false}) async {
+  Future<void> _loadGoogle() async {
     final month = _month;
     List<CalendarEntry>? found;
     String? error;
     try {
-      found = await GoogleCalendarService.month(month, ask: ask);
+      found = await GoogleCalendarService.month(month);
     } on ApiException catch (e) {
       error = e.message;
     } catch (_) {
@@ -260,19 +260,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     padding: const EdgeInsets.only(bottom: 8),
                     child: Text(_googleError!),
                   ),
-                if (_google == null) ...[
-                  FilledButton.icon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.greenDark,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size.fromHeight(48),
-                    ),
-                    onPressed: () => _loadGoogle(ask: true),
-                    icon: const Icon(LucideIcons.link),
-                    label: const Text('Connect Google Calendar'),
-                  ),
-                  const SizedBox(height: 14),
-                ],
                 if (_dayOnly)
                   _dayNav()
                 else ...[

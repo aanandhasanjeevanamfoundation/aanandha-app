@@ -5,6 +5,7 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' as http;
 
 import 'api_service.dart';
+import 'error_log_service.dart';
 import 'profile_service.dart';
 import 'social_auth_service.dart';
 
@@ -44,12 +45,16 @@ class GoogleCalendarService {
           ? await client.authorizeScopes([_scope])
           : await client.authorizationForScopes([_scope]);
       return access?.accessToken;
-    } on GoogleSignInException catch (e) {
+    } on GoogleSignInException catch (e, st) {
+      appErrorLog.add('Google Calendar', '${e.code.name} ${e.description}', st);
       debugPrint('Google Calendar access: ${e.code.name} ${e.description}');
+      // Android reports a closed permission screen as "[16]", not as canceled.
       throw ApiException(
-        e.code == GoogleSignInExceptionCode.canceled
+        e.code == GoogleSignInExceptionCode.canceled ||
+                (e.description?.contains('[16]') ?? false)
             ? 'Google Calendar access was not given'
-            : 'Could not connect Google Calendar',
+            // The code says what Google refused.
+            : 'Could not connect Google Calendar (${e.code.name})',
       );
     }
   }
@@ -94,6 +99,7 @@ class GoogleCalendarService {
       debugPrint('Google Calendar list: $e');
     }
     if (json == null) {
+      appErrorLog.add('Google Calendar', why, StackTrace.current);
       throw ApiException(
         why.contains('has not been used') || why.contains('accessNotConfigured')
             ? 'Google Calendar API is not enabled yet'

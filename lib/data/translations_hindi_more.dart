@@ -693,7 +693,6 @@ const hiMoreWords = <String, String>{
   'Allow notifications': 'सूचनाओं की अनुमति दें',
   'Alarm set for {}': '{} का अलार्म लग गया',
   'Rings in 10 seconds': '10 सेकंड में बजेगा',
-  'Phone default': 'फ़ोन की सामान्य ध्वनि',
   'No song chosen': 'कोई गीत नहीं चुना',
   'Tap to set time': 'समय तय करने के लिए छुएँ',
   'Song chosen: {}': 'चुना गया गीत: {}',

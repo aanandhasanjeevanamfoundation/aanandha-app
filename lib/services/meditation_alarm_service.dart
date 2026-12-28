@@ -18,12 +18,19 @@ import 'rewards_service.dart';
 @pragma('vm:entry-point')
 void _backgroundTap(NotificationResponse response) {}
 
-/// What an alarm rings with: [kind] is 'app', 'file' or 'phone'.
+/// What an alarm rings with: [kind] is 'app' or 'file'.
 typedef AlarmSound = ({String kind, String value, String name});
 
-AlarmSound? _soundFrom(Object? j) => j is List && j.length == 3
-    ? (kind: j[0] as String, value: j[1] as String, name: j[2] as String)
-    : null;
+AlarmSound? _soundFrom(Object? j) {
+  if (j is! List || j.length != 3) return null;
+  final kind = j[0] as String;
+  final value = j[1] as String;
+  // Sounds that were taken off the list ring as the Singing Bowl.
+  if (kind == 'phone' || value == 'gentle_rain' || value == 'peaceful_pad') {
+    return (kind: 'app', value: 'singing_bowl', name: 'Singing Bowl');
+  }
+  return (kind: kind, value: value, name: j[2] as String);
+}
 
 /// One more alarm the member added besides the first one.
 class ExtraAlarm {
@@ -81,15 +88,14 @@ class MeditationAlarm extends ChangeNotifier {
   /// (android/app/src/main/res/raw).
   static const appSounds = {
     'Singing Bowl': 'singing_bowl',
-    'Peaceful Calm': 'peaceful_pad',
-    'Gentle Rain': 'gentle_rain',
+    'Krishna Flute': 'krishna_flute',
+    'Krishna Flute 2': 'krishna_flute_2',
   };
 
   static const _picker = MethodChannel('asf/alarm_sound');
 
-  /// The sound of the meditation alarm: 'app' (one of [appSounds]), 'file'
-  /// (a song the member picked from the phone) or 'phone' (the phone's own
-  /// default alarm sound).
+  /// The sound of the meditation alarm: 'app' (one of [appSounds]) or 'file'
+  /// (a song the member picked from the phone).
   String soundKind = 'app';
   String soundValue = 'singing_bowl';
   String soundName = 'Singing Bowl';
@@ -374,6 +380,13 @@ class MeditationAlarm extends ChangeNotifier {
       soundKind = prefs.getString('alarmSoundKind') ?? soundKind;
       soundValue = prefs.getString('alarmSoundValue') ?? soundValue;
       soundName = prefs.getString('alarmSoundName') ?? soundName;
+      // A sound that is no longer offered goes back to the Singing Bowl.
+      if (soundKind == 'phone' ||
+          (soundKind == 'app' && !appSounds.containsValue(soundValue))) {
+        soundKind = 'app';
+        soundValue = 'singing_bowl';
+        soundName = 'Singing Bowl';
+      }
       _loadExtra();
       await _init();
       // A tap on a reminder while the app was closed is what started the app.
@@ -900,11 +913,30 @@ class MeditationAlarm extends ChangeNotifier {
     return true;
   }
 
-  AndroidNotificationSound? _alarmSound(AlarmSound s) => switch (s.kind) {
-    'app' => RawResourceAndroidNotificationSound(s.value),
-    'file' => UriAndroidNotificationSound(s.value),
-    _ => null, // the phone's default
-  };
+  AndroidNotificationSound _alarmSound(AlarmSound s) => s.kind == 'file'
+      ? UriAndroidNotificationSound(s.value)
+      : RawResourceAndroidNotificationSound(s.value);
+
+  /// Plays [s] so it can be heard before it is chosen.
+  Future<void> preview(AlarmSound s) async {
+    try {
+      await _picker.invokeMethod('preview', {'kind': s.kind, 'value': s.value});
+    } on PlatformException catch (e, st) {
+      appErrorLog.add('Alarm', e, st);
+    } on MissingPluginException {
+      // Only Android has the preview.
+    }
+  }
+
+  Future<void> stopPreview() async {
+    try {
+      await _picker.invokeMethod('stopPreview');
+    } on PlatformException catch (e, st) {
+      appErrorLog.add('Alarm', e, st);
+    } on MissingPluginException {
+      // Only Android has the preview.
+    }
+  }
 
   /// Opens the phone's file picker to choose a song for an alarm. Null when
   /// nothing was chosen.

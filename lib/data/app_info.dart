@@ -130,7 +130,7 @@ Application: SANJEEVI
 Developer: Femi Nayan LLP, Old No.2, New No.3, Flat A902, Montieth Road, Egmore, Chennai - 600008, India
 Phone: +91 99524 28768
 Email: support@femi9.in
-Website: https://aanandha-sanjeevanam.onrender.com
+Website: https://aara-api.aanandhasanjeevanam.com
 
 Agreement
 By selecting "I Agree & Continue", you confirm that you have read, understood, and accepted these Terms and Conditions and agree to use SANJEEVI responsibly.

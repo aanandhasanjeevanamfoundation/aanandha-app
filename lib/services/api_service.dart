@@ -28,7 +28,7 @@ class ApiService {
     'API_URL',
     // The live server. For local testing use --dart-define (see above),
     // do not edit this line, or the release app will not reach the backend.
-    defaultValue: 'https://aanandha-sanjeevanam.onrender.com/api',
+    defaultValue: 'https://aara-api.aanandhasanjeevanam.com/api',
   );
 
   /// A server address the member typed in the app (saved on the phone). It

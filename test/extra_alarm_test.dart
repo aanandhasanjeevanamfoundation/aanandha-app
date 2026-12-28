@@ -61,7 +61,7 @@ void main() {
         evening.time,
         days: {1, 5},
         name: 'Walk',
-        sound: (kind: 'app', value: 'gentle_rain', name: 'Gentle Rain'),
+        sound: (kind: 'app', value: 'krishna_flute', name: 'Krishna Flute'),
       ),
       isNull,
     );
@@ -69,7 +69,7 @@ void main() {
     expect(phone[4001], '18:30');
     expect(phone[4005], '18:30');
     // Its own music; the others keep theirs.
-    expect(sounds[4001], 'gentle_rain');
+    expect(sounds[4001], 'krishna_flute');
     expect(sounds[4010], 'singing_bowl');
     expect(sounds[1001], 'singing_bowl');
 

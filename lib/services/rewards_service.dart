@@ -674,15 +674,20 @@ class AppRewards extends ChangeNotifier {
   List<DateTime> practiceRun() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-    final run = <DateTime>[];
-    for (var i = 0; i < 400; i++) {
-      final d = today.subtract(Duration(days: i));
-      final start = _journeyStart;
-      if (start != null && d.isBefore(start)) break;
-      if (practicedOn(d)) run.add(d);
-    }
-    return run.reversed.toList();
+    final start = _journeyStart;
+    return [
+      for (final d in _practiceDates())
+        if (!d.isAfter(today) &&
+            (start == null || !d.isBefore(start)) &&
+            practicedOn(d))
+          d,
+    ];
   }
+
+  /// Every day with any practice saved, oldest first.
+  List<DateTime> _practiceDates() => [
+    for (final k in _practiceDays.keys) DateTime.parse(_isoDay(k)),
+  ]..sort();
 
   /// Was the daily class attended on [day]?
   bool attendedOn(DateTime day) => _attendedDays.contains(_key(day));
@@ -733,12 +738,13 @@ class AppRewards extends ChangeNotifier {
           'classes': classesAttended,
           'registered': registered.length,
           'completed': completedPrograms.length,
+          // The server takes 60 days at a time: send the newest ones.
           'days': [
-            for (final e in _practiceDays.entries)
+            for (final d in _practiceDates().reversed.take(60))
               {
-                'day': _isoDay(e.key),
-                'tasks': e.value.toList(),
-                'coins': _daily[e.key] ?? 0,
+                'day': _isoDay(_key(d)),
+                'tasks': _practiceDays[_key(d)]!.toList(),
+                'coins': _daily[_key(d)] ?? 0,
               },
           ],
           'history': [for (final e in history.take(60)) e.toJson()],
@@ -787,7 +793,8 @@ class AppRewards extends ChangeNotifier {
     p.setStringList('raceDays', _raceDays.toList());
     _wisdomDays.removeWhere((k) => !keepAttended.contains(k));
     p.setStringList('wisdomDays', _wisdomDays.toList());
-    _practiceDays.removeWhere((k, _) => !keepAttended.contains(k));
+    // Practice days are never removed: the journey counts every finished day,
+    // however many calendar days it took.
     p.setString(
       'practiceDays',
       jsonEncode({

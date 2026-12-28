@@ -5,6 +5,12 @@ import 'package:flutter/painting.dart';
 /// picture to keep in view when the banner crops it. To use your own photo, put
 /// it in assets/images/hero/ and write its path here.
 const topBannerImages = <(String, Alignment)>[
+  // Man breathing in the morning light, among trees.
+  ('assets/images/hero/breathe_nature.jpg', Alignment(0, 0)),
+  // Woman sitting calmly with her hands on her heart.
+  ('assets/images/hero/heart_calm.jpg', Alignment(0, -0.5)),
+  // Man meditating at home, picturing calm places.
+  ('assets/images/hero/dream_meditation.jpg', Alignment(0, 0.5)),
   // Group meditation at sunrise.
   ('assets/images/hero/sunrise_group.jpg', Alignment(0.4, 0)),
   // Family meditating in a garden.
